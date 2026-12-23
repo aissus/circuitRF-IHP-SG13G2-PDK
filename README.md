@@ -260,11 +260,11 @@ version and the validation result.
 
 | Step | Reads | Writes |
 |---|---|---|
-| R3, PSP 103 and VBIC 1.3 models | the PDK's `r3_cmc.osdi` and `psp103.osdi`; `osdi/<platform>/`, made by `build-osdi.sh` from the PDK's `psp103.va` and `r3_cmc.va` and from `generator/vbic/` | `models/osdi/`, `models/osdi/<platform>/` |
+| R3, PSP 103 and VBIC 1.3 models | the PDK's `r3_cmc.osdi` and `psp103.osdi`; `osdi/<platform>/`, made by `build-osdi.sh` from the PDK's `psp103.va` and `r3_cmc.va` and from `generator/vbic/`; the PDK's `libs.tech/verilog-a/{psp103,r3_cmc}` | `models/osdi/`, `models/osdi/<platform>/`; each model's source, `models/osdi/<name>.va` (with `models/va/`), which circuitRF's VACASK route compiles |
 | `ihp2va.py` | `sg13g2_hbt_mod.lib`, `cornerHBT.lib` | `models/ihp/<hbt>_nx<N>.va`: VBIC parameter files |
 | `ihp2crf.py` | the PDK's model and corner libraries, `sg13g2.lyp`, the ITF | one cell per device; `tech/IHP_SG13G2.ctech`; the kit's `.cws` and `README.md` |
 | `qucs2csym.py` | the PDK's Qucs-S `user_lib` | each cell's symbol, pins in the PDK's terminal order |
-| `build-vbic.sh` | `generator/vbic/`; the PDK's HBT library | `vbic_1p3_5t.osdi`; harmonicaRF's `vbic_1p3_bce.osdi` and `npn13G2{,l,v}.osdi` |
+| `build-vbic.sh` | `generator/vbic/`; the PDK's HBT library | `vbic_1p3_5t.osdi`; harmonicaRF's `vbic_1p3_bce.osdi` and `npn13G2{,l,v}.osdi`; the source of each beside it |
 | `validate_ihp_kit.py` | the kit; the PDK as circuitRF imports it; ngspice, Xyce | `VALIDATION` |
 | `circuitrf check` | the kit | stops the build on an error |
 | `check_ihp_pcells.py` | IHP's KLayout PCells as circuitRF imports them; KLayout | `PCELLS`: each PCell against KLayout |

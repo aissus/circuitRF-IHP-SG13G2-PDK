@@ -285,7 +285,7 @@ def r3_estimate(p, defs):
     dt = '(T+trise-%s)' % p.get('tnom', '27')
     body = '%s*%s/(%s+%s*1e-6)*(1+%s*(%s+%s*%s))' % (g('rsh'), g('l'), g('w'), g('xw'), dt, g('tc1'), dt, g('tc2'))
     ends = '(%s/%s+%s/%s)*(1+%s*(%s+%s*%s))' % (g('rc'), g('c1'), g('rc'), g('c2'), dt, g('tc1rc'), dt, g('tc2rc'))
-    return {"Name": "R", "Expression": inline('(%s+%s)/%s' % (body, ends, g('$mfactor')), defs), "Unit": "Ohm",
+    return {"Name": "R", "Expression": inline('(%s+%s)/(%s)' % (body, ends, p.get('m', '1')), defs), "Unit": "Ohm",
             "Description": "Zero-bias resistance from the PDK's R3 parameters: the body and both contacts, at the "
                            "corner and temperature, divided by m."}
 
@@ -347,9 +347,10 @@ def device_cell(lib, osdi_dir, lines, cornerlib, corner_prefix, name, user, kind
 
     osdi = {'npn': 'vbic_1p3_5t.osdi', 'r3_cmc': 'r3_cmc.osdi'}[mtype]
     params = [(k.lower(), tr(v)) for k, v in card if k.lower() not in drop]
-    # OSDI names the multiplicity $mfactor; the PDK's netlist calls it m.
-    params += [('$mfactor' if k.lower() == 'm' else k.lower(), tr(v))
-               for k, v in inst_pars if k.lower() not in drop]
+    # The PDK's m stays m, circuitRF's own multiplier, which the native engine, VACASK ($mfactor) and ngspice (m)
+    # all apply. Written as $mfactor it reached the model directly, and ended an ngspice .model line, where $
+    # starts a comment.
+    params += [(k.lower(), tr(v)) for k, v in inst_pars if k.lower() not in drop]
     params += list(instance_extra)
     nets = list(inst_nets)
     therm = nets[-1]                                    # t / dt: the thermal node
@@ -410,6 +411,12 @@ def cap_cell(lib, lines, cornerlib, name='cap_cmim'):
                                   "without the 55 mOhm series resistance."}])
 
 
+# A cell's T is its device's temperature. It reaches the model as part of the model's own offset from the
+# ambient (VBIC's and R3's trise, PSP's DTA), the ambient being circuitRF's temp, and not as an instance
+# temperature (Temp), which VACASK's dialect cannot state for a Verilog-A device: the device runs at T whatever
+# the ambient, as before.
+DEVICE_TEMP = '(T-temp)'
+
 # The PDK's MOS subckt (rfmode 0, as = 0) computes the junction areas and perimeters from w, ng, z1 and z2,
 # one formula for odd ng and one for even; circuitRF's expressions have no floor, so cos(pi*ng) tells them apart.
 WG, ODD = 'max(w/ng,wmin)', 'cos(pi*ng)<0'
@@ -434,9 +441,10 @@ def mos_cell(lib, osdi_dir, mod, parm, cornerlib, name):
     var = [(n, tr(v)) for n, v in cvars.items()] + [(n, tr(sp[n])) for n in ('z1', 'z2', 'wmin')] + MOS_GEO
     sheet.comp('VAR1', 'Var', -1400, -1400, [par(n, v) for n, v in var])
     # circuitRF names PSP's parameters as the module does, in capitals; level only picks ngspice's model.
-    params = [('Model', 'PSP103VA')] + [(k.upper(), tr(v)) for k, v in card if k.lower() != 'level']
+    # The instance's DTA (trise, plus T: DEVICE_TEMP) replaces the card's, as the PDK's instance does.
+    params = [('Model', 'PSP103VA')] + [(k.upper(), tr(v)) for k, v in card if k.lower() not in ('level', 'dta')]
     params += [('W', 'w'), ('L', 'l'), ('NF', 'ng'), ('MULT', 'm'), ('AS', 'asx'), ('AD', 'adx'), ('PS', 'psx'),
-               ('PD', 'pdx'), ('DTA', 'trise'), ('NGCON', '2'), ('DELVTO', '0'), ('FACTUO', '1'), ('Temp', 'T')]
+               ('PD', 'pdx'), ('DTA', 'trise+' + DEVICE_TEMP), ('NGCON', '2'), ('DELVTO', '0'), ('FACTUO', '1')]
     verilog_a(sheet, 0, 0, os.path.join(osdi_dir, 'psp103.osdi'), ports, params)
     user = [('w', tr(sp['w']), True), ('l', tr(sp['l']), True), ('ng', sp['ng'], True), ('m', sp['m'], False),
             ('corner', '0', False), ('T', '27', False), ('trise', sp['trise'], False),
@@ -735,7 +743,7 @@ def main():
         device_cell(a.out, a.osdi, hbt, chbt, 'hbt', name, user, 'npn',
                     HBT_DOC.format(name=name, le='\n| le | emitter length, m |' if 'le' in user else ''),
                     drop={'level', 'vbe_max', 'vbc_max', 'vce_max', 'dtemp', 'm'},
-                    instance_extra=[('Temp', 'T+dtemp')])
+                    instance_extra=[('trise', 'dtemp+' + DEVICE_TEMP)])
 
     res = logical_lines(read(os.path.join(m, 'resistors_mod.lib')))
     res_mm = logical_lines(read(os.path.join(m, 'resistors_mod_mismatch.lib')))
@@ -750,7 +758,7 @@ def main():
         device_cell(a.out, a.osdi, src, cres, 'res', name, user, 'res',
                     RES_DOC.format(name=name, b=', b' if 'b' in user else '',
                                    bdoc='\n| b | number of bends |' if 'b' in user else ''),
-                    drop={'level'}, instance_extra=[('Temp', 'T')])
+                    drop={'level', 'trise'}, instance_extra=[('trise', 'trise+' + DEVICE_TEMP)])
 
     cap = logical_lines(read(os.path.join(m, 'capacitors_mod.lib')))
     cap_cell(a.out, cap, logical_lines(read(os.path.join(m, 'cornerCAP.lib'))))

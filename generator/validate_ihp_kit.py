@@ -328,7 +328,7 @@ def osc(kit, ws, rows):
         fosc = float(re.search(r'^# OSC1\.Fosc\nvalue\n(\S+)', txt, re.M)[1])
         vsec = re.search(r'^# OSC1\.V\n(.*?)(?=\n# |\Z)', txt, re.M | re.S)[1]
         v1 = abs(complex(*map(float, re.search(r'^c\t1\t(\S+)\t(\S+)$', vsec, re.M).groups())))
-        deck = ['* vco', '.temp 27'] + define_to_ngspice(cnl, ['c', 'vb', 'e', '0'], {'Nx': 4}) + \
+        deck = ['* vco', '.temp 27'] + define_to_ngspice(cnl, ['c', 'vb', 'e', '0'], {'Nx': 4, 'temp': 27}) + \
                [n for _, n in parts] + ['.ic v(c)=1.95', '.control', 'tran 0.05p 40n 0 0.05p',
                                         'meas tran t1 when v(c)=2 rise=300', 'meas tran t2 when v(c)=2 rise=380',
                                         'let f0 = 80/(t2-t1)', 'print f0', 'fourier $&f0 v(c)', '.endc', '.end']
@@ -366,7 +366,8 @@ def ngspice_sp(lines, f):
 def define_to_ngspice(cnl, nodes, inst):
     """A kit cell's definition, as circuitRF extracts it, in ngspice: its VerilogA device as an OSDI
     instance of the same file, its R and C as they are, the pins renamed to nodes. Parameters are
-    evaluated at the typical corner (a ?: assignment takes its last value); internal nodes get an x_ prefix."""
+    evaluated at the typical corner (a ?: assignment takes its last value); internal nodes get an x_ prefix.
+    inst holds temp, the deck's .temp: the cell gives its model T as an offset from it."""
     pins, body = re.search(r'^define \S+ \(([^)]*)\)\n(.*?)^end', cnl, re.M | re.S).groups()
     ren = dict(zip(pins.split(), nodes))
     env = dict(t.split('=') for t in re.search(r'^\s*parameters (.*)$', body, re.M).group(1).split())
@@ -416,7 +417,7 @@ def noise(kit, ws, pws, rows):
         open(f'{t}/k.cnl', 'w').write(cnl + '\n'.join(crf_tees(0.85, 1.5) + [sp]) + '\n')
         crf('sparam', f'{t}/k.cnl', '-o', f'{t}/k.s2p', '--set', 'temp=16.85')
         ng = ngspice_sp(['* npn13G2', '.temp 16.85'] + define_to_ngspice(cnl, ['nc', 'nb', '0', '0'],
-                                                                          {'Nx': 1, 'T': 16.85}) + ports + tees(0.85, 1.5), f)
+                                                                          {'Nx': 1, 'T': 16.85, 'temp': 16.85}) + ports + tees(0.85, 1.5), f)
         runs.append(('npn13G2 Nx=1', noise_from_snp(f'{t}/k.s2p'), ng))
         pdk_bench(pws, 'N_npn13G2', {lib('hbt', 0)}, [('npn13G2', {'Nx': 1}, ['nc', 'nb', '0', '0'], crf_tees(0.85, 1.5))],
                   sp, 'sparam', '-o', f'{t}/p.s2p', '--set', 'temp=16.85')

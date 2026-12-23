@@ -14,6 +14,7 @@ network (Rsub || Csub from the substrate node to ground) built in.
         and temp
   harmonica_ihp.py osdi  <out.osdi>
         the plain vbic13_bce (all VBIC parameters open), kept for older documents
+  (each osdi command also writes the source it compiled, in one file, as <out>.va beside the .osdi)
   harmonica_ihp.py charm <out.charm> [--device npn13G2] [--nx 8] [--corner typ]
         [--temp 27] [--vbe 0.74] [--vce 1.6] [--f 50e9] [--harmonics 5]
         [--zs 17.1+35.8j] [--zl 42.7-7.6j] [--pavl 4] [--osdi PATH]
@@ -28,6 +29,20 @@ OPENVAF = os.environ.get('OPENVAF', 'openvaf')
 # build-osdi.sh's target options (--target_cpu generic --target <triple>), for another platform's build
 OPENVAF_FLAGS = os.environ.get('OPENVAF_FLAGS', '').split()
 OSDI = os.path.join(HERE, '..', 'kit', 'IHP_SG13G2', 'models', 'osdi')
+
+
+def flat(path):
+    """A Verilog-A source with the files it includes from its own folder written into it."""
+    def inc(m):
+        f = os.path.join(os.path.dirname(path), m[1])
+        return flat(f) if os.path.exists(f) else m[0]
+    return re.sub(r'^[ \t]*`include[ \t]+"([^"]+)"', inc, open(path).read(), flags=re.M)
+
+
+def keep_source(src, out):
+    """The source a build was compiled from, beside it as <out>.va and in one file: circuitRF's VACASK route
+    compiles a model's source (VACASK's own compiler), never the .osdi."""
+    open(os.path.splitext(out)[0] + '.va', 'w', newline='\n').write(flat(src))
 
 
 def build_osdi(out):
@@ -49,6 +64,7 @@ def build_osdi(out):
             src = src.replace(a, b)
         open(os.path.join(t, 'vbic_bce.va'), 'w', newline='\n').write(src)
         subprocess.run([OPENVAF, *OPENVAF_FLAGS, 'vbic_bce.va', '-o', os.path.abspath(out)], cwd=t, check=True)
+        keep_source(os.path.join(t, 'vbic_bce.va'), out)
 
 
 def _va(expr):
@@ -180,6 +196,7 @@ def build_nx_osdi(device, out):
         src = src.replace('analog begin : analogBlock\n', 'analog begin : analogBlock\n' + '\n'.join(sets) + '\n', 1)
         open(os.path.join(t, f'{device}.va'), 'w', newline='\n').write(src)
         subprocess.run([OPENVAF, *OPENVAF_FLAGS, f'{device}.va', '-o', os.path.abspath(out)], cwd=t, check=True)
+        keep_source(os.path.join(t, f'{device}.va'), out)
         print(f'{out}: module {device}(b,c,e), parameters {", ".join(user)}, corner, temp')
 
 

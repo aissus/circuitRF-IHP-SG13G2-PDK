@@ -83,6 +83,10 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.8.4.
 - These files are fine to ship: `r3_cmc.osdi` (the PDK's own R3 CMC build), `psp103.osdi` (the PDK's PSP 103
   build; NOTICE carries its CMC statement, which a binary release must reproduce), the same two sources compiled
   for each platform (`osdi/<platform>/`), and `models/ihp/*.va` (PDK parameter values, not model code).
+- Each compiled model in the kit has its Verilog-A source beside it (`models/osdi/<name>.va`), which circuitRF's
+  VACASK route compiles. The PDK's `psp103` and `r3_cmc` folders are copied whole into `models/va/` (PSP's
+  release notes carry the CMC statement that source must keep; R3 has its `LICENSE.txt` and `NOTICE.txt`), and
+  VBIC's into `models/va/vbic/`. Never copy only the model files out of those folders.
 - No GPL-3.0 material. The PDK's `libs.tech/palace` is GPL-3.0. The EM stackup comes from the Apache-2.0 ITF and
   process specification.
 

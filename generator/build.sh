@@ -27,6 +27,16 @@ cp "$PDKPATH"/libs.tech/ngspice/osdi/{r3_cmc,psp103}.osdi "$K/models/osdi/"
 (cd "$PDKPATH/libs.tech/verilog-a" && sha256sum --quiet -c "$S/../osdi/SOURCES") ||
     { echo "the PDK's PSP 103, R3 or HBT source differs from osdi/SOURCES: rerun generator/build-osdi.sh" >&2; false; }
 cp -r "$S"/../osdi/*/ "$K/models/osdi/"
+# Each model's Verilog-A source beside its build, <name>.va, which circuitRF's VACASK route compiles instead of
+# loading the .osdi: the PDK's PSP 103 and R3 folders, unchanged (with the CMC statement and licence files that
+# must travel with the source, see NOTICE), in models/va/, and a wrapper with the PDK's compile option. The VBIC
+# sources come from build-vbic.sh.
+mkdir -p "$K/models/va"
+for m in psp103 r3_cmc; do
+    cp -r "$PDKPATH/libs.tech/verilog-a/$m" "$K/models/va/"
+    printf '%s\n' "// the PDK's $m.va as the PDK builds $m.osdi (libs.tech/verilog-a/openvaf-compile-va.sh)" \
+        '`define __NGSPICE__' "\`include \"../va/$m/$m.va\"" > "$K/models/osdi/$m.va"
+done
 for d in npn13G2 npn13G2l npn13G2v; do for n in 1 2 4 8; do
     python3 "$S/ihp2va.py" "$M/sg13g2_hbt_mod.lib" $d --nx $n \
         --cornerlib "$M/cornerHBT.lib" -o "$K/models/ihp/${d}_nx$n.va"
