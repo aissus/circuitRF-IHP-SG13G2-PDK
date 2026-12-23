@@ -81,12 +81,11 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.3.
   pane shows paths, so keep it out of screenshots.
 - Figures come from `docs/make-figures.sh`. It writes `docs/images/<name>.png` and a white-background copy in
   `docs/images/white/`, which is the one the pages use.
-- EM runs are long. On 16 cores the inductor takes 1 h 18 min on Palace and about 1 h on the planar MoM.
-  openEMS is estimated at about 9 h, and EMerge takes 3.5 min at the setup's refined mesh. Run these in the
-  background or as a batch job, and check the cost first with `circuitrf check <cem>` or
-  `circuitrf em <cem> --dry-run`. `kit.sh` passes
-  `PALACE_NP` (Palace ranks, 16 by default) and `OMP_NUM_THREADS` through to the image. EMerge installs into
-  `.home/` with `./kit.sh circuitrf solver install emerge --yes`.
+- EM runs are long. The inductor takes 1 h 18 min on Palace (16 cores). On circuitRF 1.11.3 with 12 cores it takes
+  12 min on the planar MoM and 1.5 min on EMerge at the setup's refined mesh. openEMS is estimated at about 9 h.
+  Run these in the background or as a batch job, and check the cost first with `circuitrf check <cem>` or
+  `circuitrf em <cem> --dry-run`. `kit.sh` passes `PALACE_NP` (Palace ranks, 16 by default) and
+  `OMP_NUM_THREADS` through to the image. EMerge installs into `.home/` with `./kit.sh circuitrf solver install emerge --yes`.
 - The documents are written in a professional tone. They state results, not process notes.
 
 ## Licensing

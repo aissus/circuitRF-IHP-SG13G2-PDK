@@ -1,7 +1,7 @@
 # inductor_coupling: two IHP inductors, kept in the EM or cut out
 
 Two IHP SG13G2 `inductor2` spirals of different size sit 75 µm apart, coil edge to coil edge, in a TopMetal1
-ground plane. circuitRF 1.8.4's planar solver solves the same layout twice: once with both coils in the EM
+ground plane. circuitRF's planar solver solves the same layout twice: once with both coils in the EM
 (`pair_B`), and once with both coils cut out as component ports (`pair_A`), where the co-simulation netlist puts
 each coil's own model back on its leads. What `pair_A` loses against `pair_B` is the coupling a black box cannot
 see: coil to coil, and coil to plane. `PORTS.md` says what every port of every result is.
@@ -33,11 +33,9 @@ the same two coils, plane and spacing as the matching of an HBT core.
 
 ## Prerequisites
 
-- **circuitRF 1.8.4 or newer**: cutting out cell instances (`ComponentPorts` naming a PCell instance) and drawn
-  ports marked `"PortUncalibrated": true` are 1.8.4's.
-- **`compare.py display`** draws its one plot with `circuitrf plot --trace …,file=<result>`, each trace reading its
-  own result, which needs circuitRF built from `main` at c855f0b7d or later, until the next release. Everything else
-  here runs on 1.8.4.
+- **circuitRF 1.11.3**: the kit is built and checked on it. It has everything this folder uses: cutting out cell
+  instances (`ComponentPorts` naming a PCell instance), drawn ports marked `"PortUncalibrated": true`, and the plot
+  `compare.py display` draws with `circuitrf plot --trace …,file=<result>`, each trace reading its own result.
 - **The kit**, built in this repository with its image: `./kit.sh generator/build.sh`. `./kit.sh <command>` runs a
   command in the image from the repository's top folder; every path below is relative to that folder.
 - **The workspace.** This folder is a circuitRF workspace of its own. Its `.cws`, technology copy and PCell
@@ -150,8 +148,8 @@ is, a drawn label (with the schematic Term it is linked to) or a cut pin `instan
 `explain --component-ports`; the schematic net it is on; what it returns through (here every port returns through
 the backside, the stackup's ground); calibrated or uncalibrated; and, for a run with cut instances, the node of
 `<setup>_cosim.cnl` on it and the model terminal circuitRF put there. Under each table are circuitRF's own header
-lines and the same information one line per port. circuitRF built from `main` writes that form into the result
-itself; for a 1.8.4 result, `portmap.py` adds it. From `pair_A`:
+lines and the same information one line per port. circuitRF 1.11.3 writes that form into the result itself; for
+the 1.8.4 results stored here, `portmap.py` adds it. From `pair_A`:
 
 ```
 ! Port 5 = P05  5         net=plane  ref=ground  uncalibrated
@@ -165,9 +163,10 @@ itself; for a 1.8.4 result, `portmap.py` adds it. From `pair_A`:
 
 ### Run times
 
-On a shared machine, 8 threads per run, three runs at a time: `ind_big` 4 min (1,778 unknowns), `ind_small` 4 min
-(1,990), `pair_A` 2.5 min (2,260), `pair_B` 102 min (16,425 unknowns, 14 points). The co-simulation and the bench
-take a second each.
+The stored results are circuitRF 1.8.4's. On a shared machine, 8 threads per run, three runs at a time: `ind_big`
+4 min (1,778 unknowns), `ind_small` 4 min (1,990), `pair_A` 2.5 min (2,260), `pair_B` 102 min (16,425 unknowns,
+14 points). circuitRF 1.11.3 merges each via array into one region and meshes them to 1,364, 1,532, 2,260 and 14,743
+unknowns; each coil runs in about 35 s on 12 threads. The co-simulation and the bench take a second each.
 
 ## Known limits
 
@@ -178,23 +177,22 @@ take a second each.
   That partition also gave each coil's own run a wrong row at 19 GHz and a 10 % step in L between 1 and 4 GHz; on
   the tensor grid both are gone. The tensor grid costs 1.1 to 1.5 times the unknowns (`pair_B`: 16,425 against
   11,464). Staircase is 1.8.4's default, so it changes nothing there.
-  On circuitRF main after 1.11.2 the local grid no longer follows the sweep on artwork this small: each coil reads
-  the same on a 1–19 GHz sweep as on 1–40 GHz. With these settings (edge mesh off, 2 cells across) it still
-  misreads single rows, though: the big coil reads 1,280 pH at 1 GHz and 1,141 pH (Q 2.0) at 19 GHz, against 580
-  and 618 pH on the tensor grid, and the small one 712 pH at 19 GHz. So the tensor grid stays. Main also meshes
-  oblique edges with a conforming band by default. On the tensor grid with these settings, the band makes the big
-  coil's own run non-passive at 9 of its 14 rows (σmax 1.83, L negative at 1 and 4 GHz). Staircased, main
-  reproduces 1.8.4's coil runs to within 2 pH at every row except one: the small coil's 19 GHz row, which main
-  reads at 569 pH, Q −7.7 and σmax 1.13 (577 pH on the local grid), against 418 pH on 1.8.4. The
-  full defaults (edge mesh on, 4 across, band, local grid) mesh about five times the unknowns (6,326 and 6,592 on
-  the two coils) and have no outlier at 1, 10 or 19 GHz; they read L 4 to 6 % below these settings (the big coil
-  557 pH at 1 GHz against 580, the small one 395 pH at 19 GHz against 418 on 1.8.4).
+  On circuitRF 1.11.3 the stored results hold. 1.11.3 meshes every setup here as circuitRF main did after 1.11.2,
+  and on the tensor grid, staircased, it reproduces 1.8.4's coil runs to within 2 pH at every row. That includes
+  the small coil's 19 GHz row, which main read at 569 pH and Q −7.7: 1.11.3 reads 419.6 pH and Q 9.1, against
+  418.1 pH on 1.8.4. With these settings (edge mesh off, 2 cells across, staircased) 1.11.3's local grid reads
+  both coils within 2 pH of the tensor grid at every row, with 22 to 27 % fewer unknowns (1,063 against 1,364 on
+  the big coil, 1,122 against 1,532 on the small one); main's had misread single rows (the big coil 1,280 pH at
+  1 GHz). The conforming band, 1.11.3's default for oblique edges, made the big coil's own run on the tensor grid
+  non-passive on main (σmax 1.83, L negative at 1 and 4 GHz). On 1.11.3 that run is passive below 34 GHz, like the
+  staircased one, but reads L 4.5 % higher at 1 GHz and 0.3 to 1.6 % lower from 4 to 40 GHz, and Q 1 to 5 %
+  higher. The setups keep the tensor grid and staircased edges, which the stored results were solved on.
 - There is no DC row (the lowest is 1 GHz), and rows from 31–34 GHz up are flagged as not passive: do not read them.
   The cause is the uncalibrated port itself. It is grounded through about 760 µm of silicon, which stops being
-  short once that height passes a quarter wavelength in the substrate (from about 29 GHz); circuitRF built from
-  `main` warns about it.
+  short once that height passes a quarter wavelength in the substrate (from about 29 GHz); circuitRF 1.11.3 warns
+  about it.
 - Planar only on this die: in 3D, each cut port is a lumped sheet down to the backside, about 755 µm tall. A cut
-  entry's `"Return"` (circuitRF `main`) lands a sheet on nearer metal only where that metal is drawn across the
+  entry's `"Return"` lands a sheet on nearer metal only where that metal is drawn across the
   pin's face, and these layouts draw none there.
 - Ports are uncalibrated and return to the backside; edge mesh is off, so Q reads low.
 - A and B still differ in more than the coupling. Each coil's model is meshed on its own layout's grid, and in the

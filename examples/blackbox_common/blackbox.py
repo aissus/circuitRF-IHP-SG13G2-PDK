@@ -34,10 +34,9 @@ FREQ = {"StartExpr": "1", "StopExpr": "40", "NumPoints": 14, "Mode": "PointCount
 # Every planar setup meshes on the plain tensor grid ("LocalGrid": False) with staircased oblique edges
 # ("BoundaryCells": "Staircase", 1.8.4's default). circuitRF 1.8.4's local grid cuts its base blocks at lambda_g/20 of
 # the sweep's top frequency, so its block partition, and with it a coil's L, moves with the sweep: the big coil reads
-# 690 pH at 16 GHz on the 1-40 GHz partition and 603 pH on the tensor grid. On circuitRF main after 1.11.2 the local
-# grid no longer follows the sweep, but with these settings it still misreads the big coil at 1 and 19 GHz (1,280 and
-# 1,141 pH against 580 and 618). Main's default conforming band makes the big coil's own run on the tensor grid
-# non-passive; staircased, main gives 1.8.4's L to 2 pH.
+# 690 pH at 16 GHz on the 1-40 GHz partition and 603 pH on the tensor grid. circuitRF 1.11.3, staircased on the
+# tensor grid, gives 1.8.4's L to 2 pH at every row, and its local grid reads both coils within 2 pH of that with
+# 22-27 % fewer unknowns; the tensor grid stays because the stored results were solved on it.
 PMESH = {"Auto": True, "CellsPerWavelength": 20, "EdgeMesh": False, "EdgeCells": 3, "MinCellsAcrossConductor": 2,
          "LocalGrid": False, "BoundaryCells": "Staircase"}
 TOP = ["TopMetal1", "TopMetal2"]

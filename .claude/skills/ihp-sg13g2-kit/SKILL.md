@@ -269,12 +269,12 @@ grounded at the backside:
 | Metal1 | 8/0 | 0.42 µm | 21.7 MS/m; Cont 6/0 to Activ (1/0) |
 | EPI, substrate | – | 3.75 µm at 20 Ω·cm, 750 µm at 50 Ω·cm | the backside is the ground |
 
-| Solver | Use for | Ports | Cost (the example inductor, 16 cores) |
+| Solver | Use for | Ports | Cost (the example inductor) |
 |---|---|---|---|
-| Palace (3D FEM): `"Solver3D": "Palace"` | the reference | `Ports3D`: each lumped port returns to a drawn conductor (`"Return": "Metal1"`, a Metal1 ring under the terminals) | 1 h 18 min, 222k unknowns (second order, `Quality: Draft`) |
-| EMerge (3D FEM): `"Solver3D": "Emerge"` | a quick check of Palace | as Palace | 3.5 min at `"Emerge": {"EdgeRefinement": 0.01, "ElementOrder": 1}`, within 0.5 % of Palace's L to 20 GHz. At circuitRF's default mesh it reads L about 25 % low and resonates early; set the edge refinement circuitRF's warning names |
+| Palace (3D FEM): `"Solver3D": "Palace"` | the reference | `Ports3D`: each lumped port returns to a drawn conductor (`"Return": "Metal1"`, a Metal1 ring under the terminals) | 1 h 18 min on 16 cores, 222k unknowns (second order, `Quality: Draft`) |
+| EMerge (3D FEM): `"Solver3D": "Emerge"` | a quick check of Palace | as Palace | 1.5 min on 12 cores at `"Emerge": {"EdgeRefinement": 0.01, "ElementOrder": 1}`, within 0.5 % of Palace's L to 20 GHz. At circuitRF's default mesh it reads L about 25 % low and resonates early; set the edge refinement circuitRF's warning names |
 | openEMS (FDTD): `"Solver3D": "OpenEms"` | not for µm features at GHz | as Palace | about 9 h estimated |
-| circuitRF planar MoM (no `Solver3D`) | planar structures | an internal delta-gap port on chip, see below | about 1 h, 6,811 unknowns, 0.5 GB per point (circuitRF main after 1.11.2) |
+| circuitRF planar MoM (no `Solver3D`) | planar structures | an internal delta-gap port on chip, see below | 12 min on 12 cores, 5,428 unknowns, 0.4 GB per point (circuitRF 1.11.3) |
 
 **Why the planar MoM needs a delta-gap port on chip.** The planar kernel returns every port to the stackup's
 ground, which here is the backside, 750 µm down. It de-embeds an edge port with calibration lines whose feeds
@@ -294,8 +294,11 @@ Running EM:
   a `.cemr` and an `_em.npy`.
 - **Using the results in a circuit:** place them with an `SnP` component (`examples/inductor_TB`).
   - Differential L and Q of a two-port: Zdiff = Z11 + Z22 − Z12 − Z21, L = Im Zdiff/ω, Q = Im Zdiff/Re Zdiff.
-  - The inductor gives about 440 pH (Palace) to 580 pH (MoM) at 10 GHz. The 3D layout's Metal1 ring acts as a
+  - The inductor gives about 440 pH (Palace) to 585 pH (MoM) at 10 GHz. The 3D layout's Metal1 ring acts as a
     shorted turn.
+- **Thick metal (planar MoM, circuitRF 1.11.3):** `check` notes when most lines or gaps on a level are narrower than 5
+  metal thicknesses, as on TopMetal1 and TopMetal2 coils. `"AutoThickMetal": true` (written by a new EM setup)
+  then solves those levels with current on both faces and the side walls; a `.cem` without it keeps sheets.
 
 ## circuitRF's MCP tools
 

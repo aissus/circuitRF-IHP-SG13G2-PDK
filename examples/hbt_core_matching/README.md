@@ -1,7 +1,7 @@
 # hbt_core_matching: an HBT core whose matching coils are kept in the EM or cut out
 
 A single-finger IHP SG13G2 `npn13G2` (Nx = 1) in common emitter, matched in and out by the two `inductor2` coils of
-`../inductor_coupling`, at the same 75 µm spacing and in the same TopMetal1 ground plane. circuitRF 1.8.4's planar
+`../inductor_coupling`, at the same 75 µm spacing and in the same TopMetal1 ground plane. circuitRF's planar
 solver solves the layout twice. In `core_i` the transistor and the two MIM capacitors are cut out, and the coils,
 lines and plane are in the EM. In `core_ii` the two coils are cut out too, and the co-simulation puts each
 coil's own model back. The amplifier's S-parameters and stability, the one against the other, show what the
@@ -40,11 +40,10 @@ each coil's own 2-port (`IND_BIG`, `IND_SMALL`) on its lead faces.
 
 ## Prerequisites
 
-- **circuitRF 1.8.4 or newer**: cutting out cell instances (`ComponentPorts` naming a kit transistor, a PCell) and
-  drawn ports marked `"PortUncalibrated": true` are 1.8.4's.
-- **`compare.py display`** draws its one plot with `circuitrf plot --trace …,file=<result>`, each trace reading its
-  own result, which needs circuitRF built from `main` at c855f0b7d or later, until the next release. Everything else
-  here runs on 1.8.4.
+- **circuitRF 1.11.3**: the kit is built and checked on it. It has everything this folder uses: cutting out cell
+  instances (`ComponentPorts` naming a kit transistor, a PCell), drawn ports marked `"PortUncalibrated": true`, and
+  the plot `compare.py display` draws with `circuitrf plot --trace …,file=<result>`, each trace reading its own
+  result.
 - **The kit**, built in this repository with its image: `./kit.sh generator/build.sh`. `./kit.sh <command>` runs a
   command in the image from the repository's top folder; every path below is relative to that folder.
 - **The workspace.** This folder is a circuitRF workspace of its own. Its `.cws`, technology copy and PCell
@@ -152,7 +151,7 @@ How to read it:
 `PORTS.md` has one table per EM result, built the same way as in `../inductor_coupling`: index and `Pnn` name, the
 drawn label or cut pin, the schematic net, what the port returns through, calibration, and the `_cosim` node with the
 model terminal on it. Each table is followed by circuitRF's own header lines and the one-line-per-port form, which circuitRF
-built from `main` writes into the result itself (for a 1.8.4 result, `portmap.py` adds it). From `core_ii`:
+1.11.3 writes into the result itself (for the 1.8.4 results stored here, `portmap.py` adds it). From `core_ii`:
 
 ```
 ! Port 4 = P04  Q1.C      net=c      ref=ground  uncalibrated
@@ -167,9 +166,10 @@ via stack, the plane and port 3, so that path is in the answer.
 
 ### Run times
 
-On a shared machine, 8 threads per run, three runs at a time: `core_i` 139 min (22,460 unknowns, 7 points),
-`core_ii` 56 min (14,390 unknowns). The coil runs are `../inductor_coupling`'s (4 min each). Each bench takes a
-second.
+The stored results are circuitRF 1.8.4's. On a shared machine, 8 threads per run, three runs at a time: `core_i`
+139 min (22,460 unknowns, 7 points), `core_ii` 56 min (14,390 unknowns). The coil runs are `../inductor_coupling`'s
+(4 min each). circuitRF 1.11.3 merges each via array into one region and meshes `core_i` to 20,468 unknowns and
+`core_ii` to the same 14,390. Each bench takes a second.
 
 ## Known limits
 
@@ -178,17 +178,17 @@ second.
   `../blackbox_common/blackbox.py`). circuitRF 1.8.4's default local grid sizes its base blocks from the sweep's top
   frequency; on the 1–40 GHz sweep that read the big coil's L 14 % high from 10 to 16 GHz (`../inductor_coupling`,
   Known limits). On those coil models (ii) read 0.9 dB more gain than (i) at 28 GHz; on the tensor grid it reads
-  0.17 dB less. The tensor grid costs 1.4 to 1.5 times the unknowns. On circuitRF main after 1.11.2 the local grid
-  no longer follows the sweep but still misreads the coils at 1 and 19 GHz, and main's default conforming band makes
-  the big coil's own run on the tensor grid non-passive; staircased, main reproduces the coil models to within 2 pH
-  except the small coil's 19 GHz row (`../inductor_coupling`, Known limits).
+  0.17 dB less. The tensor grid costs 1.4 to 1.5 times the unknowns. circuitRF 1.11.3 meshes every
+  setup here as circuitRF main did after 1.11.2 and, staircased on the tensor grid, reproduces 1.8.4's coil models
+  to within 2 pH at every row; its local grid reads the coils within 2 pH of that too (`../inductor_coupling`, Known
+  limits). The setups keep the tensor grid and staircased edges, which the stored results were solved on.
 - C1 and C2 are cut in both setups because of mesh size: as copper, their Vmim arrays mesh to about 51,000 unknowns
-  on 1.8.4. circuitRF built from `main` merges each Vmim array into one region, which takes `core_i` with both caps
+  on 1.8.4. circuitRF 1.11.3 merges each Vmim array into one region, which takes `core_i` with both caps
   in to 48,753 unknowns (79 GB a point), still too big for an example.
 - There is no DC row, so the bias is held at Q1's pins through 1 mH. The benches' ICC and IB are not the device's.
 - The 34 and 40 GHz rows are not passive. The cause is the uncalibrated ports, grounded through about 760 µm of
-  silicon: past a quarter wavelength in the substrate (about 29 GHz) they are no longer short, and circuitRF built
-  from `main` warns about it.
+  silicon: past a quarter wavelength in the substrate (about 29 GHz) they are no longer short, and circuitRF 1.11.3
+  warns about it.
 - Planar only on this die: in 3D, each cut port is a lumped sheet down to the backside, about 755 µm tall. A cut
-  entry's `"Return"` (circuitRF `main`) needs metal drawn across the pin's face, and this layout has none there.
+  entry's `"Return"` needs metal drawn across the pin's face, and this layout has none there.
 - Ports are uncalibrated and return to the backside; the plane reaches it only through port 3, which the bench shorts.
