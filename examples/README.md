@@ -13,7 +13,7 @@ The black-boxing examples, `inductor_coupling/` and `hbt_core_matching/`, are wo
 with its own README. `blackbox_common/` holds their shared code. From a release, make their workspaces with
 `generator/circuitrf-ihp-workspace examples/<name>` before you open or check them.
 
-Open `examples/.cws` with File ▸ Open Workspace in circuitRF 1.8.4 or newer, or with
+Open `examples/.cws` with File ▸ Open Workspace in circuitRF 1.11.3 or newer, or with
 `./kit.sh circuitrf examples/.cws` in the repository.
 
 | Bench | What it shows | Ported from |

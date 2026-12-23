@@ -2,7 +2,7 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Kit build](https://github.com/aissus/circuitRF-IHP-SG13G2-PDK/actions/workflows/release.yml/badge.svg)](https://github.com/aissus/circuitRF-IHP-SG13G2-PDK/actions/workflows/release.yml)
-![circuitRF 1.8.4+](https://img.shields.io/badge/circuitRF-1.8.4%2B-informational.svg)
+![circuitRF 1.11.3+](https://img.shields.io/badge/circuitRF-1.11.3%2B-informational.svg)
 ![PDK: IHP SG13G2](https://img.shields.io/badge/PDK-IHP_SG13G2-lightgrey.svg)
 
 ## Description
@@ -37,10 +37,9 @@ cell's parameters; for the MOSFET, the PDK's PSP 103): 276 comparisons in all.
 
 The corner parameter is 0 for typical, 1 for best case and 2 for worst case (MOSFETs: tt, ff, ss). The HBT and
 MOSFET cells carry the PDK cards' voltage ratings (vbe_max, vce_max, vgs_max, vds_max, ...) as device limits:
-circuitRF 1.10.2 or newer warns when a run takes an instance past one and records how far (LimitPeak,
-LimitMargin). The resistors and the MIM capacitor state their R and C, which Component Parameters (circuitRF
-1.10.3 or newer) shows at the placed values without a simulation. Older versions ignore both. The kit further
-provides:
+circuitRF warns when a run takes an instance past one and records how far (LimitPeak, LimitMargin). The
+resistors and the MIM capacitor state their R and C, which Component Parameters shows at the placed values
+without a simulation. The kit further provides:
 
 - **Technology** (`tech/IHP_SG13G2.ctech`): the PDK's layer table and an EM stackup for circuitRF's
   planar method-of-moments solver and its 3D solvers (Palace, EMerge, openEMS).
@@ -103,7 +102,10 @@ IHP's own KLayout PCells (`sg13g2_pycell_lib`) come with circuitRF's import of t
 declares them in the workspace's `ihp-sg13g2-pcells/`, and circuitRF draws them unmodified through its CNI
 bridge. The build draws each one in circuitRF and compares it, layer by layer, with KLayout's own drawing of
 the same cell (`kit/IHP_SG13G2/PCELLS`): all 38 device generators draw, and every cell KLayout also has is
-identical (50 of 50 comparisons, defaults and 12 parameter sets).
+identical (49 of 50 comparisons, defaults and 12 parameter sets) except `bondpad`, a known gap in circuitRF.
+circuitRF 1.11.1 and newer give a built-in PCell precedence over a kit's of the same name (case-insensitive),
+so placing IHP's `bondpad` draws circuitRF's own BONDPAD, a 100 µm square whose shapes differ from IHP's on
+11 layers.
 
 | Group | PCells |
 |---|---|
@@ -117,10 +119,9 @@ identical (50 of 50 comparisons, defaults and 12 parameter sets).
 
 The PCells need Python 3.10 or newer; circuitRF runs them once you allow the PDK (headless:
 `--trust-kit <workspace>/ihp-sg13g2-pcells`). Most parameters are text: write lengths as `0.9u` or `9e-07`.
-Each kit cell names the PCell that draws it (`LayoutGenerator`) and its pin map (`Terminals`). On circuitRF
-1.9.4 or newer, **Update Layout from Schematic** places a kit cell as its PCell at the instance's values, and
-LVS pairs the two ([guide, section 4](docs/guide.md#4-from-schematic-to-layout)). Older versions ignore both
-fields; there, place the PCell with the cell's values.
+Each kit cell names the PCell that draws it (`LayoutGenerator`) and its pin map (`Terminals`):
+**Update Layout from Schematic** places a kit cell as its PCell at the instance's values, and LVS pairs the
+two ([guide, section 4](docs/guide.md#4-from-schematic-to-layout)).
 
 <p align="center">
   <img src="docs/images/gui/hbt_layout_window.png" alt="npn13G2 PCells in circuitRF's layout editor" width="85%"><br>
@@ -181,8 +182,9 @@ fields; there, place the PCell with the cell's values.
 
 ## How to Use
 
-The kit needs **circuitRF 1.8.4 or newer**, the first version that can cut cell instances out of an EM run as
-component ports. The EM black-boxing examples depend on this.
+The kit needs **circuitRF 1.11.3 or newer**. It is built, validated and its benches run on circuitRF 1.11.3,
+which `kit.def` names, and it follows circuitRF's newest release: a weekly build on the newest release
+(`.github/workflows/canary.yml`) shows when the kit can move to it.
 
 ### From a release
 
@@ -246,7 +248,7 @@ local circuitRF installation.
 
 ```mermaid
 flowchart LR
-    subgraph image["kit.sif: IIC-OSIC-TOOLS 2026.09 + circuitRF 1.8.4"]
+    subgraph image["kit.sif: IIC-OSIC-TOOLS 2026.09 + circuitRF 1.11.3"]
         PDK["IHP SG13G2 PDK<br/>ngspice models, corner libraries,<br/>Qucs-S symbols, KLayout .lyp, ITF"]
         TOOLS["OpenVAF · ngspice · Xyce"]
     end
@@ -371,6 +373,13 @@ ngspice transient.
 > an even `ng` therefore gets the odd-`ng` areas, and its drain capacitance is off (6.6 % at `ng = 4`);
 > its currents are not affected. `VALIDATION` lists the row as a gap, and it passes once circuitRF
 > evaluates the `.if` per instance. The kit's MOSFET cells handle both cases.
+>
+> Two more gaps are in circuitRF 1.11.3 itself. Its VACASK and ngspice routes connect a kit cell's devices to
+> the wrong nodes (their deck writers take the first pins of a node list that interleaves node and reference),
+> so a kit cell gives wrong results there while the run reports success: simulate kit cells with circuitRF's
+> own engine, as the validation does, until this is fixed upstream. The kit ships the Verilog-A sources VACASK
+> needs, and with the node order fixed VACASK matches the native engine. The other is `bondpad`, which draws
+> circuitRF's own BONDPAD ([Layout](#layout-ihps-pcells)).
 >
 > The HBT noise rows are compared with ngspice running the same compiled VBIC 1.3, not ngspice's built-in
 > VBIC. ngspice 47's built-in VBIC places the thermal noise of the parasitic base resistance RBP across the

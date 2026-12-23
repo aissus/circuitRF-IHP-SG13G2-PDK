@@ -1,7 +1,8 @@
 # Getting Started: the IHP SG13G2 Kit in circuitRF
 
-This guide takes you from an empty computer to a simulated SiGe HBT in a workspace of your own. Each step was
-checked on circuitRF 1.9.2 with kit v0.8.1, and the examples run unchanged on 1.9.3 with v0.8.2.
+This guide takes you from an empty computer to a simulated SiGe HBT in a workspace of your own. The kit is
+built and checked on circuitRF 1.11.3, the oldest version it supports. Each step was checked, and its pictures
+taken, on circuitRF 1.9.2 with kit v0.8.1, and the examples run unchanged on 1.9.3 with v0.8.2.
 
 ## What You Get
 
@@ -21,7 +22,7 @@ checked on circuitRF 1.9.2 with kit v0.8.1, and the examples run unchanged on 1.
 
 ## 1. Install
 
-1. **circuitRF** 1.8.4 or newer, from its [releases](https://github.com/potatobeanradio/circuitRF/releases):
+1. **circuitRF** 1.11.3 or newer, from its [releases](https://github.com/potatobeanradio/circuitRF/releases):
    `.msi` for Windows, `.dmg` for macOS, AppImage, `.deb` or `.tar.gz` for Linux.
 2. **The kit:** `circuitRF-IHP-SG13G2-<version>.zip` from the kit's
    [releases](https://github.com/aissus/circuitRF-IHP-SG13G2-PDK/releases). Unpack it anywhere, and keep its
@@ -128,9 +129,8 @@ It needs `circuitrf` on `PATH` (check with `circuitrf --version`) and `python3`.
 
 ## 4. From Schematic to Layout
 
-The same kit cells you simulate are drawn by IHP's own PCells, at each instance's values. This needs a
-circuitRF release newer than 1.9.3, and the PDK imported into your workspace with its artwork allowed (section 3,
-step 4, or the script).
+The same kit cells you simulate are drawn by IHP's own PCells, at each instance's values. This needs the PDK
+imported into your workspace with its artwork allowed (section 3, step 4, or the script).
 
 1. **Update Layout from Schematic** (**Design** menu, or Ctrl+U) in the cell's schematic. Each kit cell is
    placed as its IHP PCell: an `npn13G2` at its Nx, a `cap_cmim` at its w and l, an `rsil` at its w and l.

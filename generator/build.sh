@@ -58,7 +58,8 @@ mkdir -p "$E/tech" "$E/harmonica"
 cp "$K"/tech/*.ctech "$E/tech/"
 # The cells HBT_layout places: the PDK's PCells, which circuitRF's import declared in ihp-sg13g2-pcells/,
 # generated into the git-ignored .generated-cells/, where a check or an open that may not run the
-# PDK's scripts finds them
+# PDK's scripts finds them. circuitRF's names for them depend on the path from the workspace to the PDK, so
+# HBT_layout.clay's match only at the depth where it was saved; a check elsewhere passes --trust-kit.
 g=$(mktemp --suffix=.gds) && circuitrf convert "$E/HBT_layout/layout/HBT_layout.clay" -o "$g" \
     --trust-kit "$E/ihp-sg13g2-pcells" >/dev/null && rm -f "$g"
 # The black-boxing examples are workspaces of their own, made once, as their READMEs make them. Their .cws

@@ -3,7 +3,7 @@
 # A new circuitRF workspace on the IHP SG13G2 kit: the kit's device library is
 # referenced (from this repository's kit/), and the IHP technology is copied in,
 # because a workspace owns its technology. Open <dir> in circuitRF afterwards.
-# The IHP Open PDK itself is imported too, by circuitRF (1.7.5 or newer): its
+# The IHP Open PDK itself is imported too, by circuitRF: its
 # own parts, which simulate as imported, their corners, and IHP's KLayout PCells,
 # declared in <dir>/ihp-sg13g2-pcells. The PDK's HBT cards name ngspice's
 # built-in VBIC, which circuitRF does not have; the kit's compiled VBIC 1.3

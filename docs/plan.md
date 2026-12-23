@@ -6,6 +6,25 @@ Drafted 2026-11-05 (set aside). Revised 2026-11-07:
 - the inductor is also checked with circuitRF's planar MoM;
 - the README documents the flow.
 
+## Status (2026-12-23): circuitRF 1.11.3, kit v0.10.0
+
+The kit follows circuitRF's newest release: `canary.yml` builds it on that release every week, and once it
+passes, `kit.def` moves there (CLAUDE.md, "circuitRF version"). As v0.10.0, the kit:
+- names circuitRF 1.11.3 in `kit.def` and as its minimum, and is built, validated and its benches run on it.
+  The release notes read the version from `kit.def`, so a later move edits that file and the documents only;
+- drops the documents' "1.9.4 or newer", "1.10.2 or newer" and "1.10.3 or newer" qualifiers, which the
+  minimum covers; the skill lists 1.11.3's MCP tools (24, the same as 1.11.2's);
+- has the PCell check list `bondpad` as a known gap in circuitRF (`GAPS` in `check_ihp_pcells.py`).
+
+Two gaps in circuitRF 1.11.3 remain, both documented in the README and the skill:
+- `bondpad`: circuitRF 1.11.1 and newer give a built-in PCell precedence over a kit's of the same name
+  (case-insensitive), so IHP's `bondpad` draws circuitRF's own BONDPAD (100 × 100 µm, other layers);
+- the VACASK and ngspice routes connect a kit cell's devices to the wrong nodes (their deck writers take the
+  first pins of a node list that interleaves node and reference), and the run reports success. Kit cells run
+  on circuitRF's own engine until this is fixed upstream; with the node order fixed, VACASK matches it.
+
+Next: move to each newer release the canary passes on, and drop each gap once circuitRF fixes it.
+
 ## Status (2026-11-20): kit cells in layout
 
 v0.8.2 adds the getting-started guide (`docs/guide.md`), and names in each cell the IHP PCell that draws it and its

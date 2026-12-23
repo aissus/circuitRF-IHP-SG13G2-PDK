@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       circuitrf:
-        description: 'circuitRF release to build on (e.g. 1.11.2); empty for the newest'
+        description: 'circuitRF release to build on (e.g. 1.11.3); empty for the newest'
         default: ''
 
 jobs:

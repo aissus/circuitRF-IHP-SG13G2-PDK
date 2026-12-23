@@ -16,7 +16,7 @@ example workspace. To design, simulate or run EM with it, use the skill in
 
 ## Setup
 
-1. **circuitRF 1.8.4 or newer.**
+1. **circuitRF 1.11.3 or newer**, the version the kit is built and validated on.
    - `.mcp.json` runs `circuitrf` from `PATH`. If `circuitrf --version` does not answer, set `"command"` to the
      executable's full path (macOS: `/Applications/circuitRF.app/Contents/MacOS/circuitRF`).
    - `circuitrf serve --root . --print-config` prints the right configuration.
@@ -30,7 +30,7 @@ example workspace. To design, simulate or run EM with it, use the skill in
    - Resistors, the MIM capacitor and EM work without it.
 3. **Check:** first make the EM black-boxing examples' workspaces, `generator/circuitrf-ihp-workspace
    examples/inductor_coupling` and the same for `examples/hbt_core_matching`. Then `circuitrf check examples
-   --summary` must report 0 errors. Four warnings are expected: two schematics declare no analysis, and the
+   --summary --trust-kit examples/ihp-sg13g2-pcells` must report 0 errors. Four warnings are expected: two schematics declare no analysis, and the
    technology has no DRC rules.
 
 ## Working here

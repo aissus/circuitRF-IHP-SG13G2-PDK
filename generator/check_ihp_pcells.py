@@ -8,7 +8,7 @@ PCell library, sg13g2_pycell_lib, in ihp-sg13g2-pcells/), places each generator 
 the parameter sets below, has circuitRF build it (circuitrf convert --trust-kit), and runs itself again
 inside KLayout, which draws each cell through the PDK's own library and XORs it, layer by layer,
 against circuitRF's. The kit gives the technology. One line per cell; exit 1 when a cell is not drawn
-or differs.
+or differs, other than a known gap in circuitRF (GAPS), which turns identical once circuitRF fixes it.
 
 KLayout-only parameters: Calculate = R (resistors) or C (cmim) makes KLayout take w and l as given,
 as circuitRF does (its default Calculate = l derives l from R in a callback circuitRF does not run),
@@ -28,6 +28,9 @@ CASES = [  # (generator, parameters as a .clay snapshot holds them): the string 
 KLAYOUT_ONLY = {'rsil': {'Calculate': 'R'}, 'rppd': {'Calculate': 'R'}, 'rhigh': {'Calculate': 'R'},
                 'cmim': {'Calculate': 'C'}}
 DEFAULTS_OVERRIDE = {'inductor2': {'subE': True}, 'inductor3': {'subE': True}}
+GAPS = {  # generator -> why circuitRF draws something else for it
+    'bondpad': "circuitRF's built-in BONDPAD takes the name: a built-in PCell comes first since circuitRF 1.11.1",
+}
 
 
 def generator_ids(entry):
@@ -100,9 +103,10 @@ def compare(gds, drawn):
             x = (ra ^ rb).area() * A.dbu ** 2
             if x > 1e-6:
                 diff.append('%d/%d %.3g um2' % (info.layer, info.datatype, x))
-        bad += bool(diff)
-        print('%-14s %-34s %s, %.2f x %.2f um' % (g, shown, 'DIFFERS ' + ', '.join(diff) if diff else 'identical',
-                                                 c.dbbox().width(), c.dbbox().height()))
+        gap = diff and GAPS.get(g)
+        bad += bool(diff) and not gap
+        print('%-14s %-34s %s, %.2f x %.2f um' % (g, shown, ('gap (%s): ' % gap if gap else 'DIFFERS ') + ', '.join(diff)
+                                                 if diff else 'identical', c.dbbox().width(), c.dbbox().height()))
     return bad
 
 
@@ -118,10 +122,13 @@ if __name__ == '__main__':
         gds, drawn, missing = build(os.path.abspath(a.kit), ws)
         r = subprocess.run(['klayout', '-b', '-r', os.path.abspath(__file__), '-rd', 'gds=' + gds,
                             '-rd', 'drawn=' + json.dumps(drawn)], capture_output=True, text=True)
-        print('\n'.join(l for l in r.stdout.splitlines() if re.match(r'\S+\s+(defaults|\S+=)', l)))
-        print('%d of %d cells drawn by circuitRF; %s' % (len(drawn), len(drawn) + missing,
+        lines = [l for l in r.stdout.splitlines() if re.match(r'\S+\s+(defaults|\S+=)', l)]
+        gaps = sorted({l.split()[0] for l in lines if ' gap (' in l})
+        print('\n'.join(lines))
+        print('%d of %d cells drawn by circuitRF; %s%s' % (len(drawn), len(drawn) + missing,
               'all identical to KLayout where it has the cell' if r.returncode == 0 and not missing
-              else 'FAILED: a cell is missing or differs'))
+              else 'FAILED: a cell is missing or differs',
+              '; known gap in circuitRF: ' + ', '.join(gaps) if gaps else ''))
         sys.exit(r.returncode or bool(missing))
     finally:
         shutil.rmtree(ws, ignore_errors=True)

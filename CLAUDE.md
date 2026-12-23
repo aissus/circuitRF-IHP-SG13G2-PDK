@@ -16,12 +16,13 @@ To design or simulate with the kit, use the skill in `.claude/skills/ihp-sg13g2-
 | `docs/` | `make-figures.sh`, `white.ccolor`, `images/` (the pages use `images/white/`). |
 | `ci/build-release.sh`, `.github/workflows/release.yml` | The release zip, built and validated in the base image. |
 | `release/` | The `README.md`, `CLAUDE.md` and `.mcp.json` placed at the top of the release zip. |
-| `kit.def`, `kit.sh` | The image (`hpretl/iic-osic-tools` plus circuitRF 1.8.4) and its launcher. |
+| `kit.def`, `kit.sh` | The image (`hpretl/iic-osic-tools` plus circuitRF 1.11.3) and its launcher. |
+| `.github/workflows/canary.yml` | A weekly build and validation on circuitRF's newest release; publishes nothing. |
 
 ## Running tools
 
 Run everything in the image, through `./kit.sh <command...>` from the top folder. The image has ngspice, Xyce,
-OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.8.4.
+OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.3.
 
 - Build the image once: `apptainer build --fakeroot kit.sif kit.def`.
 - `kit.sh` always starts in the top folder and uses `.home/` as HOME. Both `.home/` and `kit.sif` are git-ignored,
@@ -34,17 +35,32 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.8.4.
 
 - `./kit.sh generator/build.sh` (about 6 min) must end with `kit built`, with `275/276 within tolerance` and
   the one known gap in circuitRF's import (even `ng` MOS drain area) in `kit/IHP_SG13G2/VALIDATION`,
-  `all identical` at the end of `PCELLS`, and 0 errors from `circuitrf check`. A failed build restores the
-  previous kit. Rows marked `pdk://` run the PDK's own parts as circuitRF imports them; a `gap` row is a
-  difference in circuitRF's import, listed in `GAPS` in `validate_ihp_kit.py`, and turns into `ok` once
-  circuitRF fixes it.
-- `./kit.sh circuitrf check examples --summary` must report 0 errors. The 5 warnings are expected: `Kit_cells`
-  and `inductor/schematic` declare no analysis, and the technology states no DRC rules (three layouts).
-  On a fresh clone, before a build, add `--trust-kit examples/ihp-sg13g2-pcells`; the check then also reports the
-  black-boxing examples' cells, until their workspaces exist.
+  `all identical to KLayout where it has the cell; known gap in circuitRF: bondpad` at the end of `PCELLS`,
+  and 0 errors from `circuitrf check`. A failed build restores the previous kit. Rows marked `pdk://` run the
+  PDK's own parts as circuitRF imports them; a `gap` row is a difference in circuitRF's import, listed in
+  `GAPS` in `validate_ihp_kit.py`, and turns into `ok` once circuitRF fixes it. `bondpad` is the PCell check's
+  gap (`GAPS` in `check_ihp_pcells.py`): circuitRF 1.11.1 and newer draw their built-in BONDPAD in its place.
+- `./kit.sh circuitrf check examples --summary --trust-kit examples/ihp-sg13g2-pcells` must report 0 errors.
+  The 5 warnings are expected: `Kit_cells` and `inductor/schematic` declare no analysis, and the technology
+  states no DRC rules (three layouts). `--trust-kit` is needed in every clone: circuitRF names a generated PCell
+  cell by a hash that includes the path from the workspace to the PDK's scripts, so the names `HBT_layout.clay`
+  holds match only a clone at the depth where it was saved, and elsewhere the check must draw the cells itself.
+  On a fresh clone, before a build, the check also reports the black-boxing examples' cells, until their
+  workspaces exist.
 - After changing a bench, run it with the commands in `examples/README.md`. If a picture changes, regenerate
   the figures with `./kit.sh docs/make-figures.sh`.
 - Before committing, search the diff for absolute paths, user names and host names.
+
+## circuitRF version
+
+- `kit.def` pins the circuitRF release the kit is built, validated and its benches run on: 1.11.3. It is the
+  one place the version is set; `ci/build-release.sh` and the release notes read it from there. The documents
+  give it as the kit's minimum (README badge and requirements, the skill, `release/`, `docs/guide.md`).
+- The kit follows circuitRF's newest release. `canary.yml` builds on it every Monday. When it passes on a new
+  release, move `kit.def` to it, rebuild `kit.sif` and the kit (the checks above), rerun the benches and the
+  EM examples whose solver changed, and `git grep` the old version to update the documents; keep sentences
+  that say where a feature or a past number came from. When it fails, list the difference as a known gap in
+  circuitRF (`GAPS`) or fix the generator first.
 
 ## Conventions
 

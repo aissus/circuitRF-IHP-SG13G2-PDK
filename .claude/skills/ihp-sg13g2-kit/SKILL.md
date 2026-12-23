@@ -12,7 +12,7 @@ description: Design and simulate circuits on IHP SG13G2 (130 nm SiGe BiCMOS) in 
 - **Examples:** `examples/` is a workspace with a working bench for each task (see the table at the end).
   Copy from these benches.
 - **Commands:**
-  - Release (the unzipped folder): `circuitrf <verb> ...`, from your own circuitRF 1.8.4 or newer.
+  - Release (the unzipped folder): `circuitrf <verb> ...`, from your own circuitRF 1.11.3 or newer (the kit is built and validated on 1.11.3).
   - Repository: `./kit.sh circuitrf <verb> ...`. It runs in the image and starts in the top folder, so give
     paths relative to the top folder.
   - The verb always comes first.
@@ -56,18 +56,18 @@ The PDK's other Qucs-S components (diodes, ESD devices, varicap, cap_rfcmim, tap
 
 The PDK's own parts: a workspace from `generator/circuitrf-ihp-workspace` (and `examples/`) also has the IHP PDK as circuitRF imports it. Its 216 parts are placed as `"CellRef": "pdk://ihp-sg13g2/<part>"`, with the PDK's pin and parameter names and its corner libraries, and simulate as imported: the MOSFETs, resistors and MIM capacitor match ngspice (the `pdk://` rows of `kit/IHP_SG13G2/VALIDATION`). The HBTs among them run only where the `.cws` declares the kit's VBIC 1.3 as `standIns` (the workspace script does; `examples/` does not, because the declaration names an absolute path). Without it a run is refused with the declaration to write. The kit's cells stay the validated reference, and the only ones with the `corner`/`T` parameters, harmonicaRF devices and Qucs-S symbols. An imported MOS with an even `ng` gets the odd-`ng` drain and source areas (circuitRF's import settles the PDK's `.if` on `ng` once, at `ng = 1`), so its junction capacitance is a few % off; use the kit cell for that.
 
-Layout: IHP's own KLayout PCells (38 devices: HBTs, MOS, resistors, MIM/MOM, inductors, diodes, ESD, pads, seal ring) come with the PDK import: circuitRF declares them in the workspace's `ihp-sg13g2-pcells/` and draws them unmodified; `kit/IHP_SG13G2/PCELLS` lists each one, compared with KLayout's drawing. They need Python 3.10 or newer and run once the PDK is allowed (headless: `--trust-kit <workspace>/ihp-sg13g2-pcells`). Most parameters are text: lengths as `0.9u` or `9e-07`; a bare number in a text field is ignored and the default kept. `examples/HBT_layout` places npn13G2 at Nx 1, 4 and 8: `circuitrf render examples/HBT_layout/layout/HBT_layout.clay -o hbt.png --trust-kit examples/ihp-sg13g2-pcells`. Each kit cell names its PCell (`LayoutGenerator`) and pin map (`Terminals`): on circuitRF 1.9.4 or newer, Update Layout from Schematic places a kit cell as its PCell at the instance's values and LVS pairs the two; older versions ignore both fields, so place the PCell with the cell's values there.
+Layout: IHP's own KLayout PCells (38 devices: HBTs, MOS, resistors, MIM/MOM, inductors, diodes, ESD, pads, seal ring) come with the PDK import: circuitRF declares them in the workspace's `ihp-sg13g2-pcells/` and draws them unmodified; `kit/IHP_SG13G2/PCELLS` lists each one, compared with KLayout's drawing. They need Python 3.10 or newer and run once the PDK is allowed (headless: `--trust-kit <workspace>/ihp-sg13g2-pcells`). Most parameters are text: lengths as `0.9u` or `9e-07`; a bare number in a text field is ignored and the default kept. `examples/HBT_layout` places npn13G2 at Nx 1, 4 and 8: `circuitrf render examples/HBT_layout/layout/HBT_layout.clay -o hbt.png --trust-kit examples/ihp-sg13g2-pcells`. Each kit cell names its PCell (`LayoutGenerator`) and pin map (`Terminals`): Update Layout from Schematic places a kit cell as its PCell at the instance's values and LVS pairs the two. `bondpad` is the exception among the PCells: see Known notes.
 
 Notes:
 - **Ranges and limits:** the HBT and MOSFET cells carry the PDK cards' voltage ratings as device limits
   (npn13G2 and npn13G2l: |Vbe| and |Vce| 1.6 V, |Vbc| 5.1 V; npn13G2v: |Vbe| 1.6 V, |Vce| 2.2 V, |Vbc| 7.0 V;
   1.2 V MOSFETs: 1.6 V on every pair; 3.3 V MOSFETs: 3.0 V gate and drain-source, 1.6 V drain- and
-  source-bulk). On circuitRF 1.10.2 or newer, DC, harmonic-balance, transient and envelope runs warn when an
-  instance goes past one and write `LimitPeak` and `LimitMargin`; load-pull and S-parameter runs do not check
-  them. The model's validity ranges in the table (VBE, Ic < 3 mA·Nx, −40 to 125 °C) are not checked, so keep
-  the design inside them yourself.
+  source-bulk). DC, harmonic-balance, transient and envelope runs warn when an instance goes past one and
+  write `LimitPeak` and `LimitMargin`; load-pull and S-parameter runs do not check them. The model's validity
+  ranges in the table (VBE, Ic < 3 mA·Nx, −40 to 125 °C) are not checked, so keep the design inside them
+  yourself.
 - **R and C without a simulation:** Component Parameters shows the resistors' R and the MIM's C at the placed
-  values (circuitRF 1.10.3 or newer).
+  values.
 - **bn:** the HBT substrate (through the PDK's Rsub ∥ Csub) or the resistor body. Tie it to ground, as the
   benches do.
 - **Self-heating:** every HBT has an internal thermal node. `selft=0` turns self-heating off.
@@ -299,9 +299,9 @@ Running EM:
 
 ## circuitRF's MCP tools
 
-circuitRF 1.11.2's server offers 24 tools: `find`, `reference`, `create`, `check`, `explain`, `netlist`, `run`,
+circuitRF 1.11.3's server offers 24 tools: `find`, `reference`, `create`, `check`, `explain`, `netlist`, `run`,
 `read`, `render`, `plot`, `job`, `batch`, `history`, `solver`, `remote`, `plugin`, `convert`, `import`, `lvs`,
-`recognize`, `impedance`, `review`, `model` and `pcell`. Older versions offer fewer: `solver list` and the
+`recognize`, `impedance`, `review`, `model` and `pcell`. A newer version may offer more: `solver list` and the
 server's own tool list say what a given install has. No tool writes your text: write documents with your own file tools.
 
 The flow:
@@ -338,10 +338,20 @@ Server behaviour to expect:
 - **The thermal note on HBT runs:** every HBT run notes that "the thermal node ... reaches its reference only
   through 1.14E+04 °C/W, which is not a thermal resistance". This is expected: the value is the PDK's own rth for
   a small SiGe HBT. Ignore it.
-- **Expected warnings:** `check examples` gives 0 errors and 5 warnings. Two schematics declare no analysis, and
+- **Expected warnings:** `check examples --trust-kit examples/ihp-sg13g2-pcells` gives 0 errors and 5 warnings
+  (without `--trust-kit`, HBT_layout's PCell cells may be reported missing: their names depend on where the
+  workspace sits on disk). Two schematics declare no analysis, and
   three layouts have no DRC rules in the technology.
 - **The missing VBIC model:** this is the error shown above, on a platform the kit has no build for. Run
   `generator/build-vbic.sh`.
+- **Kit cells on the VACASK or ngspice route give wrong results (circuitRF 1.11.3):** circuitRF's VACASK and
+  ngspice deck writers connect a kit cell's devices to the wrong nodes (they take the first pins of a node list
+  that interleaves node and reference), and the run still reports success. Simulate kit cells with circuitRF's
+  own engine until this is fixed upstream. The kit ships the Verilog-A sources VACASK needs; with the node
+  order fixed, VACASK matches the native engine.
+- **`bondpad` draws circuitRF's pad, not IHP's:** circuitRF 1.11.1 and newer give a built-in PCell precedence
+  over a kit's of the same name (case-insensitive), so IHP's `bondpad` draws circuitRF's own BONDPAD
+  (100 × 100 µm, other layers). `PCELLS` lists it as the one known gap in circuitRF.
 - **EMerge:** at circuitRF's default mesh it under-reads on-chip inductance; refine the mesh at the metal as its
   warning says (`EdgeRefinement`), with first-order elements if second order does not fit in memory.
 - **Results:** `results/*` is git-ignored except the data displays (`*.cdd`). `inductor_TB` needs the EM runs
