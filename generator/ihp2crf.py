@@ -569,8 +569,28 @@ def make_tech(pdk, path):
     """IHP SG13G2 technology: KLayout's layer table, and an EM stackup from the PDK's Apache-2.0 sources: the ITF
     (libs.tech/parasitics/itf/sg13g2_typ.itf) for the metals and vias, the process specification for the rest."""
     import xml.etree.ElementTree as ET
+    lyp = ET.parse(os.path.join(pdk, 'libs.tech/klayout/tech/sg13g2.lyp')).getroot()
+    # The layer table's stipples, named as circuitRF's own .lyp import names them: by <name>, or pattern<order>;
+    # a repeated name becomes <name>-<order>. A layer refers to one by its <order>. Masks that are not square
+    # (at most 32 a side) are skipped.
+    patterns, by_order, used, nxt = [], {}, set(), 0
+    for d in lyp.iter('custom-dither-pattern'):
+        o = (d.findtext('order') or '').strip()
+        order = int(o) if re.fullmatch(r'[+-]?\d+', o) else nxt
+        nxt = order + 1
+        rows = [(l.text or '').strip() for l in d.findall('pattern[1]/line')]
+        if not rows or len(rows) > 32 or any(len(r) != len(rows) for r in rows):
+            continue
+        base = (d.findtext('name') or '').strip() or 'pattern%d' % order
+        name, k = base, 1
+        while name.lower() in used:
+            name, k = '%s-%d' % (base, order) + ('-%d' % k if k > 1 else ''), k + 1
+        used.add(name.lower())
+        patterns.append({"Name": name, "Rows": rows})
+        by_order[order] = name
+
     layers, seen, gds = [], set(), {}
-    for i, p in enumerate(ET.parse(os.path.join(pdk, 'libs.tech/klayout/tech/sg13g2.lyp')).getroot().iter('properties')):
+    for i, p in enumerate(lyp.iter('properties')):
         src, name = (p.findtext('source') or '').strip(), (p.findtext('name') or '').strip()
         m = re.match(r'(\d+)/(\d+)', src)
         if not m or (int(m[1]), int(m[2])) in seen:
@@ -578,10 +598,21 @@ def make_tech(pdk, path):
         seen.add((int(m[1]), int(m[2])))
         gds.setdefault(name, {"Layer": int(m[1]), "Datatype": int(m[2])})
         c = (p.findtext('fill-color') or '#808080').lstrip('#')
-        layers.append({"Key": {"Layer": int(m[1]), "Datatype": int(m[2])}, "Name": name,
-                       "Color": {"r": int(c[0:2], 16), "g": int(c[2:4], 16), "b": int(c[4:6], 16), "a": 255},
-                       "FillOpacity": 0.35, "ZOrder": i, "Visible": (p.findtext('visible') or 'true') == 'true',
-                       "Selectable": True, "Purpose": name.split('.')[-1] if '.' in name else 'drawing'})
+        # The fill, as circuitRF resolves it: C<n> paints through pattern <n> at full opacity (the mask is what
+        # lets the layer beneath show), I1 is hollow, anything else is a solid 35 % wash. With the pattern, a
+        # via reads as a via on the metal it lands on, though the PDK gives both one colour.
+        f = re.fullmatch(r'([CI])\s*([+-]?\d+)', (p.findtext('dither-pattern') or '').strip(), re.I)
+        kind, n = (f[1].upper(), int(f[2])) if f else ('', 0)
+        fill = {"FillOpacity": 0.35}
+        if kind == 'C' and n in by_order:
+            fill = {"FillOpacity": 1.0, "FillPattern": by_order[n]}
+        elif (kind, n) == ('I', 1):
+            fill = {"FillOpacity": 0.0}
+        layers.append(dict({"Key": {"Layer": int(m[1]), "Datatype": int(m[2])}, "Name": name,
+                            "Color": {"r": int(c[0:2], 16), "g": int(c[2:4], 16), "b": int(c[4:6], 16), "a": 255}},
+                           **fill, ZOrder=i, Purpose=name.split('.')[-1] if '.' in name else 'drawing'))
+    named = {l.get('FillPattern') for l in layers}
+    patterns = [q for q in patterns if q['Name'] in named]          # only those a layer names
 
     conds, vias = read_itf(os.path.join(pdk, 'libs.tech/parasitics/itf/sg13g2_typ.itf'))
     dbu = lambda um: int(round(um * 1000))                         # 1 DBU = 1 nm
@@ -635,7 +666,7 @@ def make_tech(pdk, path):
     stack.append(via('Vmim', 'Vmim', 'MIM', 'TopMetal1', VMIM_SIGMA))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     json.dump({"FormatVersion": 1, "Name": "IHP SG13G2 (from the PDK's ITF and process specification)",
-               "DefaultDisplayUnit": "Um", "DefaultSnapDbu": 5, "Layers": layers,
+               "DefaultDisplayUnit": "Um", "DefaultSnapDbu": 5, "Layers": layers, "FillPatterns": patterns,
                "Stackup": {"Top": "Open", "Bottom": "Ground", "Layers": stack}, "DrcRules": []},
               open(path, 'w'), indent=1)
 
@@ -705,10 +736,12 @@ from Schematic places a kit cell as its PCell at the instance's values, and
 LVS pairs the two. `bondpad` is a known gap in circuitRF: from 1.11.1 its own
 BONDPAD takes the name, so placing it draws circuitRF's pad, not IHP's.
 
-`tech/IHP_SG13G2.ctech`: all 378 KLayout layers with their GDS numbers, and
-an EM stackup from the PDK's ITF (metal thickness and sheet resistance, vias)
-and process specification (passivation, the oxide between the metals, the MIM,
-EPI 3.75 um at 20 Ohm cm, a 750 um wafer at 50 Ohm cm, ground at the backside).
+`tech/IHP_SG13G2.ctech`: all 378 KLayout layers with their GDS numbers and
+the PDK's colours and fill patterns, so a via reads as a via on the metal it
+lands on, and an EM stackup from the PDK's ITF (metal thickness and sheet
+resistance, vias) and process specification (passivation, the oxide between
+the metals, the MIM, EPI 3.75 um at 20 Ohm cm, a 750 um wafer at 50 Ohm cm,
+ground at the backside).
 A workspace gets its own copy, so a thinned die is a change to that copy's
 Substrate row. No DRC rules: use KLayout's IHP decks.
 
