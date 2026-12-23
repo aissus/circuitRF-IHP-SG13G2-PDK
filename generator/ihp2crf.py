@@ -246,7 +246,7 @@ LAYOUT = {'npn13G2': ('npn13G2', BJT), 'npn13G2l': ('npn13G2L', BJT), 'npn13G2v'
           'sg13_hv_nmos': ('nmosHV', MOS), 'sg13_hv_pmos': ('pmosHV', MOS)}
 
 
-def write_cell(lib, name, ports, cell_params, sheet, kind, doc):
+def write_cell(lib, name, ports, cell_params, sheet, kind, doc, **ccell):
     d = os.path.join(lib, name)
     os.makedirs(os.path.join(d, 'schematic'), exist_ok=True)
     os.makedirs(os.path.join(d, 'symbol'), exist_ok=True)
@@ -256,10 +256,38 @@ def write_cell(lib, name, ports, cell_params, sheet, kind, doc):
                                "ShowOnSchematic": show} for n, v, show in cell_params],
                "IsTestBench": False, "LayoutGenerator": generator,
                "Terminals": [{"Port": i + 1, "Name": p, "LayoutPin": pins[p]} for i, p in enumerate(ports)],
-               "NumPorts": len(ports)}, open(os.path.join(d, '.ccell'), 'w'), indent=1)
+               "NumPorts": len(ports), **ccell}, open(os.path.join(d, '.ccell'), 'w'), indent=1)
     sheet.write(os.path.join(d, 'schematic', name + '.csch'))
     symbol(os.path.join(d, 'symbol', name + '.csym'), kind, ports)
     open(os.path.join(d, 'README.md'), 'w').write(doc)
+
+
+def card_limits(card):
+    """A card's v<p><q>_max ratings as circuitRF device limits (the .ccell's Limits), written as circuitRF's own
+    card import writes them: a card states a rating as a magnitude, so vce_max=1.6 bounds both signs,
+    Vce_max=1.6 V Vce_min=-1.6 V."""
+    return ' '.join('V{0}_max={1} V V{0}_min=-{1} V'.format(m[1].lower(), v)
+                    for m, v in ((re.fullmatch(r'v([a-z]{2})_max', k, re.I), v) for k, v in card) if m)
+
+
+def inline(expr, defs):
+    """expr with every name defs defines replaced by its definition, recursively: an estimate is evaluated over the
+    cell's parameters alone, without the schematic's VAR."""
+    return re.sub(r'(?<![\w.])[A-Za-z_]\w*',
+                  lambda m: '(%s)' % inline(defs[m[0]], defs) if m[0] in defs else m[0], expr)
+
+
+def r3_estimate(p, defs):
+    """R3's zero-bias resistance from terminal to terminal, from the instance's parameters p (as the cell passes them):
+    the body rsh*L/(W+xw) and the end resistances rc/c1 and rc/c2, each with its temperature coefficients, over m.
+    Self-heating is off (sw_et=0), as in the PDK's subcircuits."""
+    g = lambda k: '(%s)' % p.get(k, '0')
+    dt = '(T+trise-%s)' % p.get('tnom', '27')
+    body = '%s*%s/(%s+%s*1e-6)*(1+%s*(%s+%s*%s))' % (g('rsh'), g('l'), g('w'), g('xw'), dt, g('tc1'), dt, g('tc2'))
+    ends = '(%s/%s+%s/%s)*(1+%s*(%s+%s*%s))' % (g('rc'), g('c1'), g('rc'), g('c2'), dt, g('tc1rc'), dt, g('tc2rc'))
+    return {"Name": "R", "Expression": inline('(%s+%s)/%s' % (body, ends, g('$mfactor')), defs), "Unit": "Ohm",
+            "Description": "Zero-bias resistance from the PDK's R3 parameters: the body and both contacts, at the "
+                           "corner and temperature, divided by m."}
 
 # ---------------------------------------------------------------- devices
 
@@ -341,7 +369,12 @@ def device_cell(lib, osdi_dir, lines, cornerlib, corner_prefix, name, user, kind
 
     cell_params = [(user_l[u.lower()], dict((n.lower(), v) for n, v in sub_pars).get(u.lower(), d), True)
                    for u, d in user.items()]
-    write_cell(lib, name, ports, cell_params, sheet, kind, doc)
+    extra, limits = {}, card_limits(card)
+    if limits:
+        extra['Limits'] = limits
+    if mtype == 'r3_cmc':
+        extra['Estimates'] = [r3_estimate(dict(params), dict(var))]
+    write_cell(lib, name, ports, cell_params, sheet, kind, doc.replace('{limits}', limits), **extra)
     return ports
 
 
@@ -371,7 +404,10 @@ def cap_cell(lib, lines, cornerlib, name='cap_cmim'):
     defaults = dict(sub)
     write_cell(lib, name, ports, [('w', tr(defaults['w']), True), ('l', tr(defaults['l']), True),
                                   ('corner', '0', False), ('T', '27', False)], sheet, 'cap',
-               DOCS['cap_cmim'])
+               DOCS['cap_cmim'], Estimates=[{
+                   "Name": "C", "Expression": inline('Cmim', dict(var)), "Unit": "F",
+                   "Description": "The PDK's C model: area and perimeter terms at the corner and temperature, "
+                                  "without the 55 mOhm series resistance."}])
 
 
 # The PDK's MOS subckt (rfmode 0, as = 0) computes the junction areas and perimeters from w, ng, z1 and z2,
@@ -405,7 +441,8 @@ def mos_cell(lib, osdi_dir, mod, parm, cornerlib, name):
     user = [('w', tr(sp['w']), True), ('l', tr(sp['l']), True), ('ng', sp['ng'], True), ('m', sp['m'], False),
             ('corner', '0', False), ('T', '27', False), ('trise', sp['trise'], False),
             ('pre_layout', sp['pre_layout'], False)]
-    write_cell(lib, name, ports, user, sheet, 'mos', MOS_DOC.format(name=name))
+    limits = card_limits(card)
+    write_cell(lib, name, ports, user, sheet, 'mos', MOS_DOC.format(name=name, limits=limits), Limits=limits)
 
 
 MOS_DOC = """# {name}
@@ -424,6 +461,12 @@ drain junctions from w, ng and the subckt's z1, z2.
 | trise | temperature offset, K |
 | pre_layout | 1 pre-layout (PDK default), 0 post-layout |
 
+Device limits (the cell's `Limits`): `{limits}`.
+They are the PDK card's vgs_max, vgd_max, vgb_max, vds_max, vdb_max and
+vsb_max, each bounding both signs, as circuitRF imports a card's ratings.
+circuitRF 1.10.2 or newer checks every instance against them on each run, warns
+when one is exceeded, and writes LimitPeak and LimitMargin.
+
 Terminals: d, g, s, b. Generated by ihp2crf.py; do not edit, regenerate.
 """
 HBT_DOC = """# {name}
@@ -439,6 +482,12 @@ parameters, substrate network and thermal node as in the PDK subcircuit.
 | T | ambient temperature, degC (PDK default 27) |
 | dtemp | device temperature offset, K |
 | selft | 1 self-heating (PDK default), 0 off |
+
+Device limits (the cell's `Limits`): `{{limits}}`.
+They are the PDK card's vbe_max, vbc_max and vce_max, each bounding both signs,
+as circuitRF imports a card's ratings. circuitRF 1.10.2 or newer checks every
+instance against them on each run, warns when one is exceeded, and writes
+LimitPeak and LimitMargin.
 
 Terminals: c, b, e, bn (substrate). Generated by ihp2crf.py; do not edit,
 regenerate.
@@ -456,6 +505,10 @@ parameter the PDK's own expression of w, l{b} and the corner.
 | T | ambient temperature, degC (PDK default 27) |
 | trise | temperature offset, K |
 
+Component Parameters shows R (the cell's `Estimates`, circuitRF 1.10.3 or
+newer) at the placed values: the zero-bias resistance from terminal to
+terminal, from the same R3 parameters, with no simulation.
+
 Terminals: 1, 2, bn (body). Generated by ihp2crf.py; do not edit, regenerate.
 """
 DOCS = {'cap_cmim': """# cap_cmim
@@ -469,6 +522,9 @@ model's temperature coefficients around 27 degC.
 | w, l | plate width and length, m |
 | corner | 0 typ, 1 bcs, 2 wcs (cornerCAP.lib) |
 | T | temperature, degC |
+
+Component Parameters shows C (the cell's `Estimates`, circuitRF 1.10.3 or
+newer) at the placed values, from the same expression, with no simulation.
 
 Terminals: PLUS (top plate), MINUS. Plate parasitics come from extraction,
 as in the PDK. Generated by ihp2crf.py; do not edit, regenerate.
@@ -606,6 +662,12 @@ parts too (the rows marked pdk://).
 | cap_cmim | MIM capacitor | w, l, corner, T |
 | sg13_lv_nmos, sg13_lv_pmos | 1.2 V MOSFETs | w, l, ng, m, corner, T, trise, pre_layout |
 | sg13_hv_nmos, sg13_hv_pmos | 3.3 V MOSFETs | w, l, ng, m, corner, T, trise, pre_layout |
+
+The HBT and MOSFET cells carry the PDK cards' voltage ratings (vbe_max, vce_max, vgs_max, vds_max, ...) as
+device limits, each bounding both signs: circuitRF 1.10.2 or newer warns when a run takes an instance past one
+and writes LimitPeak and LimitMargin. The resistors and the MIM capacitor state their R and C as estimates,
+which Component Parameters (circuitRF 1.10.3 or newer) shows at the placed values without a simulation. Older
+versions of circuitRF ignore both.
 
 corner: 0 typ, 1 bcs, 2 wcs (MOSFETs: 0 tt, 1 ff, 2 ss). T in degC (27 is the PDK's nominal; circuitRF's
 own default would be 26.85). Lengths in metres, as in the PDK.
