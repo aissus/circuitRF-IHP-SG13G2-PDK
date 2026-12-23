@@ -700,10 +700,11 @@ circuitRF and compared with KLayout's own drawing. circuitRF runs the PDK's
 scripts once you allow them (it asks; headless, `--trust-kit <that folder>`).
 The PDK declares most parameters as text: write lengths as `0.9u` or `9e-07`
 and counts such as `ng` and `b` as `2`. A bare number in a text field is
-ignored, and the cell keeps its default. circuitRF links a PCell to the PDK's
-imported parts, not to library cells such as this kit's, so a kit cell has no
-layout view: place the PCell with the cell's values, or design with the
-imported part.
+ignored, and the cell keeps its default. Each kit cell names the PCell that
+draws it (`LayoutGenerator`) and its pin map (`Terminals`): on circuitRF 1.9.4
+or newer, Update Layout from Schematic places a kit cell as its PCell at the
+instance's values, and LVS pairs the two. Older versions ignore both fields;
+there, place the PCell with the cell's values.
 
 `tech/IHP_SG13G2.ctech`: all 378 KLayout layers with their GDS numbers, and
 an EM stackup from the PDK's ITF (metal thickness and sheet resistance, vias)

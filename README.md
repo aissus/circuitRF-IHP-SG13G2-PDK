@@ -35,7 +35,12 @@ cell's parameters; for the MOSFET, the PDK's PSP 103): 276 comparisons in all.
 | `sg13_lv_nmos`, `sg13_lv_pmos` | 1.2 V MOSFETs | w, l, ng, m, corner, T, trise, pre_layout |
 | `sg13_hv_nmos`, `sg13_hv_pmos` | 3.3 V MOSFETs | w, l, ng, m, corner, T, trise, pre_layout |
 
-The corner parameter is 0 for typical, 1 for best case and 2 for worst case (MOSFETs: tt, ff, ss). The kit further provides:
+The corner parameter is 0 for typical, 1 for best case and 2 for worst case (MOSFETs: tt, ff, ss). The HBT and
+MOSFET cells carry the PDK cards' voltage ratings (vbe_max, vce_max, vgs_max, vds_max, ...) as device limits:
+circuitRF 1.10.2 or newer warns when a run takes an instance past one and records how far (LimitPeak,
+LimitMargin). The resistors and the MIM capacitor state their R and C, which Component Parameters (circuitRF
+1.10.3 or newer) shows at the placed values without a simulation. Older versions ignore both. The kit further
+provides:
 
 - **Technology** (`tech/IHP_SG13G2.ctech`): the PDK's layer table and an EM stackup for circuitRF's
   planar method-of-moments solver and its 3D solvers (Palace, EMerge, openEMS).
@@ -112,8 +117,10 @@ identical (50 of 50 comparisons, defaults and 12 parameter sets).
 
 The PCells need Python 3.10 or newer; circuitRF runs them once you allow the PDK (headless:
 `--trust-kit <workspace>/ihp-sg13g2-pcells`). Most parameters are text: write lengths as `0.9u` or `9e-07`.
-circuitRF links a PCell to the PDK's imported part, not to library cells such as the kit's, so a kit cell has
-no layout view of its own: design with the imported part, or place the PCell with the cell's values.
+Each kit cell names the PCell that draws it (`LayoutGenerator`) and its pin map (`Terminals`). On circuitRF
+1.9.4 or newer, **Update Layout from Schematic** places a kit cell as its PCell at the instance's values, and
+LVS pairs the two ([guide, section 4](docs/guide.md#4-from-schematic-to-layout)). Older versions ignore both
+fields; there, place the PCell with the cell's values.
 
 <p align="center">
   <img src="docs/images/gui/hbt_layout_window.png" alt="npn13G2 PCells in circuitRF's layout editor" width="85%"><br>
