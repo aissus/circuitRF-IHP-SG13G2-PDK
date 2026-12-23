@@ -173,12 +173,15 @@ second.
 
 ## Known limits
 
-- **The mesh rule.** Every setup, the coils' own runs included, meshes on the plain tensor grid (`"LocalGrid": false`
-  in its `PlanarMesh`, written by `../blackbox_common/blackbox.py`). circuitRF 1.8.4's default local grid sizes its
-  base blocks from the sweep's top frequency; on the 1–40 GHz sweep that read the big coil's L 14 % high from 10 to
-  16 GHz (`../inductor_coupling`, Known limits). On those coil models (ii) read 0.9 dB more gain than (i) at
-  28 GHz; on the tensor grid it reads 0.17 dB less. The tensor grid costs 1.4 to 1.5 times the unknowns. On
-  circuitRF built from `main` the tensor grid is unchanged to within 2 pH (`../inductor_coupling`, Known limits).
+- **The mesh rule.** Every setup, the coils' own runs included, meshes on the plain tensor grid with staircased
+  oblique edges (`"LocalGrid": false` and `"BoundaryCells": "Staircase"` in its `PlanarMesh`, written by
+  `../blackbox_common/blackbox.py`). circuitRF 1.8.4's default local grid sizes its base blocks from the sweep's top
+  frequency; on the 1–40 GHz sweep that read the big coil's L 14 % high from 10 to 16 GHz (`../inductor_coupling`,
+  Known limits). On those coil models (ii) read 0.9 dB more gain than (i) at 28 GHz; on the tensor grid it reads
+  0.17 dB less. The tensor grid costs 1.4 to 1.5 times the unknowns. On circuitRF main after 1.11.2 the local grid
+  no longer follows the sweep but still misreads the coils at 1 and 19 GHz, and main's default conforming band makes
+  the big coil's own run on the tensor grid non-passive; staircased, main reproduces the coil models to within 2 pH
+  except the small coil's 19 GHz row (`../inductor_coupling`, Known limits).
 - C1 and C2 are cut in both setups because of mesh size: as copper, their Vmim arrays mesh to about 51,000 unknowns
   on 1.8.4. circuitRF built from `main` merges each Vmim array into one region, which takes `core_i` with both caps
   in to 48,753 unknowns (79 GB a point), still too big for an example.

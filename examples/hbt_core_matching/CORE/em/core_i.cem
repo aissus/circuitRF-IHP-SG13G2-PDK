@@ -29,7 +29,8 @@
   "EdgeMesh": false,
   "EdgeCells": 3,
   "MinCellsAcrossConductor": 2,
-  "LocalGrid": false
+  "LocalGrid": false,
+  "BoundaryCells": "Staircase"
  },
  "ComponentPorts": [
   "Q1",

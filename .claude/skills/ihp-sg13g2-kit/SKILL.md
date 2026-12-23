@@ -265,9 +265,9 @@ grounded at the backside:
 | Solver | Use for | Ports | Cost (the example inductor, 16 cores) |
 |---|---|---|---|
 | Palace (3D FEM): `"Solver3D": "Palace"` | the reference | `Ports3D`: each lumped port returns to a drawn conductor (`"Return": "Metal1"`, a Metal1 ring under the terminals) | 1 h 18 min, 222k unknowns (second order, `Quality: Draft`) |
-| EMerge (3D FEM): `"Solver3D": "Emerge"` | quick looks | as Palace | 28 s. At circuitRF's default mesh it reads L about 25 % low and resonates early; refine the mesh before trusting it |
+| EMerge (3D FEM): `"Solver3D": "Emerge"` | a quick check of Palace | as Palace | 3.5 min at `"Emerge": {"EdgeRefinement": 0.01, "ElementOrder": 1}`, within 0.5 % of Palace's L to 20 GHz. At circuitRF's default mesh it reads L about 25 % low and resonates early; set the edge refinement circuitRF's warning names |
 | openEMS (FDTD): `"Solver3D": "OpenEms"` | not for µm features at GHz | as Palace | about 9 h estimated |
-| circuitRF planar MoM (no `Solver3D`) | planar structures | an internal delta-gap port on chip, see below | about 2 h, 13,211 unknowns, 6.4 GB per point |
+| circuitRF planar MoM (no `Solver3D`) | planar structures | an internal delta-gap port on chip, see below | about 1 h, 6,811 unknowns, 0.5 GB per point (circuitRF main after 1.11.2) |
 
 **Why the planar MoM needs a delta-gap port on chip.** The planar kernel returns every port to the stackup's
 ground, which here is the backside, 750 µm down. It de-embeds an edge port with calibration lines whose feeds
@@ -334,7 +334,8 @@ Server behaviour to expect:
   three layouts have no DRC rules in the technology.
 - **The missing VBIC model:** this is the error shown above, on a platform the kit has no build for. Run
   `generator/build-vbic.sh`.
-- **EMerge:** at circuitRF's default mesh it under-reads on-chip inductance.
+- **EMerge:** at circuitRF's default mesh it under-reads on-chip inductance; refine the mesh at the metal as its
+  warning says (`EdgeRefinement`), with first-order elements if second order does not fit in memory.
 - **Results:** `results/*` is git-ignored except the data displays (`*.cdd`). `inductor_TB` needs the EM runs
   first.
 

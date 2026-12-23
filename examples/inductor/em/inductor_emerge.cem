@@ -22,5 +22,9 @@
       "Port": 2,
       "Return": "Metal1"
     }
-  ]
+  ],
+  "Emerge": {
+    "EdgeRefinement": 0.01,
+    "ElementOrder": 1
+  }
 }

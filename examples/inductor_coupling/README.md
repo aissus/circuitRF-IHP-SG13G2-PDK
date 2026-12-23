@@ -171,17 +171,24 @@ take a second each.
 
 ## Known limits
 
-- **The mesh rule.** Every setup meshes on the plain tensor grid: `"LocalGrid": false` in its `PlanarMesh`, written
-  by `../blackbox_common/blackbox.py`. With circuitRF 1.8.4's default local grid, the base blocks are λ_g/20 of the
-  sweep's top frequency, so a coil's L moves with the sweep. The big coil alone reads 690 pH at 16 GHz on the
-  1–40 GHz partition and 603 pH on the tensor grid. That partition also gave each coil's own run a wrong row at
-  19 GHz and a 10 % step in L between 1 and 4 GHz; on the tensor grid both are gone. The tensor grid costs 1.1 to
-  1.5 times the unknowns (`pair_B`: 16,425 against 11,464).
-  On circuitRF built from `main` (c855f0b7d), whose local grid no longer follows the sweep on artwork this small,
-  the tensor grid gives the same L to within 2 pH. The other two meshes are worse on these coils. The local grid
-  with these settings (edge mesh off, 2 cells across) reads the big coil at 2,226 pH at 1 GHz and 352 pH at
-  19 GHz, against 579 and 618. The full defaults (edge mesh on, 4 across) mesh about four times the unknowns
-  (`pair_B`: 63,838) and read about 5 % high at 1 GHz. So the tensor grid stays.
+- **The mesh rule.** Every setup meshes on the plain tensor grid with staircased oblique edges: `"LocalGrid": false`
+  and `"BoundaryCells": "Staircase"` in its `PlanarMesh`, written by `../blackbox_common/blackbox.py`. With
+  circuitRF 1.8.4's default local grid, the base blocks are λ_g/20 of the sweep's top frequency, so a coil's L moves
+  with the sweep. The big coil alone reads 690 pH at 16 GHz on the 1–40 GHz partition and 603 pH on the tensor grid.
+  That partition also gave each coil's own run a wrong row at 19 GHz and a 10 % step in L between 1 and 4 GHz; on
+  the tensor grid both are gone. The tensor grid costs 1.1 to 1.5 times the unknowns (`pair_B`: 16,425 against
+  11,464). Staircase is 1.8.4's default, so it changes nothing there.
+  On circuitRF main after 1.11.2 the local grid no longer follows the sweep on artwork this small: each coil reads
+  the same on a 1–19 GHz sweep as on 1–40 GHz. With these settings (edge mesh off, 2 cells across) it still
+  misreads single rows, though: the big coil reads 1,280 pH at 1 GHz and 1,141 pH (Q 2.0) at 19 GHz, against 580
+  and 618 pH on the tensor grid, and the small one 712 pH at 19 GHz. So the tensor grid stays. Main also meshes
+  oblique edges with a conforming band by default. On the tensor grid with these settings, the band makes the big
+  coil's own run non-passive at 9 of its 14 rows (σmax 1.83, L negative at 1 and 4 GHz). Staircased, main
+  reproduces 1.8.4's coil runs to within 2 pH at every row except one: the small coil's 19 GHz row, which main
+  reads at 569 pH, Q −7.7 and σmax 1.13 (577 pH on the local grid), against 418 pH on 1.8.4. The
+  full defaults (edge mesh on, 4 across, band, local grid) mesh about five times the unknowns (6,326 and 6,592 on
+  the two coils) and have no outlier at 1, 10 or 19 GHz; they read L 4 to 6 % below these settings (the big coil
+  557 pH at 1 GHz against 580, the small one 395 pH at 19 GHz against 418 on 1.8.4).
 - There is no DC row (the lowest is 1 GHz), and rows from 31–34 GHz up are flagged as not passive: do not read them.
   The cause is the uncalibrated port itself. It is grounded through about 760 µm of silicon, which stops being
   short once that height passes a quarter wavelength in the substrate (from about 29 GHz); circuitRF built from

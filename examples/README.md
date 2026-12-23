@@ -69,8 +69,7 @@ plot autoscales to all its traces, and a marker reads the curves where it matter
 | `HBT_Noise` | NFmin at 20 GHz |
 | `VCO_PhaseNoise` | the phase noise at 1 MHz from the carrier |
 
-The inductor's L plot shows EMerge's self-resonance near 40 GHz in full. The three resistors share
-one axis. The pictures below are these displays, from `docs/make-figures.sh`, on white.
+The three resistors share one axis. The pictures below are these displays, from `docs/make-figures.sh`, on white.
 
 Every existing bench gives the same numbers on circuitRF 1.8.0 as on 1.7.5.
 
@@ -275,30 +274,44 @@ Run the EM setups first, then the bench:
 ./kit.sh bash -c 'cd examples && circuitrf sparam inductor_TB/schematic/inductor_TB.csch -o results/inductor_TB.npy'
 ```
 
-Differential L and Q on circuitRF 1.7.3, each solver at the setup's own settings (16 cores, on a
-shared machine):
+Differential L and Q on circuitRF main after 1.11.2, each solver at the setup's own settings (16 cores, on a
+shared machine). Palace's row is its circuitRF 1.7.3 run: main builds the same model for Palace, its mesh and
+configuration byte for byte those of 1.7.3, so the run is not repeated.
 
 | Run | 2 GHz | 10 GHz | 20 GHz | 30 GHz | 40 GHz | Time |
 |---|---|---|---|---|---|---|
-| Palace (second-order elements, no refinement) | 448 pH, Q 1.9 | 436 pH, Q 7.4 | 467 pH, Q 11.5 | 538 pH, Q 12.7 | 691 pH, Q 11.3 | 1 h 18 min, 222,122 unknowns |
-| circuitRF planar MoM | 583 pH, Q 2.1 | 583 pH, Q 8.7 | 601 pH, Q 13.0 | 646 pH, Q 15.6 | 727 pH, Q 16.1 | 2 h, 13,211 unknowns |
-| EMerge (circuitRF's default mesh) | 337 pH, Q 1.5 | 338 pH, Q 5.4 | 411 pH, Q 7.1 | 679 pH, Q 5.3 | past resonance | 28 s, 5,616 tetrahedra |
+| Palace 0.18.1 (second-order elements, no refinement; the 1.7.3 run) | 448 pH, Q 1.9 | 436 pH, Q 7.4 | 467 pH, Q 11.5 | 538 pH, Q 12.7 | 691 pH, Q 11.3 | 1 h 18 min, 222,122 unknowns |
+| circuitRF planar MoM | 569 pH, Q 2.1 | 570 pH, Q 8.4 | 595 pH, Q 12.5 | 654 pH, Q 14.7 | 770 pH, Q 14.8 | 54 min, 6,811 unknowns, 23 of the 100 points solved |
+| EMerge 3.0.10 (first-order elements, 2.6 µm at the metal) | 447 pH, Q 1.9 | 438 pH, Q 7.9 | 465 pH, Q 13.0 | 524 pH, Q 15.1 | 642 pH, Q 14.6 | 3.5 min, 184,558 tetrahedra |
+
+`inductor_emerge.cem` sets EMerge's edge refinement to 0.01, which puts 2.6 µm elements along the metal, two
+across the 5.4 µm line, as circuitRF's mesh check asks. At second order that mesh has 1.19 million unknowns and
+needs about 60 GB with EMerge's direct solver, so the setup uses first-order elements (224,444 unknowns, 6.4 GB).
 
 ![Differential L and Q](../docs/images/white/inductor_TB.png)
 
 How to read it:
 - **The MoM and the 3D runs do not solve quite the same structure.** The 3D layout has the Metal1 ring,
   a closed loop 22 µm around the coil, which acts as a shorted turn. Cutting it with a 5 µm slit
-  raises EMerge's L by 13 % at 2 GHz and 16 % at 10 GHz. The MoM layout has no ring: at the 1.35 µm
-  grid the coil's 5.4 µm lines need, meshing the ring is far past what one machine holds.
+  raised EMerge's L by 13 % at 2 GHz and 16 % at 10 GHz, at circuitRF's default EMerge mesh. The MoM layout
+  has no ring: at the 1.35 µm grid the coil's 5.4 µm lines need, meshing the ring is far past what one machine
+  holds.
 - **Palace without the ring's effect** would read about 505–510 pH. The modified Wheeler formula
-  (Mohan et al., 1999) gives 521 pH for the coil alone, without its leads. The MoM reads about 15 %
-  above that corrected Palace value. Its sheet conductors (no metal thickness) and the bar can account
-  for part of it; this comparison does not separate them.
-- **Q** rises the same way on both up to 20 GHz. The MoM's is higher, partly because there is no ring to
-  lose energy to.
-- **EMerge** at circuitRF's default mesh reads L about 25 % low and resonates early. It needs a finer
-  mesh for features this small in a thick substrate.
+  (Mohan et al., 1999) gives 521 pH for the coil alone, without its leads. The MoM reads about 12 %
+  above that corrected Palace value (569 pH at 2 GHz). Its sheet conductors (no metal thickness) and the bar
+  can account for part of it; this comparison does not separate them.
+- **Q** rises the same way on all three up to 20 GHz. Above it the MoM's is higher than Palace's, partly
+  because there is no ring to lose energy to. EMerge's is higher than Palace's too (15.1 against 12.7 at
+  30 GHz) on the same layout; the two meshes differ in element order and size.
+- **The MoM's mesh** is 4 cells across the 5.4 µm turns, edge cells and a band along the oblique sides. Its
+  mesh note reads "meshed 1 cell(s) across (target 4)" at 4 and at 6 across, on the local grid and the tensor
+  grid alike: the count does not include the band. Raising Cells across conductor to 6 (9,018 unknowns) moves L
+  by 0.1–0.4 % and Q by 0.3 % at most from 10 to 30 GHz, and L by 0.8 % and Q by 1.0 % at 40 GHz, so the setup
+  keeps the default.
+- **EMerge agrees with Palace** once its mesh resolves the line: L within 0.5 % from 2 to 20 GHz, 2.6 % lower
+  at 30 GHz and 7 % lower at 40 GHz. At circuitRF's default mesh, 52 µm at the metal, it read L about 25 % low
+  and resonated near 40 GHz; circuitRF now warns that such a mesh cannot be trusted and names the edge
+  refinement to set.
 
 `inductor_openems.cem` is the same model for openEMS. On this coil its grid has 1.8 million cells, and the
 0.2 µm cell its finest feature needs sets 1.8 million time steps per port, which circuitRF estimates at about

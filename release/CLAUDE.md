@@ -51,7 +51,7 @@ example workspace. To design, simulate or run EM with it, use the skill in
   - EMerge installs with `circuitrf solver install emerge --yes`.
   - Palace and openEMS come from your own install, or from IIC-OSIC-TOOLS.
   - Check an EM setup's cost before running it: `circuitrf em <setup.cem> --dry-run`. On-chip runs take hours
-    (Palace 1 h 18 min, planar MoM about 2 h for the example inductor on 16 cores).
+    (Palace 1 h 18 min, planar MoM about 1 h for the example inductor on 16 cores).
 - **Licensing:** VBIC 1.3 is public domain, and its compiled models (`vbic_1p3*.osdi`, `npn13G2*.osdi`) may be
   passed on with the kit. Keep NOTICE with them: it credits the Verilog-A source (VA-Models) and the CMC and
   Accellera files that source includes.

@@ -83,6 +83,10 @@
 			},
 			"DispersionCorrection": true,
 			"Solver3D": "Emerge",
+			"Emerge": {
+				"EdgeRefinement": 0.01,
+				"ElementOrder": 1
+			},
 			"Ports3D": [
 				{
 					"Port": 1,
