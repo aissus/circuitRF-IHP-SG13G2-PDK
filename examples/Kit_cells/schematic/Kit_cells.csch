@@ -69,6 +69,13 @@
      "Unit": "",
      "ShowOnSchematic": false,
      "Dimension": "None"
+    },
+    {
+     "Name": "mm_ok",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
     }
    ],
    "CellRef": "ws://IHP_SG13G2/sg13_lv_nmos"
@@ -133,6 +140,13 @@
     },
     {
      "Name": "pre_layout",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "mm_ok",
      "Expression": "1",
      "Unit": "",
      "ShowOnSchematic": false,
@@ -205,6 +219,13 @@
      "Unit": "",
      "ShowOnSchematic": false,
      "Dimension": "None"
+    },
+    {
+     "Name": "mm_ok",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
     }
    ],
    "CellRef": "ws://IHP_SG13G2/sg13_lv_pmos"
@@ -273,6 +294,13 @@
      "Unit": "",
      "ShowOnSchematic": false,
      "Dimension": "None"
+    },
+    {
+     "Name": "mm_ok",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
     }
    ],
    "CellRef": "ws://IHP_SG13G2/sg13_hv_pmos"
@@ -316,6 +344,13 @@
     },
     {
      "Name": "selft",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "mm_ok",
      "Expression": "1",
      "Unit": "",
      "ShowOnSchematic": false,
@@ -374,6 +409,13 @@
      "Unit": "",
      "ShowOnSchematic": true,
      "Dimension": "None"
+    },
+    {
+     "Name": "mm_ok",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
     }
    ],
    "CellRef": "ws://IHP_SG13G2/npn13G2l"
@@ -428,6 +470,13 @@
      "Unit": "",
      "ShowOnSchematic": true,
      "Dimension": "None"
+    },
+    {
+     "Name": "mm_ok",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
     }
    ],
    "CellRef": "ws://IHP_SG13G2/npn13G2v"
@@ -465,6 +514,13 @@
     {
      "Name": "T",
      "Expression": "27",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "mm_ok",
+     "Expression": "1",
      "Unit": "",
      "ShowOnSchematic": false,
      "Dimension": "None"
@@ -529,6 +585,13 @@
      "Unit": "",
      "ShowOnSchematic": false,
      "Dimension": "None"
+    },
+    {
+     "Name": "mm_ok",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
     }
    ],
    "CellRef": "ws://IHP_SG13G2/rppd"
@@ -590,6 +653,13 @@
      "Unit": "",
      "ShowOnSchematic": false,
      "Dimension": "None"
+    },
+    {
+     "Name": "mm_ok",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
     }
    ],
    "CellRef": "ws://IHP_SG13G2/rhigh"
@@ -641,6 +711,13 @@
     {
      "Name": "trise",
      "Expression": "0",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "mm_ok",
+     "Expression": "1",
      "Unit": "",
      "ShowOnSchematic": false,
      "Dimension": "None"

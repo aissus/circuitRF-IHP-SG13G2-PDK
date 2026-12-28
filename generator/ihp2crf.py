@@ -5,11 +5,11 @@
 
 One cell per device, parameterised like the PDK subcircuit it comes from:
 
-  npn13G2, npn13G2l, npn13G2v   Nx (and le), corner, T, dtemp, selft
-  rsil, rppd, rhigh             w, l (and b), m, corner, T, trise
-  cap_cmim                      w, l, corner, T
-  sg13_{lv,hv}_{nmos,pmos}      w, l, ng, m, corner, T, trise, pre_layout
-  sg13_{lv,hv}_rf_{nmos,pmos}   the same at rfmode 1: the PDK's RF cards (PSP 103 NQS)
+  npn13G2, npn13G2l, npn13G2v   Nx (and le), corner, T, dtemp, selft, mm_ok
+  rsil, rppd, rhigh             w, l (and b), m, corner, T, trise, mm_ok
+  cap_cmim                      w, l, corner, T, mm_ok
+  sg13_{lv,hv}_{nmos,pmos}      w, l, ng, m, corner, T, trise, pre_layout, mm_ok
+  sg13_{lv,hv}_rf_{nmos,pmos}   the same at rfmode 1: the PDK's RF cards (PSP 103 NQS), mm_ok, nqs
 
 Every model parameter is written as the PDK's own expression, translated to
 circuitRF syntax, so the cell scales with its parameters exactly as the PDK
@@ -18,8 +18,13 @@ subcircuit does; nothing is resolved here. The compact models run as OSDI
 PDK's own resistor (1e9 ohm), with every terminal of the model declared
 (Pins=5 / Pins=4): with fewer, circuitRF builds a different device.
 
-corner: 0 = typ, 1 = bcs, 2 = wcs (the PDK's *_typ/_bcs/_wcs .LIB sections).
-Mismatch terms (agauss) are taken at their nominal value: no Monte Carlo.
+corner: 0 = typ, 1 = bcs, 2 = wcs (the PDK's *_typ/_bcs/_wcs .LIB sections; MOSFETs
+0 tt, 1 ff, 2 ss, 3 sf, 4 fs); -1 = the workspace's kit corner: the cell reads the
+PDK's own corner globals, which circuitRF binds from the corner file chosen in the
+workspace (its first section when none is), so a _stat section brings the PDK's
+process draws. Mismatch: the PDK's *_mod_mismatch draws (agauss), per instance,
+switched by mm_ok (1 here; the PDK's 0). Outside a Monte Carlo trial every draw is
+its nominal value.
 """
 import argparse, json, os, re
 
@@ -125,7 +130,7 @@ def _replace_call(expr, fname, fn):
 def translate(expr, names):
     """One ngspice expression in circuitRF syntax. names: lowercase -> spelling to use."""
     e = expr.strip().strip("'")
-    e = _replace_call(e, 'agauss', lambda a: a[0])          # mismatch off: nominal value
+    # agauss stays: circuitRF reads it as the PDK does, its nominal outside a Monte Carlo trial
     e = re.sub(r'(?<![\w.])(\d+\.?\d*(?:[eE][-+]?\d+)?)(meg|[tgkmunpf])(?![\w])',
                lambda m: repr(float('%se%d' % (m.group(1), SI[m.group(2).lower()]))), e, flags=re.I)   # 0.34u: 3.4e-07
     e = e.replace('**', '^')
@@ -319,6 +324,7 @@ def r3_estimate(p, defs):
 # ---------------------------------------------------------------- devices
 
 CORNERS = ('typ', 'bcs', 'wcs')
+MOS_CORNERS = ('tt', 'ff', 'ss', 'sf', 'fs')
 
 
 def corner_vars(cornerlib, prefix, wanted, sections=CORNERS):
@@ -329,9 +335,24 @@ def corner_vars(cornerlib, prefix, wanted, sections=CORNERS):
         if name.lower() not in wanted:
             continue
         v = [s.get(name, secs[0][name]) for s in secs]
-        out[name] = v[0] if v[0] == v[1] == v[2] else \
-            'corner==1 ? %s : (corner==2 ? %s : %s)' % (v[1], v[2], v[0])
+        e = v[0]
+        if any(x != v[0] for x in v):
+            for i in range(len(v) - 1, 0, -1):
+                e = 'corner==%d ? %s : %s' % (i, v[i], e if i == len(v) - 1 else '(%s)' % e)
+        out[name] = e
     return out
+
+
+# corner < 0: the PDK's own name, a global circuitRF binds from the workspace's kit corner. The cell's variable
+# takes another name (crn_<name>), since a cell's own variable hides a global of the same name.
+CRN = 'crn_'
+
+
+def corner_locals(cvars, tr):
+    return [(CRN + n, 'corner<0 ? %s : (%s)' % (n, tr(v))) for n, v in cvars.items()]
+
+
+MM_OK = '(mm_ok != 1 ? 0 : 1)'     # the PDK's own switch of a mismatch draw: no spread unless mm_ok is 1
 
 
 def device_cell(lib, osdi_dir, lines, cornerlib, corner_prefix, name, user, kind, doc,
@@ -342,6 +363,7 @@ def device_cell(lib, osdi_dir, lines, cornerlib, corner_prefix, name, user, kind
     for l in body:
         if l.lower().startswith('.param'):
             sub_pars += assignments(l[6:])
+    sub_pars = [(n, v) for n, v in sub_pars if n.lower() != 'mm_ok']     # a cell parameter here (user)
     sub_names = {n.lower() for n, _ in sub_pars}
     user_l = {u.lower(): u for u in user}
 
@@ -359,7 +381,7 @@ def device_cell(lib, osdi_dir, lines, cornerlib, corner_prefix, name, user, kind
     cvars = corner_vars(cornerlib, corner_prefix, wanted)
 
     names = {n.lower(): n for n, _ in sub_pars}
-    names.update({n.lower(): n for n in cvars})
+    names.update({n.lower(): CRN + n for n in cvars})
     names.update({k: v for k, v in user_l.items()})
     names.update({'corner': 'corner', 't': 'T'})
     tr = lambda e: translate(e, names)
@@ -368,7 +390,7 @@ def device_cell(lib, osdi_dir, lines, cornerlib, corner_prefix, name, user, kind
     terminals(sheet, ports, -1400, -300)
 
     # VAR: corner multipliers first, then the subckt's own derived parameters
-    var = [(n, tr(v)) for n, v in cvars.items()]
+    var = corner_locals(cvars, tr)
     var += [(n, tr(v)) for n, v in sub_pars if n.lower() not in user_l]
     sheet.comp('VAR1', 'Var', -1400, -1400, [par(n, v) for n, v in var])
 
@@ -395,7 +417,7 @@ def device_cell(lib, osdi_dir, lines, cornerlib, corner_prefix, name, user, kind
     if not any(l.split()[0][0].upper() == 'R' and therm in l.split()[1:3] for l in body):
         sheet.two_pin('Rt', 'Resistor', x, 0, par('R', '1e9', True), therm, '0')   # PDK: Rt t 0 1e9
 
-    cell_params = [(user_l[u.lower()], dict((n.lower(), v) for n, v in sub_pars).get(u.lower(), d), True)
+    cell_params = [(user_l[u.lower()], dict((n.lower(), v) for n, v in sub_pars).get(u.lower(), d), u != 'mm_ok')
                    for u, d in user.items()]
     extra, limits = {}, card_limits(card)
     if limits:
@@ -406,7 +428,7 @@ def device_cell(lib, osdi_dir, lines, cornerlib, corner_prefix, name, user, kind
     return ports
 
 
-def cap_cell(lib, lines, cornerlib, name='cap_cmim'):
+def cap_cell(lib, lines, cornerlib, mm_lines, name='cap_cmim'):
     ports, body = subckt(lines, name)
     sub = []
     for l in body:
@@ -415,23 +437,28 @@ def cap_cell(lib, lines, cornerlib, name='cap_cmim'):
     _, card = model_card(lines, 'cmim_core')
     card = {k.lower(): v for k, v in card}
     cvars = corner_vars(cornerlib, 'cap', {'cap_carea'})
-    names = {'w': 'w', 'l': 'l', 'cap_carea': 'cap_carea', 't': 'T', 'corner': 'corner'}
+    names = {'w': 'w', 'l': 'l', 'cap_carea': CRN + 'cap_carea', 't': 'T', 'corner': 'corner'}
     tr = lambda e: translate(e, names)
     sheet = Sheet(name)
     terminals(sheet, ports, -1400, -300)
     # ngspice C model: C = CJ*W*L + CJSW*2*(W+L) with W, L in um here (the PDK passes l/sf,
     # sf=1e-6), times the temperature polynomial around TNOM.
     dt = '(T-%s)' % card['tnom']
-    var = [('cap_carea', tr(cvars['cap_carea'])),
-           ('Cmim', '(cap_carea*(w*1e6)*(l*1e6) + %s*2*(w*1e6+l*1e6))*(1 + %s*%s + %s*%s^2)'
-            % (tr(card['cjsw']), tr(card['tc1']), dt, tr(card['tc2']), dt))]
+    # mismatch, as the PDK's capacitors_mod_mismatch.lib: cap_carea_mm, and C scaled by 1 + (cap_carea_mm-1)/sqrt(area)
+    _, mbody = subckt(mm_lines, name)
+    mm = dict(kv for l in mbody if l.lower().startswith('.param') for kv in assignments(l[6:]))
+    scale = next(dict(assignments(l))['scale'] for l in mbody if l.upper().startswith('C1 '))
+    var = corner_locals(cvars, tr) + [
+           ('Cmim', '(%scap_carea*(w*1e6)*(l*1e6) + %s*2*(w*1e6+l*1e6))*(1 + %s*%s + %s*%s^2)'
+            % (CRN, tr(card['cjsw']), tr(card['tc1']), dt, tr(card['tc2']), dt)),
+           ('cap_carea_mm', tr(mm['cap_carea_mm']))]
     sheet.comp('VAR1', 'Var', -1400, -1400, [par(n, v) for n, v in var])
     r1 = next(l for l in body if l.upper().startswith('R1'))
     sheet.two_pin('R1', 'Resistor', 0, 0, par('R', tr(dict(assignments(r1))['r']), True), ports[0], 'n1')
-    sheet.two_pin('C1', 'Capacitor', 400, 0, par('C', 'Cmim', True), 'n1', ports[1])
+    sheet.two_pin('C1', 'Capacitor', 400, 0, par('C', 'Cmim*%s' % tr(scale), True), 'n1', ports[1])
     defaults = dict(sub)
     write_cell(lib, name, ports, [('w', tr(defaults['w']), True), ('l', tr(defaults['l']), True),
-                                  ('corner', '0', False), ('T', '27', False)], sheet, 'cap',
+                                  ('corner', '0', False), ('T', '27', False), ('mm_ok', '1', False)], sheet, 'cap',
                DOCS['cap_cmim'], Estimates=[{
                    "Name": "C", "Expression": inline('Cmim', dict(var)), "Unit": "F",
                    "Description": "The PDK's C model: area and perimeter terms at the corner and temperature, "
@@ -484,6 +511,7 @@ def native_cell(lib, lines, name, user, kind, doc, cvars=(), override=(), hidden
     glob = lib_params(lines)
     names = {n.lower(): n for n in list(dict(sub)) + list(dict(cvars)) + list(glob) + list(user)}
     names.update({'corner': 'corner', 't': 'T'})
+    names.update({n.lower(): CRN + n for n in dict(cvars)})
     tr = lambda e: translate(e, names)
     elems = [l for l in body if not l.startswith('.')]
     used = {w.lower() for l in elems for w in re.findall(r'[A-Za-z_]\w*', l)}
@@ -498,7 +526,7 @@ def native_cell(lib, lines, name, user, kind, doc, cvars=(), override=(), hidden
 
     sheet = Sheet(name)
     terminals(sheet, ports, -1400, -300)
-    var = [(n, tr(v)) for n, v in cvars] + [(n, tr(v)) for n, v in glob.items() if n.lower() in used]
+    var = corner_locals(dict(cvars), tr) + [(n, tr(v)) for n, v in glob.items() if n.lower() in used]
     var += [(n, tr(v)) for n, v in sub if n.lower() not in {u.lower() for u in user} and n.lower() in used]
     if var:
         sheet.comp('VAR1', 'Var', -1400, -1400, [par(n, v) for n, v in var])
@@ -586,7 +614,7 @@ def native_devices(lib, m):
         what='a Schottky diode on NBL with its reverse leakage, its substrate diode and PNP, and its series and '
              'substrate network',
         rows='| w, l | anode width and length, m |\n| Nx, Ny | anode columns and rows |\n'
-             '| corner | 0 tt, 1 ff, 2 ss (cornerDIO.lib) |\n', terms='A (anode), C (cathode), S (substrate)'),
+             '| corner | 0 tt, 1 ff, 2 ss (cornerDIO.lib); -1 the workspace\'s kit corner (a `_stat` section there: process Monte Carlo) |\n', terms='A (anode), C (cathode), S (substrate)'),
         cvars=list(cv.items()))
     hbt = logical_lines(read(os.path.join(m, 'sg13g2_hbt_mod.lib')))
     cv = corner_vars(logical_lines(read(os.path.join(m, 'cornerHBT.lib'))), 'hbt',
@@ -596,7 +624,7 @@ def native_devices(lib, m):
         name='pnpMPA', src='sg13g2_hbt_mod.lib', prims='PNP (Gummel-Poon)',
         what='a vertical PNP: p+ emitter, n-well base, substrate collector',
         rows='| w, l | emitter width and length, m (area a = w*l; 1 um x 2 um is the PDK\'s a = 2p) |\n'
-             '| ac | collector area, m2 |\n| corner | 0 typ, 1 bcs, 2 wcs (cornerHBT.lib) |\n',
+             '| ac | collector area, m2 |\n| corner | 0 typ, 1 bcs, 2 wcs (cornerHBT.lib); -1 the workspace\'s kit corner (a `_stat` section there: process Monte Carlo) |\n',
         terms='c (collector, substrate), b (base, n-well), e (emitter)'),
         cvars=list(cv.items()), override=[('a', 'w*l'), ('p', '2*(w+l)')])
     res = logical_lines(read(os.path.join(m, 'resistors_mod.lib')))
@@ -622,26 +650,29 @@ MOS_GEO = [('asx', f'{ODD}?{WG}*(z1+((ng-1)/2)*z2):{WG}*(2*z1+max(0,(ng-2)/2)*z2
            ('pdx', f'{ODD}?2*({WG}*((ng-1)/2+1)+z1+(ng-1)/2*z2):({WG}+z2)*ng')]
 
 
-def mos_cell(lib, osdi_dir, mod, parm, cornerlib, name):
+def mos_cell(lib, osdi_dir, mod, parm, cornerlib, mmlib, name):
     """A PDK MOSFET (sg13g2_mos*_mod.lib): its PSP 103 card on the PDK's psp103.osdi, the subckt's geometry.
     An RF cell (sg13_lv_rf_nmos, ...) is the PDK's subckt at rfmode=1: the same geometry, the _psp_rf card on
     psp103_nqs.osdi (PSP 103 with non-quasi-static channel charge), whose expressions add the gate, bulk, well
     and junction resistances by rfmode. Its nqs (default 0) scales the card's swnqs: circuitRF's small-signal
     solution of PSP 103's NQS equations differs from ngspice's (the gate capacitance 13 % low at 1 GHz, where
-    NQS should vanish), so the RF cells run quasi-static unless asked."""
+    NQS should vanish), so the RF cells run quasi-static unless asked. Mismatch as the PDK's
+    sg13g2_mos*_mod_mismatch.lib draws it on the instance (the RF cells share the plain device's sigmas: the PDK
+    applies them to its subckt at either rfmode)."""
     rf = '_rf_' in name
     pdk = name.replace('_rf_', '_')
     hdr = next(l for l in mod if l.lower().startswith('.subckt %s ' % pdk))
     ports, sp = [t for t in hdr.split()[2:] if '=' not in t], dict(assignments(hdr))
     _, card = model_card(parm, pdk.replace('sg13_', 'sg13g2_') + ('_psp_rf' if rf else '_psp'))
     wanted = {w.lower() for _, v in card for w in re.findall(r'[A-Za-z_]\w*', v)}
-    cvars = corner_vars(cornerlib, 'mos', wanted, ('tt', 'ff', 'ss'))
+    cvars = corner_vars(cornerlib, 'mos', wanted, MOS_CORNERS)
     names = {n.lower(): v for l in mod if l.lower().startswith('.param') for n, v in assignments(l[6:])}
-    names.update({n.lower(): n for n in list(cvars) + ['w', 'l', 'ng', 'm', 'pre_layout', 'corner']})
+    names.update({n.lower(): n for n in ['w', 'l', 'ng', 'm', 'pre_layout', 'corner', 'mm_ok']})
+    names.update({n.lower(): CRN + n for n in cvars})
     tr = lambda e: translate(e, names)
     sheet = Sheet(name)
     terminals(sheet, ports, -1400, -300)
-    var = [(n, tr(v)) for n, v in cvars.items()] + [(n, tr(sp[n])) for n in ('z1', 'z2', 'wmin')] + MOS_GEO
+    var = corner_locals(cvars, tr) + [(n, tr(sp[n])) for n in ('z1', 'z2', 'wmin')] + MOS_GEO
     var += [('rfmode', '1')] if rf else []
     sheet.comp('VAR1', 'Var', -1400, -1400, [par(n, v) for n, v in var])
     # circuitRF names PSP's parameters as the module does, in capitals; level only picks ngspice's model.
@@ -649,12 +680,18 @@ def mos_cell(lib, osdi_dir, mod, parm, cornerlib, name):
     params = [('Model', 'PSPNQS103VA' if rf else 'PSP103VA')] + \
         [(k.upper(), f'nqs*({tr(v)})' if rf and k.lower() == 'swnqs' else tr(v))
          for k, v in card if k.lower() not in ('level', 'dta')]
-    params += [('W', 'w'), ('L', 'l'), ('NF', 'ng'), ('MULT', 'm'), ('AS', 'asx'), ('AD', 'adx'), ('PS', 'psx'),
-               ('PD', 'pdx'), ('DTA', 'trise+' + DEVICE_TEMP), ('NGCON', '2'), ('DELVTO', '0'), ('FACTUO', '1')]
+    # mismatch as the PDK's sg13g2_mos*_mod_mismatch.lib draws it on the instance, with its *_mismatch.lib sigmas
+    mm = lambda k: tr(mmlib[pdk.replace('sg13_', 'sg13g2_') + '_' + k + '_mm'])
+    area = '/sqrt(m*l*w*1e12)'
+    params += [('W', 'agauss(w, %s, %s)' % (mm('dw'), MM_OK)), ('L', 'agauss(l, %s, %s)' % (mm('dl'), MM_OK)),
+               ('NF', 'ng'), ('MULT', 'm'), ('AS', 'asx'), ('AD', 'adx'), ('PS', 'psx'),
+               ('PD', 'pdx'), ('DTA', 'trise+' + DEVICE_TEMP), ('NGCON', '2'),
+               ('DELVTO', 'agauss(0, %s%s, %s)' % (mm('delvto'), area, MM_OK)),
+               ('FACTUO', 'agauss(1, %s%s, %s)' % (mm('factuo'), area, MM_OK))]
     verilog_a(sheet, 0, 0, os.path.join(osdi_dir, 'psp103_nqs.osdi' if rf else 'psp103.osdi'), ports, params)
     user = [('w', tr(sp['w']), True), ('l', tr(sp['l']), True), ('ng', sp['ng'], True), ('m', sp['m'], False),
             ('corner', '0', False), ('T', '27', False), ('trise', sp['trise'], False),
-            ('pre_layout', sp['pre_layout'], False)] + ([('nqs', '0', False)] if rf else [])
+            ('pre_layout', sp['pre_layout'], False), ('mm_ok', '1', False)] + ([('nqs', '0', False)] if rf else [])
     limits = card_limits(card)
     write_cell(lib, name, ports, user, sheet, 'mos', (RFMOS_DOC if rf else MOS_DOC).format(name=name, pdk=pdk,
                limits=limits), Limits=limits)
@@ -671,7 +708,8 @@ drain junctions from w, ng and the subckt's z1, z2.
 | w, l | total gate width and length, m |
 | ng | gate fingers |
 | m | parallel devices |
-| corner | 0 tt, 1 ff, 2 ss (cornerMOS*.lib) |
+| corner | 0 tt, 1 ff, 2 ss, 3 sf, 4 fs (cornerMOS*.lib); -1 the workspace's kit corner (a `_stat` section there: process Monte Carlo) |
+| mm_ok | 1 mismatch draws in a Monte Carlo trial (kit default; the PDK's 0), 0 none |
 | T | ambient temperature, degC (PDK default 27) |
 | trise | temperature offset, K |
 | pre_layout | 1 pre-layout (PDK default), 0 post-layout |
@@ -708,7 +746,8 @@ is 34 % off. nqs 1 is the PDK's swnqs 5.
 | w, l | total gate width and length, m |
 | ng | gate fingers |
 | m | parallel devices |
-| corner | 0 tt, 1 ff, 2 ss (cornerMOS*.lib) |
+| corner | 0 tt, 1 ff, 2 ss, 3 sf, 4 fs (cornerMOS*.lib); -1 the workspace's kit corner (a `_stat` section there: process Monte Carlo) |
+| mm_ok | 1 mismatch draws in a Monte Carlo trial (kit default; the PDK's 0), 0 none |
 | T | ambient temperature, degC (PDK default 27) |
 | trise | temperature offset, K |
 | pre_layout | 1 pre-layout (PDK default), 0 post-layout |
@@ -729,7 +768,8 @@ parameters, substrate network and thermal node as in the PDK subcircuit.
 | Parameter | Meaning |
 |---|---|
 | Nx | number of emitters |{le}
-| corner | 0 typ, 1 bcs, 2 wcs (cornerHBT.lib) |
+| corner | 0 typ, 1 bcs, 2 wcs (cornerHBT.lib); -1 the workspace's kit corner (a `_stat` section there: process Monte Carlo) |
+| mm_ok | 1 mismatch draws in a Monte Carlo trial (kit default; the PDK's 0), 0 none |
 | T | ambient temperature, degC (PDK default 27) |
 | dtemp | device temperature offset, K |
 | selft | 1 self-heating (PDK default), 0 off |
@@ -756,7 +796,8 @@ parameter the PDK's own expression of w, l{b} and the corner.
 |---|---|
 | w, l | drawn width and length, m |{bdoc}
 | m | parallel devices |
-| corner | 0 typ, 1 bcs, 2 wcs (cornerRES.lib) |
+| corner | 0 typ, 1 bcs, 2 wcs (cornerRES.lib); -1 the workspace's kit corner (a `_stat` section there: process Monte Carlo) |
+| mm_ok | 1 mismatch draws in a Monte Carlo trial (kit default; the PDK's 0), 0 none |
 | T | ambient temperature, degC (PDK default 27) |
 | trise | temperature offset, K |
 
@@ -775,7 +816,8 @@ model's temperature coefficients around 27 degC.
 | Parameter | Meaning |
 |---|---|
 | w, l | plate width and length, m |
-| corner | 0 typ, 1 bcs, 2 wcs (cornerCAP.lib) |
+| corner | 0 typ, 1 bcs, 2 wcs (cornerCAP.lib); -1 the workspace's kit corner (a `_stat` section there: process Monte Carlo) |
+| mm_ok | 1 mismatch draws in a Monte Carlo trial (kit default; the PDK's 0), 0 none |
 | T | temperature, degC |
 
 Component Parameters shows C (the cell's `Estimates`) at the placed values,
@@ -966,8 +1008,20 @@ circuitRF's own Diode, PNP, Resistor and Capacitor; each cell's README names the
 not read (a diode's high-injection knee, temperature coefficients), which matter only at high forward current
 or away from 27 degC.
 
-corner: 0 typ, 1 bcs, 2 wcs (MOSFETs and the Schottky: 0 tt, 1 ff, 2 ss). T in degC (27 is the PDK's nominal; circuitRF's
+corner: 0 typ, 1 bcs, 2 wcs (MOSFETs: 0 tt, 1 ff, 2 ss, 3 sf, 4 fs; the Schottky: 0 tt, 1 ff, 2 ss). T in degC (27 is the PDK's nominal; circuitRF's
 own default would be 26.85). Lengths in metres, as in the PDK.
+
+**Statistics.** Every cell also takes corner=-1 and mm_ok. With corner=-1 a cell follows the workspace's kit
+corner: it reads the PDK's own corner globals, which circuitRF binds from the section chosen for that device's
+corner file (cornerMOSlv.lib, cornerMOShv.lib, cornerHBT.lib, cornerRES.lib, cornerCAP.lib; the first section
+when none is chosen), so the corner panel and `circuitrf yield corners` sweep it. Choosing the PDK's
+`_stat` section (mos_tt_stat, hbt_typ_stat, res_stat, cap_typ_stat) there brings the PDK's process draws
+into `circuitrf yield mc`: shared by every instance, except the resistors', which the PDK draws in each
+instance's card and the kit does too. mm_ok=1 (the default here; the PDK's is 0) adds the PDK's
+mismatch draws, per instance: MOSFET w, l, Vth and mobility by area, HBT emitter area, resistor sheet
+resistance and geometry, MIM capacitance by area. Outside a Monte Carlo trial every draw is its nominal value,
+so a nominal run is unchanged. `VALIDATION` checks the mean and sigma of each against ngspice's Monte Carlo on
+the PDK's own libraries (the rows marked MC).
 
 Symbols are IHP's Qucs-S ones (qucs2csym.py, from the PDK's qucs-s/user_lib).
 
@@ -1025,6 +1079,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
 
     hbt = logical_lines(read(os.path.join(m, 'sg13g2_hbt_mod.lib')))
+    hbt_mm = logical_lines(read(os.path.join(m, 'sg13g2_hbt_mod_mismatch.lib')))
     chbt = logical_lines(read(os.path.join(m, 'cornerHBT.lib')))
     # each HBT, and its five-terminal version, whose thermal node t is a terminal (the PDK's *_5t)
     for name in [d + t for d in ('npn13G2', 'npn13G2l', 'npn13G2v') for t in ('', '_5t')]:
@@ -1034,11 +1089,16 @@ def main():
         if not name.startswith('npn13G2_') and name != 'npn13G2':
             user['le'] = sp['le']
         five = name.endswith('_5t')
+        user['mm_ok'] = '1'
+        # mismatch: the PDK draws the VBIC area factor, area=qarea; VBIC 1.3 has no area, and its m (circuitRF's own
+        # multiplier) scales every current, charge and noise source, as area does
+        _, mbody = subckt(hbt_mm, name)
+        qarea = next(v for l in mbody if l.lower().startswith('.param') for k, v in assignments(l[6:]) if k.lower() == 'qarea')
         device_cell(a.out, a.osdi, hbt, chbt, 'hbt', name, user, 'npn5' if five else 'npn',
                     HBT_DOC.format(name=name, le='\n| le | emitter length, m |' if 'le' in user else '',
                                    t=T5_DOC if five else ''),
                     drop={'level', 'vbe_max', 'vbc_max', 'vce_max', 'dtemp', 'm'},
-                    instance_extra=[('trise', 'dtemp+' + DEVICE_TEMP)])
+                    instance_extra=[('trise', 'dtemp+' + DEVICE_TEMP), ('m', translate(qarea, {}))])
 
     res = logical_lines(read(os.path.join(m, 'resistors_mod.lib')))
     res_mm = logical_lines(read(os.path.join(m, 'resistors_mod_mismatch.lib')))
@@ -1050,19 +1110,33 @@ def main():
         user = {'w': sp['w'], 'l': sp['l'], 'm': sp.get('m', '1'), 'corner': '0', 'T': '27', 'trise': sp.get('trise', '0')}
         if 'b' in sp:
             user['b'] = sp['b']
+        user['mm_ok'] = '1'
+        # mismatch as resistors_mod_mismatch.lib: R3's own (sw_mman=1), the instance's nsmm_* draws and the card's
+        # smm_* sigmas, which cornerRES.lib's *_mismatch sections state
+        _, mbody = subckt(res_mm, name)
+        minst = next(l for l in mbody if l[0].upper() == 'N')
+        mmodel = re.split(r'\s\w+\s*=', minst, 1)[0].split()[-1]     # nets, then the model, then key=value
+        mm_names = {k.lower(): v for k, v in corner_section(cres, 'res_typ_mismatch').items()}
+        mm = [(k.lower(), translate(v, mm_names)) for k, v in assignments(minst.split(mmodel, 1)[1])
+              if k.lower().startswith('nsmm_')]
+        mm += [(k.lower(), translate(v, mm_names)) for k, v in model_card(res_mm, mmodel)[1] if k.lower().startswith('smm_')]
         device_cell(a.out, a.osdi, src, cres, 'res', name, user, 'res',
                     RES_DOC.format(name=name, b=', b' if 'b' in user else '',
                                    bdoc='\n| b | number of bends |' if 'b' in user else ''),
-                    drop={'level', 'trise'}, instance_extra=[('trise', 'trise+' + DEVICE_TEMP)])
+                    drop={'level', 'trise', 'sw_mman'},
+                    instance_extra=[('trise', 'trise+' + DEVICE_TEMP), ('sw_mman', '1')] + mm)
 
     native_devices(a.out, m)
     cap = logical_lines(read(os.path.join(m, 'capacitors_mod.lib')))
-    cap_cell(a.out, cap, logical_lines(read(os.path.join(m, 'cornerCAP.lib'))))
+    cap_cell(a.out, cap, logical_lines(read(os.path.join(m, 'cornerCAP.lib'))),
+             logical_lines(read(os.path.join(m, 'capacitors_mod_mismatch.lib'))))
     for v in ('lv', 'hv'):
         lib = [logical_lines(read(os.path.join(m, f))) for f in
                ('sg13g2_mos%s_mod.lib' % v, 'sg13g2_mos%s_parm.lib' % v, 'cornerMOS%s.lib' % v)]
+        mmlib = {n.lower(): val for l in logical_lines(read(os.path.join(m, 'sg13g2_mos%s_mismatch.lib' % v)))
+                 if l.lower().startswith('.param') for n, val in assignments(l[6:])}
         for t in ('nmos', 'pmos', 'rf_nmos', 'rf_pmos'):
-            mos_cell(a.out, a.osdi, *lib, 'sg13_%s_%s' % (v, t))
+            mos_cell(a.out, a.osdi, *lib, mmlib, 'sg13_%s_%s' % (v, t))
     make_tech(a.pdk, os.path.join(a.out, 'tech', 'IHP_SG13G2.ctech'))
     commit = open(os.path.join(a.pdk, 'COMMIT')).read().strip() if os.path.exists(os.path.join(a.pdk, 'COMMIT')) else '?'
     open(os.path.join(a.out, 'README.md'), 'w').write(KIT_DOC.format(commit=commit))

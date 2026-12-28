@@ -33,7 +33,7 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.8.
 
 ## Checks
 
-- `./kit.sh generator/build.sh` (about 6 min) must end with `kit built`, with `366/370 within tolerance` and
+- `./kit.sh generator/build.sh` (about 8 min) must end with `kit built`, with `415/419 within tolerance` and
   four known gaps in circuitRF in `kit/IHP_SG13G2/VALIDATION`: its import's even-`ng` MOS drain area and its
   `rfmode` (both a `.if` settled once), PSP 103's NQS in small signal (the RF MOS cells at `nqs=1`), and its
   ngspice route on a kit HBT (`Solver=ngspice`: wrong nets and a temperature in °C, so Ic reads 6 pA),
@@ -80,6 +80,12 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.8.
   by hand. The PDK's HBTs need the kit's VBIC 1.3 declared as `standIns` in that `PdkRefs` entry's
   `Settings` (`generator/circuitrf-ihp-workspace` adds it); its `file` is an absolute path to the built
   `vbic_1p3_5t.osdi`, so it is never committed, and a later import drops it.
+- Statistics: `agauss` stays in the cells (circuitRF evaluates it to its nominal outside a Monte Carlo trial), so
+  the nominal `VALIDATION` rows do not move when statistics change; check that they stay byte-identical. corner=-1
+  reads the PDK's corner globals through cell variables `crn_<name> = corner<0 ? <global> : (<corner chain>)`, and
+  `mm_ok` gates the mismatch draws. The `MC` rows run 400 trials against ngspice's Monte Carlo (`setseed` before
+  each `reset`). A σ estimate from 400 samples scatters by about 3.5 %, so a σ row just past its 10 % tolerance
+  is sampling first: rerun with more trials before suspecting the model.
 - A kit cell's status and note live in `generator/qucs_cells.json`. Update it when a cell is added or fixed;
   the build prints it on `examples/Kit_cells`.
 - Use relative paths only. The kit is relocatable because its cells name `models/osdi/<model>.osdi` relative to

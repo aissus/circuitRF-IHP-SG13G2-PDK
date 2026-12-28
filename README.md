@@ -44,8 +44,9 @@ cell's parameters; for the MOSFET, the PDK's PSP 103): 370 comparisons in all.
 | `pnpMPA` | vertical PNP | w, l, ac, corner, T |
 | `ntap1`, `ptap1` | well and substrate ties | R, w, l |
 
-The corner parameter is 0 for typical, 1 for best case and 2 for worst case (MOSFETs and the Schottky: tt, ff,
-ss). The diodes, the Schottky, pnpMPA and the taps are the PDK's ngspice diode, Gummel-Poon and R/C elements
+The corner parameter is 0 for typical, 1 for best case and 2 for worst case (MOSFETs: tt, ff, ss, then 3 sf and
+4 fs; the Schottky: tt, ff, ss), and -1 follows the workspace's corner
+([Statistics and corners](#statistics-and-corners)). The diodes, the Schottky, pnpMPA and the taps are the PDK's ngspice diode, Gummel-Poon and R/C elements
 as circuitRF's own Diode, PNP, Resistor and Capacitor. Their capacitance matches the PDK exactly; circuitRF's
 diode has no high-injection knee (ikf) and no voltage factor on its recombination current, so a diode's
 forward current is within 5 % at moderate bias and higher than the PDK's at high current. Each cell's README
@@ -80,14 +81,14 @@ counted here.
 
 | Qucs-S component | Works | Note | Validation |
 |---|---|---|---|
-| `cap_cmim` | yes | MIM capacitor: area and fringe C, series R | 3/3 |
+| `cap_cmim` | yes | MIM capacitor: area and fringe C, series R | 8/8 |
 | `dantenna` | yes | antenna diode, n+ to substrate: circuitRF Diodes (area, perimeter, corner); C exact | 2/2 |
 | `diodevdd_2kv` | yes | ESD diode, PAD to VDD: circuitRF Diodes, with the substrate diode; C exact, forward current within 5 % (no high-injection knee) | 2/2 |
 | `diodevdd_4kv` | yes | ESD diode, PAD to VDD: circuitRF Diodes, with the substrate diode; C exact, forward current within 5 % (no high-injection knee) | 2/2 |
 | `diodevss_2kv` | yes | ESD diode, PAD to VSS: circuitRF Diodes, with the substrate diode; C exact, forward current within 5 % (no high-injection knee) | 2/2 |
 | `diodevss_4kv` | yes | ESD diode, PAD to VSS: circuitRF Diodes, with the substrate diode; C exact, forward current within 5 % (no high-injection knee) | 2/2 |
 | `dpantenna` | yes | antenna diode, p+ to n-well: circuitRF Diodes (area, perimeter, corner); C exact | 2/2 |
-| `npn13G2` | yes | SiGe HBT: VBIC 1.3 with the PDK's scaling; DC, HB, noise and oscillation; npn13G2_5t brings out the thermal node | 68/68 |
+| `npn13G2` | yes | SiGe HBT: VBIC 1.3 with the PDK's scaling; DC, HB, noise and oscillation; npn13G2_5t brings out the thermal node | 73/73 |
 | `npn13G2l` | yes | SiGe HBT, long emitter: VBIC 1.3; npn13G2l_5t brings out the thermal node | 16/16 |
 | `npn13G2v` | yes | SiGe HBT, high voltage: VBIC 1.3; npn13G2v_5t brings out the thermal node | 24/24 |
 | `ntap1` | yes | n-well tap: the PDK's fixed resistor | 1/1 |
@@ -95,12 +96,12 @@ counted here.
 | `ptap1` | yes | p-substrate tap: the PDK's fixed resistor | 1/1 |
 | `rhigh` | yes | high-ohmic poly resistor: CMC R3 | 3/3 |
 | `rppd` | yes | poly resistor: CMC R3 | 3/3 |
-| `rsil` | yes | silicided poly resistor: CMC R3 (the PDK's r3_cmc.osdi) | 3/3 |
+| `rsil` | yes | silicided poly resistor: CMC R3 (the PDK's r3_cmc.osdi) | 8/8 |
 | `schottky_nbl1` | yes | Schottky diode with its parasitic PNP and substrate network: circuitRF Diode, PNP, R and C | 6/6 |
-| `sg13_hv_nmos` | yes | 3.3 V NMOS: PSP 103.6 | 4/4 |
-| `sg13_hv_pmos` | yes | 3.3 V PMOS: PSP 103.6 | 5/5 |
-| `sg13_lv_nmos` | yes | 1.2 V NMOS: PSP 103.6 (the PDK's psp103.osdi) | 10/10 |
-| `sg13_lv_pmos` | yes | 1.2 V PMOS: PSP 103.6 | 4/4 |
+| `sg13_hv_nmos` | yes | 3.3 V NMOS: PSP 103.6 | 9/9 |
+| `sg13_hv_pmos` | yes | 3.3 V PMOS: PSP 103.6 | 7/7 |
+| `sg13_lv_nmos` | yes | 1.2 V NMOS: PSP 103.6 (the PDK's psp103.osdi) | 19/19 |
+| `sg13_lv_pmos` | yes | 1.2 V PMOS: PSP 103.6 | 10/10 |
 | `sg13_lv_rf_nmos` | yes | 1.2 V NMOS on the PDK's RF model (the Qucs-S `sg13_lv_nmos` at rfmode 1): PSP 103 NQS | 22/22 |
 | `sg13_lv_rf_pmos` | yes | 1.2 V PMOS, RF model | 10/10 |
 | `sg13_hv_rf_nmos` | yes | 3.3 V NMOS, RF model | 10/10 |
@@ -114,6 +115,32 @@ counted here.
 | `nmoscl_2` | no | ESD clamp NMOS (PSP 103): not ported yet | - |
 | `nmoscl_4` | no | ESD clamp NMOS (PSP 103): not ported yet | - |
 | `svaricap` | no | MOS varicap (mosvar.osdi, bias-dependent well R): not ported yet | - |
+
+### Statistics and corners
+
+The cells carry the PDK's process and mismatch statistics, for circuitRF's Monte Carlo, yield and corner tools.
+
+- **corner=-1** makes a cell follow the workspace's kit corner. The cell reads the PDK's own corner globals, which
+  circuitRF binds from the section chosen for that device's corner file (`cornerMOSlv.lib`, `cornerMOShv.lib`,
+  `cornerHBT.lib`, `cornerRES.lib`, `cornerCAP.lib`): in the corner panel, in a schematic's `CornerSelections`, or
+  in a corner's kit selections, which `circuitrf yield corners --generate "cornerMOSlv=mos_tt,mos_ss;temp=-40,125"`
+  writes. With nothing chosen, circuitRF binds the file's first section, the typical one. This needs a workspace
+  that imports the PDK, as `examples/` and `generator/circuitrf-ihp-workspace` do.
+- **Process statistics:** choose the PDK's `_stat` section for that file (`mos_tt_stat`, `hbt_typ_stat`,
+  `res_stat`, `cap_typ_stat`) with corner=-1, and `circuitrf yield mc` draws the PDK's process parameters, shared
+  by every instance. The resistors are the exception: the PDK draws their sheet resistance and geometry in each
+  instance's model card, and the kit does too.
+- **Mismatch:** `mm_ok=1`, the kit's default, adds the PDK's per-instance mismatch draws. These are the MOSFETs'
+  W, L, Vth and mobility scaled by gate area, the HBTs' emitter area, the resistors' sheet resistance and
+  geometry, and the MIM capacitance scaled by area. `mm_ok=0` turns them off. The PDK's own default is 0.
+- Outside a Monte Carlo trial every draw takes its nominal value, so ordinary runs give the same numbers as
+  before.
+
+`VALIDATION` checks each of these against ngspice's own Monte Carlo on the PDK's libraries. Its `MC` rows
+compare the mean and σ of MOS Id, HBT Ic, rsil R and MIM C over 400 trials, process and mismatch each. The
+`corner=-1` rows compare a cell that follows a chosen section with that section run in ngspice.
+[`examples/DiffPair_MC`](examples/DiffPair_MC/README.md) runs a differential pair's offset Monte Carlo and a
+corner table over the five MOS sections and three temperatures.
 
 ### Layout: IHP's PCells
 
@@ -400,10 +427,12 @@ ngspice transient.
 | HBT Ic and Ib at two VBE, all devices, Nx, le, corners and temperatures, as cells and as harmonicaRF devices | ngspice | 2 % or 10 nA | 92 | 6.5 nA on a 0.12 µA base current |
 | Resistance over w, l, bends and corners | ngspice | 1 % | 9 | 0.00 % (0.08 % before circuitRF 1.7.5) |
 | MIM capacitance at 1 GHz, corners | ngspice | 1 % | 3 | 0.00 % |
-| MOSFET Id in saturation and in triode, all four devices and corners, and the four RF cells; drain C at 1 GHz, odd and even ng | ngspice | 1 % or 1 nA | 31 | 0.00 % |
+| MOSFET Id in saturation and in triode, all four devices and corners (tt, ff, ss, sf, fs), and the four RF cells; drain C at 1 GHz, odd and even ng | ngspice | 1 % or 1 nA | 39 | 0.00 % |
 | RF MOSFETs (w = 10 µm, ng = 4) at 1, 34, 67 and 100 GHz: complex S11 and S21 of all four, and the 1.2 V NMOS's NFmin, Rn and complex Sopt | ngspice `.sp` with noise on the PDK's subckt at rfmode 1, the same psp103_nqs.osdi, NQS off as in the cells (`altermod … swnqs=0`) | 0.1 % | 44 | 0.00 % |
 | npn13G2 common emitter at 10 GHz, Pout into compression, as a cell and as a harmonicaRF device | Xyce | 0.2 dB | 16 | 0.015 dB |
-| The PDK's imported parts: HBT Ic and Ib, R, MOS Id, MIM and MOS drain C, as above | ngspice | as above | 83 | as the kit's cells; one known gap (below) |
+| The PDK's imported parts: HBT Ic and Ib, R, MOS Id, MIM and MOS drain C, as above | ngspice | as above | 95 | as the kit's cells; one known gap (below) |
+| corner=-1: lv_nmos at mos_sf, hv_nmos at mos_fs, npn13G2 at hbt_wcs, rsil at res_bcs, cap_cmim at cap_wcs, chosen in the workspace | ngspice on that section | 1 % | 5 | 0.00 % |
+| Monte Carlo, 400 trials: mean and σ of Id (lv_nmos, lv_pmos, hv_nmos), Ic (npn13G2), R (rsil) and C (cap_cmim), process (`_stat` sections) and mismatch | ngspice Monte Carlo, 400 runs, on the PDK's statistical sections | mean 2 %, σ 10 % | 20 | mean 0.43 %, σ 7.6 % |
 | Small-signal noise at 2, 8, 14 and 20 GHz (NF from 50 Ω, NFmin, Rn, complex Sopt): npn13G2 Nx = 1 as a cell and as the PDK's part | ngspice `.sp` with noise on the kit's netlist: the compiled VBIC 1.3 with the kit cell's parameters | 0.1 % | 32 | 0.0003 % |
 | The same for the PDK's sg13_lv_nmos (w = 10 µm, l = 0.13 µm, ng = 5) | ngspice `.sp` with noise; the PDK's PSP 103 in both | 0.1 % | 16 | 0.00003 % |
 | npn13G2 Nx = 4 Colpitts at 10.46 GHz: the oscillation frequency and the collector's fundamental | ngspice transient on the kit's netlist (compiled VBIC 1.3) | 0.05 %, 1 % | 2 | 0.0007 %, 0.18 % |

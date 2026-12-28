@@ -39,7 +39,8 @@ platform, the same "There is no build" message names them. In the repository, `g
 ## The cells
 
 The pins below are in netlist order. Lengths are in metres (`10u`, `10e-6`). `T` is in °C (default 27, the PDK
-nominal). `dtemp` and `trise` are offsets in K. `corner` is 0 typ, 1 bcs, 2 wcs.
+nominal). `dtemp` and `trise` are offsets in K. `corner` is 0 typ, 1 bcs, 2 wcs; -1 follows the workspace's
+kit corner ([Monte Carlo and corners](#monte-carlo-and-corners)). Every cell also takes `mm_ok` (default 1).
 
 | Cell | Pins | Parameters (default) | PDK validity / notes |
 |---|---|---|---|
@@ -50,7 +51,7 @@ nominal). `dtemp` and `trise` are offsets in K. `corner` is 0 typ, 1 bcs, 2 wcs.
 | `rppd` | 1 2 bn | same, plus b=0 (bends) | 260 Ω/□ typ. w, l ≥ 0.5 µm. |
 | `rhigh` | 1 2 bn | w=0.5e-6 l=0.96e-6, plus b=0 | 1360 Ω/□ typ. w ≥ 0.5 µm, l ≥ 0.96 µm. |
 | `cap_cmim` | PLUS MINUS | w=7e-6 l=7e-6 corner=0 T=27 | 1.5 fF/µm² + 40 aF/µm of perimeter, 55 mΩ in series. w, l ≥ 1.14 µm. 7×7 µm gives 74.6 fF. |
-| `sg13_lv_nmos`, `sg13_lv_pmos` | d g s b | w=3.5e-7 l=3.4e-7 (pmos 2.8e-7) ng=1 m=1 corner=0 T=27 trise=0 pre_layout=1 | PSP 103.6. w is the total width over ng fingers. 1.2 V devices; corner 0 tt, 1 ff, 2 ss. A PMOS takes negative VGS, VDS. |
+| `sg13_lv_nmos`, `sg13_lv_pmos` | d g s b | w=3.5e-7 l=3.4e-7 (pmos 2.8e-7) ng=1 m=1 corner=0 T=27 trise=0 pre_layout=1 | PSP 103.6. w is the total width over ng fingers. 1.2 V devices; corner 0 tt, 1 ff, 2 ss, 3 sf, 4 fs. A PMOS takes negative VGS, VDS. |
 | `sg13_hv_nmos`, `sg13_hv_pmos` | d g s b | same | PSP 103.6, 3.3 V devices (thick oxide). |
 | `sg13_lv_rf_nmos`, `sg13_lv_rf_pmos`, `sg13_hv_rf_nmos`, `sg13_hv_rf_pmos` | d g s b | same, plus nqs=0 | The same devices on the PDK's RF model (rfmode 1, PSP 103 NQS module): gate, bulk and junction resistances. DC as the plain cell. Use them for RF and mmWave small signal and noise; at 100 GHz the plain cell's S21 is 34 % off. Keep nqs=0 (quasi-static): circuitRF's NQS (nqs=1) differs from ngspice. Layout: the RF PCells (`rfnmos` etc.), guard ring = b. |
 | `npn13G2_5t`, `npn13G2l_5t`, `npn13G2v_5t` | c b e bn t | as the HBT | The HBT with its thermal node t as a terminal: V(t) is the temperature rise in K. Open, it self-heats as the four-terminal cell; tied to ground, it stays at T; tie two together to couple them thermally. |
@@ -208,6 +209,38 @@ Other rules:
   3. Rewrite the `File="..."` on its `VerilogA:` line, which extraction writes absolute, relative to the `.cnl`'s
      folder. For example, from `<dir>/` beside `kit/`: `File="../kit/IHP_SG13G2/models/osdi/vbic_1p3_5t.osdi"`.
   4. Instantiate it: `npn13G2:Q1 nc nb 0 0 Nx=1`. This gives the same 0.901 mA as the schematic.
+
+## Monte Carlo and corners
+
+The cells carry the PDK's statistics. Use circuitRF's own tools (`yield mc`, `yield corners`, the Yield panel):
+
+- **Follow the workspace's corner:** set `corner=-1` on the instance. The cell then reads the PDK's corner globals,
+  bound from the section chosen for its device's file: `cornerMOSlv.lib` and `cornerMOShv.lib` (`mos_tt`, `mos_ff`,
+  `mos_ss`, `mos_sf`, `mos_fs`, `mos_tt_stat`), `cornerHBT.lib`, `cornerRES.lib` and `cornerCAP.lib` (`*_typ`,
+  `*_bcs`, `*_wcs`, the `_stat` section). Choose it in the corner panel or in the schematic's
+  `"CornerSelections": {"ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_ss"}`. With nothing chosen,
+  circuitRF binds the first section (typical). corner=-1 needs a workspace that imports the PDK (`examples/`, or
+  one from `generator/circuitrf-ihp-workspace`). Without one the run stops with `Parameter 'rsh' of 'r3_cmc'
+  expects a number, but is set to 'crn_rsh_rsil'` (or the like for the other cells). An integer corner works in
+  any workspace.
+- **Process Monte Carlo:** corner=-1 with the `_stat` section chosen (`mos_tt_stat`, `hbt_typ_stat`, `res_stat`,
+  `cap_typ_stat`). Each draw is shared by every instance, except the resistors': the PDK draws those in each
+  instance's card, so circuitRF counts them as mismatch.
+- **Mismatch:** `mm_ok=1` (the default; the PDK's is 0) draws per instance: MOS W, L, Vth (DELVTO) and mobility
+  (FACTUO) by gate area; HBT emitter area (applied as `m`); resistor sheet resistance, W and L; MIM C by area.
+  `mm_ok=0` turns it off for that instance.
+- **Temperature corners:** a kit cell's temperature is its own `T` (default 27 °C), not the run's. Set `T=temp`
+  on each instance so that a corner's temperature, or `--set temp=…`, reaches it.
+- **Corners from the kit axes:** `circuitrf yield corners f.csch --generate "cornerMOSlv=mos_tt,mos_ff,mos_ss,mos_sf,mos_fs;temp=-40,27,125" --write`
+  writes the cross product into the schematic. `circuitrf yield corners f.csch` then runs every corner, and
+  `--mc` runs a Monte Carlo at each.
+- `yield mc` prints `Kit statistics: <n> process, <m> mismatch`, and the `.npy` holds one `z:<kind>:<instance>.<param>`
+  stream per draw. Outside a trial every draw is its nominal value.
+- The PDK's imported parts (`pdk://`) do not draw: circuitRF 1.11.8 reports "Nothing varies" for them. Use the
+  kit cells for statistics.
+
+`examples/DiffPair_MC` is a worked case: σ(Vos) = 6.93 mV at the output (ngspice on the PDK: 6.67 mV), 97.5 %
+within ±15 mV over 400 trials in 15 s, and a 15-corner table in 5.5 s.
 
 ## Analyses for typical tasks
 
@@ -406,5 +439,6 @@ Server behaviour to expect:
 | `HBT_Loadpull` | npn13G2 Nx=8 at 50 GHz, Pout and PAE contours at 1 dB compression |
 | `HBT_Noise` | npn13G2 Nx=4 NFmin, NF from 50 Ω, Sopt and noise circles, 1–40 GHz, against VBE and Jc |
 | `VCO_PhaseNoise` | Colpitts VCO at 10.46 GHz (npn13G2, cap_cmim): Fosc, phase noise, each part's share |
+| `DiffPair_MC` | sg13_lv_nmos differential pair: offset Monte Carlo (PDK mismatch) and MOS-corner × temperature table |
 | `inductor` | a two-turn TopMetal2 coil from IHP's `inductor2` PCell, one EM setup per solver |
 | `inductor_TB` | differential L and Q from every EM run |

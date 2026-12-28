@@ -28,6 +28,7 @@ Open `examples/.cws` with File ▸ Open Workspace in circuitRF 1.11.8 or newer, 
 | `CE_10GHz_HB` | npn13G2 common emitter at 10 GHz: an HB drive sweep, with Pout, Gt, H2 and H3 measured | |
 | `HBT_Noise` | npn13G2 (Nx=4) noise parameters from 1 to 40 GHz against VBE: NFmin, Sopt, Rn and noise circles | |
 | `VCO_PhaseNoise` | a 10.46 GHz Colpitts VCO on npn13G2 and two MIM capacitors: its oscillation and phase noise | |
+| [`DiffPair_MC`](DiffPair_MC/README.md) | an sg13_lv_nmos differential pair: offset Monte Carlo with the PDK's mismatch (σ = 6.93 mV at the output, 97.5 % within ±15 mV) and a corner table over the five MOS sections and three temperatures | |
 | `inductor` | a two-turn TopMetal2 inductor from IHP's PCell: its layout, its 3D view, and one EM setup per solver | IHP's `inductor2` PCell |
 | `inductor_TB` | the inductor's series L and Q from every EM run, side by side | |
 | `Kit_cells` | every kit cell, placed as in the PDK's Qucs-S symbol gallery, with the status of every Qucs-S component | Qucs-S `symbols.sch` |
@@ -51,7 +52,9 @@ From the repository's top folder:
   circuitrf hb CE_10GHz_HB/schematic/CE_10GHz_HB.csch -a SW -o results/CE_10GHz_HB.npy &&
   circuitrf lp HBT_Loadpull/schematic/HBT_Loadpull.csch -o results/HBT_Loadpull.npy &&
   circuitrf hb HBT_Noise/schematic/HBT_Noise.csch -a SW0 -o results/HBT_Noise.npy &&
-  circuitrf osc VCO_PhaseNoise/schematic/VCO_PhaseNoise.csch -o results/VCO_PhaseNoise.npy'
+  circuitrf osc VCO_PhaseNoise/schematic/VCO_PhaseNoise.csch -o results/VCO_PhaseNoise.npy &&
+  circuitrf yield mc DiffPair_MC/schematic/DiffPair_MC.csch -o results/DiffPair_MC.yield.npy &&
+  circuitrf yield corners DiffPair_MC/schematic/DiffPair_MC.csch -o results/DiffPair_MC.corners.npy'
 ```
 
 The longest run, the load-pull, takes about 20 s; the noise sweep and the oscillator take a few seconds each.

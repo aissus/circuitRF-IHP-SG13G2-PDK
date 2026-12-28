@@ -27,6 +27,7 @@ from ihp2crf import Sheet, par
 PDK = os.environ['PDKPATH']
 CORNER_LIB = {'hbt': ('cornerHBT.lib', 'hbt'), 'res': ('cornerRES.lib', 'res'), 'cap': ('cornerCAP.lib', 'cap')}
 CNAME = ('typ', 'bcs', 'wcs')
+MOSC = ('tt', 'ff', 'ss', 'sf', 'fs')
 STAND_IN = {"model": "npn", "level": "9", "module": "vbic13_5t",
             "parameters": {"dtemp": "trise", "vbe_max": None, "vbc_max": None, "vce_max": None}}
 NGSPICE_ROW = 'npn13G2 Nx=1 typ 27C VBE=0.8  Ic Solver=ngspice'
@@ -259,13 +260,21 @@ def run(kit, ws, pws):
     mos_cases = [('sg13_lv_nmos', {'w': 1e-6, 'l': 0.13e-6, 'ng': 1}), ('sg13_lv_nmos', {'w': 10e-6, 'l': 0.13e-6, 'ng': 4}),
                  ('sg13_lv_nmos', {'w': 1e-6, 'l': 0.13e-6, 'ng': 1, 'corner': 1}),
                  ('sg13_lv_nmos', {'w': 1e-6, 'l': 0.13e-6, 'ng': 1, 'corner': 2}),
+                 ('sg13_lv_nmos', {'w': 1e-6, 'l': 0.13e-6, 'ng': 1, 'corner': 3}),
+                 ('sg13_lv_nmos', {'w': 1e-6, 'l': 0.13e-6, 'ng': 1, 'corner': 4}),
                  ('sg13_lv_pmos', {'w': 1e-6, 'l': 0.13e-6, 'ng': 1}), ('sg13_lv_pmos', {'w': 4e-6, 'l': 0.5e-6, 'ng': 2, 'corner': 2}),
+                 ('sg13_lv_pmos', {'w': 1e-6, 'l': 0.13e-6, 'ng': 1, 'corner': 3}),
+                 ('sg13_lv_pmos', {'w': 1e-6, 'l': 0.13e-6, 'ng': 1, 'corner': 4}),
                  ('sg13_hv_nmos', {'w': 1e-6, 'l': 0.45e-6, 'ng': 1}), ('sg13_hv_nmos', {'w': 4e-6, 'l': 0.45e-6, 'ng': 2, 'corner': 1}),
-                 ('sg13_hv_pmos', {'w': 1e-6, 'l': 0.4e-6, 'ng': 1}), ('sg13_hv_pmos', {'w': 4e-6, 'l': 0.4e-6, 'ng': 2, 'corner': 2})]
+                 ('sg13_hv_pmos', {'w': 1e-6, 'l': 0.4e-6, 'ng': 1}), ('sg13_hv_pmos', {'w': 4e-6, 'l': 0.4e-6, 'ng': 2, 'corner': 2}),
+                 ('sg13_hv_nmos', {'w': 4e-6, 'l': 0.45e-6, 'ng': 2, 'corner': 3}),
+                 ('sg13_hv_pmos', {'w': 4e-6, 'l': 0.4e-6, 'ng': 2, 'corner': 4})]
     # the RF cells: the PDK's subckt at rfmode=1 in ngspice; circuitRF's import cannot pick that card (GAPS)
     mos_cases += [('sg13_lv_rf_nmos', {'w': 10e-6, 'l': 0.13e-6, 'ng': 4}), ('sg13_lv_rf_pmos', {'w': 4e-6, 'l': 0.13e-6, 'ng': 2}),
                   ('sg13_hv_rf_nmos', {'w': 4e-6, 'l': 0.45e-6, 'ng': 2}),
-                  ('sg13_hv_rf_pmos', {'w': 4e-6, 'l': 0.4e-6, 'ng': 2, 'corner': 2})]
+                  ('sg13_hv_rf_pmos', {'w': 4e-6, 'l': 0.4e-6, 'ng': 2, 'corner': 2}),
+                  ('sg13_lv_rf_nmos', {'w': 10e-6, 'l': 0.13e-6, 'ng': 4, 'corner': 3}),
+                  ('sg13_hv_rf_pmos', {'w': 4e-6, 'l': 0.4e-6, 'ng': 2, 'corner': 4})]
     for cell, p in mos_cases:
         sg, vdd, fam = (-1 if 'pmos' in cell else 1), (1.2 if '_lv_' in cell else 3.3), cell[5:7]
         corner = p.get('corner', 0)
@@ -277,16 +286,16 @@ def run(kit, ws, pws):
             b = bench(ws, kit, cell, p, {'d': 'nd', 'g': 'ng', 's': '0', 'b': '0'},
                       [{"Type": "dc", "Name": "DC1", "Enabled": True}], ex)
             got = currents(crf('dc', b))['ID']
-            ref = ngspice([f'* {cell}', f'.lib cornerMOS{fam}.lib mos_{("tt", "ff", "ss")[corner]}',
+            ref = ngspice([f'* {cell}', f'.lib cornerMOS{fam}.lib mos_{MOSC[corner]}',
                            f'VG g 0 {sg * vgs}', f'VD d 0 {sg * vds}', f'X1 d g 0 0 {cell.replace("_rf_", "_")} {inst}{rf}',
                            '.control', 'op', 'print -i(VD)', '.endc'])
-            check(f'{cell} {inst} {("tt", "ff", "ss")[corner]} VGS={vgs:g} VDS={vds:g}  Id', got,
+            check(f'{cell} {inst} {MOSC[corner]} VGS={vgs:g} VDS={vds:g}  Id', got,
                   ref['-i(vd)'].real, 0.01, rows, 1e-9)
             if rf:
                 continue
-            q(corner, 27, f'.lib cornerMOS{fam}.lib mos_{("tt", "ff", "ss")[corner]}', cell,
+            q(corner, 27, f'.lib cornerMOS{fam}.lib mos_{MOSC[corner]}', cell,
               {k: v for k, v in p.items() if k != 'corner'}, ['nd', 'ng', '0', '0'], {'ng': sg * vgs, 'nd': sg * vds},
-              [(f'{cell} {inst} {("tt", "ff", "ss")[corner]} VGS={vgs:g} VDS={vds:g}  Id', 'nd',
+              [(f'{cell} {inst} {MOSC[corner]} VGS={vgs:g} VDS={vds:g}  Id', 'nd',
                 ref['-i(vd)'].real, 0.01, 1e-9, same)])
     # ---- C at 1 GHz from S11: the MIM capacitor, and the MOS drain (its junction and overlap
     # capacitance, from the subckt's geometry formulas, for odd and even ng)
@@ -333,6 +342,7 @@ def run(kit, ws, pws):
     noise(kit, ws, pws, rows)
     rf_mos(kit, ws, pws, rows)
     osc(kit, ws, rows)
+    statistics(kit, ws, pws, rows)
     return rows
 
 
@@ -485,6 +495,142 @@ def rf_mos(kit, ws, pws, rows):
         cx('pdk:// sg13_lv_nmos w=1e-05 l=1.3e-07 ng=4 rfmode=1 SP 100 GHz  S21', sparams_from_s2p(f'{t}/p.s2p')[-1][1][1], ref100)
 
 
+# ---- corners and statistics: corner=-1 (the workspace's kit corner), and Monte Carlo against ngspice's own
+MC_TRIALS = 400
+SP1 = [{"Type": "sp", "Name": "SP1", "Enabled": True,
+        "Sweeps": [{"StartExpr": "1", "StopExpr": "1", "NumPoints": 1, "Mode": "PointCount",
+                    "Kind": "Linear", "StartUnit": "GHz", "StopUnit": "GHz"}]}]
+DC1 = [{"Type": "dc", "Name": "DC1", "Enabled": True}]
+
+
+def select(b, axis, section):
+    """Bench b with section chosen on the workspace's kit corner axis (a PDK corner file)."""
+    d = json.load(open(b))
+    d['CornerSelections'] = {'ihp-sg13g2|libs.tech/ngspice/models/' + axis: section}
+    json.dump(d, open(b, 'w'), indent=1)
+    return b
+
+
+def ngspice_mc(lines, probe, analysis, n):
+    """n runs of an ngspice deck on the PDK's models, a seed each (reset alone keeps the draws): the values printed."""
+    run = [f'setseed {k + 1}\nreset\n{analysis}\nprint {probe}' for k in range(n)]
+    with tempfile.TemporaryDirectory() as t:
+        open(f'{t}/n.cir', 'w').write('\n'.join(['* mc'] + lines + ['.control'] + run + ['.endc', '.end']) + '\n')
+        out = subprocess.run(['ngspice', '-b', f'{t}/n.cir'], capture_output=True, text=True, cwd=t).stdout
+    return [complex(float(m[0]), float(m[1] or 0))
+            for m in re.findall(r'^\S+\s*=\s*([-+0-9.eE]+)(?:,\s*([-+0-9.eE]+))?', out, re.M)]
+
+
+def crf_mc(b, goal):
+    """circuitrf yield mc of bench b, MC_TRIALS Latin-hypercube trials: each trial's value of goal (an expression of the
+    DC run), or each trial's S11 when goal is None."""
+    import numpy as np
+    cnl = b[:-5] + '.cnl'
+    crf('netlist', b, '-o', cnl)
+    open(cnl, 'a').write('\n' + (f'goal Q = {goal} analysis=DC1 in -1e9 1e9\n' if goal else '') +
+                         f'statistics trials={MC_TRIALS} seed=1 sampling=lhs\n')
+    crf('yield', 'mc', cnl, '-o', cnl[:-4] + '.yield.npy', '-q')
+    a = np.load(cnl[:-4] + '.yield.npy', allow_pickle=True)[0]
+    return list(a['goal:Q:worst'] if goal else a['S'].ravel())
+
+
+def statistics(kit, ws, pws, rows):
+    def mos(s, sg=1, vg=0.6, vd=1.2):
+        vsource(s, 1000, 'ng', sg * vg, 'IG'); vsource(s, 2000, 'nd', sg * vd, 'ID')
+    hvb = lambda s: mos(s, 1, 1.65, 3.3)
+    def npn(s):
+        vsource(s, 1000, 'nb', 0.8, 'IB'); vsource(s, 2000, 'nc', 1.5, 'IC')
+    def port(s):
+        s.comp('P1', 'TermG', 1000, 2000, [par('Num', '1', True), par('Z', '50', True)])
+        s.stub(1000, 1800, 0, -100, 'n1'); s.stub(1000, 2200, 0, 100, '0')
+    mosn, npnn = {'d': 'nd', 'g': 'ng', 's': '0', 'b': '0'}, {'c': 'nc', 'b': 'nb', 'e': '0', 'bn': '0'}
+    resn, capn = {'1': 'n1', '2': '0', 'bn': '0'}, {'PLUS': 'n1', 'MINUS': '0'}
+    nmos, pmos = {'w': 1e-6, 'l': 0.13e-6, 'ng': 1}, {'w': 1e-6, 'l': 0.13e-6, 'ng': 1}
+    hvn, q1 = {'w': 1e-6, 'l': 0.45e-6, 'ng': 1}, {'Nx': 1}
+    rsil, cmim = {'w': 2e-6, 'l': 20e-6}, {'w': 7e-6, 'l': 7e-6}
+    mosx = lambda c, p, sg=1: f'X1 d g 0 0 {c} ' + ' '.join(f'{k}={v}' for k, v in p.items())
+    vmos = lambda sg=1, vg=0.6, vd=1.2: [f'VG g 0 {sg * vg}', f'VD d 0 {sg * vd}']
+    vnpn = ['VB b 0 0.8', 'VC c 0 1.5']
+    vres, vcap = ['V1 n1 0 0.1'], ['V1 n1 0 dc 0 ac 1']
+    res_r, cap_c = (lambda i: 0.1 / i), (lambda y: y.imag / (2 * math.pi * 1e9))
+    s2c = lambda s: ((1 - s) / (1 + s) / 50).imag / (2 * math.pi * 1e9)
+    # the RF MOSFETs share the plain cards' corner globals and mismatch sigmas; pnpMPA and the Schottky have process
+    # statistics (hbt_*_stat, dio_*_stat) and no mismatch draw; the ESD and antenna diodes and the taps have neither
+    pnpn, schn = {'c': 'nc', 'b': '0', 'e': 'ne'}, {'A': 'na', 'C': '0', 'S': '0'}
+    def pnp(s):
+        vsource(s, 1000, 'nc', -1.0, 'IC'); vsource(s, 2000, 'ne', 0.75, 'IE')
+    sch = lambda s: vsource(s, 1000, 'na', 0.3, 'IA')
+    vpnp, vsch = ['VC c 0 -1.0', 'VE e 0 0.75'], ['VA a 0 0.3']
+
+    # corner=-1: the cell reads the corner globals the workspace binds from the corner file chosen there
+    follow = [('sg13_lv_nmos', nmos, mosn, mos, 'cornerMOSlv.lib', 'mos_sf', vmos(), mosx('sg13_lv_nmos', nmos), '-i(VD)', 'ID'),
+              ('sg13_hv_nmos', hvn, mosn, hvb, 'cornerMOShv.lib', 'mos_fs', vmos(1, 1.65, 3.3), mosx('sg13_hv_nmos', hvn), '-i(VD)', 'ID'),
+              ('npn13G2', q1, npnn, npn, 'cornerHBT.lib', 'hbt_wcs', vnpn, 'X1 c b 0 0 npn13G2 Nx=1', '-i(VC)', 'IC'),
+              ('rsil', rsil, resn, lambda s: vsource(s, 1000, 'n1', 0.1, 'IR'), 'cornerRES.lib', 'res_bcs', vres,
+               'X1 n1 0 0 rsil w=2e-6 l=20e-6', '-i(V1)', 'IR'),
+              ('sg13_lv_rf_nmos', nmos, mosn, mos, 'cornerMOSlv.lib', 'mos_sf', vmos(),
+               mosx('sg13_lv_nmos', nmos) + ' rfmode=1', '-i(VD)', 'ID'),
+              ('pnpMPA', {}, pnpn, pnp, 'cornerHBT.lib', 'hbt_wcs', vpnp, 'X1 c 0 e pnpMPA', '-i(VC)', 'IC'),
+              ('schottky_nbl1', {}, schn, sch, 'cornerDIO.lib', 'dio_ss', vsch, 'X1 a 0 0 schottky_nbl1', '-i(VA)', 'IA')]
+    for cell, p, nets, ex, axis, sec, src, x, probe, ip in follow:
+        b = select(bench(pws, kit, cell, dict(p, corner=-1), nets, DC1, ex), axis, sec)
+        got = currents(crf('dc', b))[ip]
+        ref = ngspice([f'* {cell}', f'.lib {axis} {sec}'] + src + [x, '.control', 'op', f'print {probe}', '.endc'])
+        check(f'{cell} corner=-1, workspace {sec}  I', got, ref[probe.lower()].real, 0.01, rows, 1e-9)
+    b = select(bench(pws, kit, 'cap_cmim', dict(cmim, corner=-1), capn, SP1, port), 'cornerCAP.lib', 'cap_wcs')
+    with tempfile.TemporaryDirectory() as t:
+        crf('sparam', b, '-o', f'{t}/c.s1p')
+        got, = caps_from_snp(f'{t}/c.s1p')
+    ref = ngspice(['* cap_cmim', '.lib cornerCAP.lib cap_wcs'] + vcap +
+                  ['X1 n1 0 cap_cmim w=7e-6 l=7e-6', '.control', 'ac lin 1 1e9 1e9', 'print i(V1)', '.endc'])
+    check('cap_cmim corner=-1, workspace cap_wcs  C', got, -ref['i(v1)'].imag / (2 * math.pi * 1e9), 0.01, rows)
+
+    # Monte Carlo: process (the PDK's *_stat section chosen in the workspace, corner=-1, mm_ok=0) and mismatch
+    # (corner 0, mm_ok=1; ngspice: the *_mismatch section, mm_ok=1), each against ngspice's own over as many runs
+    N = MC_TRIALS
+    cases = [  # label, cell, kit params, nets, sources, ngspice section, element, probe, analysis, kit goal, f(ng), f(kit)
+        ('Id', 'sg13_lv_nmos', dict(nmos, corner=-1, mm_ok=0), mosn, mos, ('cornerMOSlv.lib', 'mos_tt_stat'),
+         vmos(), mosx('sg13_lv_nmos', nmos), '-i(VD)', 'op', 'DC1.I("ID")', None, None),
+        ('Id', 'sg13_lv_nmos', dict(nmos, mm_ok=1), mosn, mos, ('cornerMOSlv.lib', 'mos_tt_mismatch'),
+         vmos(), mosx('sg13_lv_nmos', dict(nmos, mm_ok=1)), '-i(VD)', 'op', 'DC1.I("ID")', None, None),
+        ('Id', 'sg13_lv_pmos', dict(pmos, corner=-1, mm_ok=0), mosn, lambda s: mos(s, -1), ('cornerMOSlv.lib', 'mos_tt_stat'),
+         vmos(-1), mosx('sg13_lv_pmos', pmos), '-i(VD)', 'op', 'DC1.I("ID")', None, None),
+        ('Id', 'sg13_hv_nmos', dict(hvn, mm_ok=1), mosn, hvb, ('cornerMOShv.lib', 'mos_tt_mismatch'),
+         vmos(1, 1.65, 3.3), mosx('sg13_hv_nmos', dict(hvn, mm_ok=1)), '-i(VD)', 'op', 'DC1.I("ID")', None, None),
+        ('Ic', 'npn13G2', dict(q1, corner=-1, mm_ok=0), npnn, npn, ('cornerHBT.lib', 'hbt_typ_stat'),
+         vnpn, 'X1 c b 0 0 npn13G2 Nx=1', '-i(VC)', 'op', 'DC1.I("IC")', None, None),
+        ('Ic', 'npn13G2', dict(q1, mm_ok=1), npnn, npn, ('cornerHBT.lib', 'hbt_typ_mismatch'),
+         vnpn, 'X1 c b 0 0 npn13G2 Nx=1 mm_ok=1', '-i(VC)', 'op', 'DC1.I("IC")', None, None),
+        ('R', 'rsil', dict(rsil, corner=-1, mm_ok=0), resn, lambda s: vsource(s, 1000, 'n1', 0.1, 'IR'),
+         ('cornerRES.lib', 'res_stat'), vres, 'X1 n1 0 0 rsil w=2e-6 l=20e-6', '-i(V1)', 'op', 'DC1.I("IR")', res_r, res_r),
+        ('R', 'rsil', dict(rsil, mm_ok=1), resn, lambda s: vsource(s, 1000, 'n1', 0.1, 'IR'),
+         ('cornerRES.lib', 'res_typ_mismatch'), vres, 'X1 n1 0 0 rsil w=2e-6 l=20e-6 mm_ok=1', '-i(V1)', 'op',
+         'DC1.I("IR")', res_r, res_r),
+        ('C', 'cap_cmim', dict(cmim, corner=-1, mm_ok=0), capn, port, ('cornerCAP.lib', 'cap_typ_stat'),
+         vcap, 'X1 n1 0 cap_cmim w=7e-6 l=7e-6', 'i(V1)', 'ac lin 1 1e9 1e9', None, lambda i: -cap_c(i), s2c),
+        ('C', 'cap_cmim', dict(cmim, mm_ok=1), capn, port, ('cornerCAP.lib', 'cap_typ_mismatch'),
+         vcap, 'X1 n1 0 cap_cmim w=7e-6 l=7e-6 mm_ok=1', 'i(V1)', 'ac lin 1 1e9 1e9', None, lambda i: -cap_c(i), s2c),
+        ('Id', 'sg13_lv_rf_nmos', dict(nmos, mm_ok=1), mosn, mos, ('cornerMOSlv.lib', 'mos_tt_mismatch'),
+         vmos(), mosx('sg13_lv_nmos', dict(nmos, mm_ok=1)) + ' rfmode=1', '-i(VD)', 'op', 'DC1.I("ID")', None, None),
+        ('Ic', 'pnpMPA', {'corner': -1}, pnpn, pnp, ('cornerHBT.lib', 'hbt_typ_stat'),
+         vpnp, 'X1 c 0 e pnpMPA', '-i(VC)', 'op', 'DC1.I("IC")', None, None),
+        ('I', 'schottky_nbl1', {'corner': -1}, schn, sch, ('cornerDIO.lib', 'dio_tt_stat'),
+         vsch, 'X1 a 0 0 schottky_nbl1', '-i(VA)', 'op', 'DC1.I("IA")', None, None)]
+    for q, cell, p, nets, ex, (axis, sec), src, x, probe, an, goal, fng, fkit in cases:
+        process = p.get('corner') == -1
+        b = bench(pws if process else ws, kit, cell, p, nets, SP1 if goal is None else DC1, ex)
+        if process:
+            select(b, axis, sec)
+        got = [(fkit or (lambda v: v))(v) for v in crf_mc(b, goal)]
+        ref = [(fng or (lambda v: v))(v if goal is None else v.real)
+               for v in ngspice_mc([f'.lib {axis} {sec}'] + src + [x], probe, an, N)]
+        mean = lambda v: sum(v) / len(v)
+        sd = lambda v: math.sqrt(sum((a - mean(v)) ** 2 for a in v) / (len(v) - 1))
+        tag = f'MC {cell} {" ".join(f"{k}={v}" for k, v in p.items())} {sec} N={N}'
+        check(f'{tag}  mean {q}', mean(got), mean(ref), 0.02, rows)
+        check(f'{tag}  sigma {q}', sd(got), sd(ref), 0.10, rows)
+
+
 def osc(kit, ws, rows):
     """The VCO_PhaseNoise example's circuit (npn13G2 Nx=4 common-base Colpitts, 1 nH and 4 ohm tank,
     each MIM capacitor as its 436.2 fF and 55 mOhm): circuitRF's oscillator analysis against an ngspice
@@ -541,6 +687,18 @@ def ngspice_sp(lines, f, pre=()):
     return {nm: [nums[k * len(names) + i] for k in range(n)] for i, nm in enumerate(names)}
 
 
+def nominal(e):
+    """e with each agauss(nom, dev, k) as nom, its value outside a Monte Carlo trial."""
+    while (i := e.find('agauss(')) >= 0:
+        d = 0
+        for j in range(i + 6, len(e)):
+            d += {'(': 1, ')': -1}.get(e[j], 0)
+            if d == 0:
+                break
+        e = e[:i] + '(' + e[i + 7:j].split(',')[0] + ')' + e[j + 1:]
+    return e
+
+
 def define_to_ngspice(cnl, nodes, inst):
     """A kit cell's definition, as circuitRF extracts it, in ngspice: its VerilogA device as an OSDI
     instance of the same file, its R and C as they are, the pins renamed to nodes. Parameters are
@@ -550,7 +708,7 @@ def define_to_ngspice(cnl, nodes, inst):
     ren = dict(zip(pins.split(), nodes))
     env = dict(t.split('=') for t in re.search(r'^\s*parameters (.*)$', body, re.M).group(1).split())
     env = {k: float(v) for k, v in env.items()} | inst
-    ev = lambda v: eval(v.replace('^', '**'), {}, env)
+    ev = lambda v: eval(nominal(v).replace('^', '**'), {}, env)
     lines = []
     for l in body.splitlines():
         if m := re.match(r'^\s*(\w+) = (.*)$', l):

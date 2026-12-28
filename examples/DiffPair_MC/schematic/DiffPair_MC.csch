@@ -1,0 +1,891 @@
+{
+  "FormatVersion": 2,
+  "CellName": "DiffPair_MC",
+  "GridSize": 100,
+  "GridSnap": true,
+  "AuthorGridDivisor": 20,
+  "Components": [
+    {
+      "InstanceName": "R1",
+      "Symbol": "Generic",
+      "X": -1000,
+      "Y": -1100,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "w",
+          "Expression": "1u",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        },
+        {
+          "Name": "l",
+          "Expression": "20u",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        },
+        {
+          "Name": "b",
+          "Expression": "0",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        },
+        {
+          "Name": "T",
+          "Expression": "temp",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        }
+      ],
+      "CellRef": "ws://IHP_SG13G2/rppd"
+    },
+    {
+      "InstanceName": "GND3",
+      "Symbol": "Ground",
+      "X": -1400,
+      "Y": -1100,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": []
+    },
+    {
+      "InstanceName": "R2",
+      "Symbol": "Generic",
+      "X": 1000,
+      "Y": -1100,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "w",
+          "Expression": "1u",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        },
+        {
+          "Name": "l",
+          "Expression": "20u",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        },
+        {
+          "Name": "b",
+          "Expression": "0",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        },
+        {
+          "Name": "T",
+          "Expression": "temp",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        }
+      ],
+      "CellRef": "ws://IHP_SG13G2/rppd"
+    },
+    {
+      "InstanceName": "GND6",
+      "Symbol": "Ground",
+      "X": 600,
+      "Y": -1100,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": []
+    },
+    {
+      "InstanceName": "M1",
+      "Symbol": "Generic",
+      "X": -1000,
+      "Y": 0,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "w",
+          "Expression": "10u",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        },
+        {
+          "Name": "l",
+          "Expression": "1u",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        },
+        {
+          "Name": "ng",
+          "Expression": "2",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        },
+        {
+          "Name": "corner",
+          "Expression": "-1",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        },
+        {
+          "Name": "T",
+          "Expression": "temp",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        }
+      ],
+      "CellRef": "ws://IHP_SG13G2/sg13_lv_nmos"
+    },
+    {
+      "InstanceName": "GND10",
+      "Symbol": "Ground",
+      "X": -700,
+      "Y": 0,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": []
+    },
+    {
+      "InstanceName": "M2",
+      "Symbol": "Generic",
+      "X": 1000,
+      "Y": 0,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "w",
+          "Expression": "10u",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        },
+        {
+          "Name": "l",
+          "Expression": "1u",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        },
+        {
+          "Name": "ng",
+          "Expression": "2",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        },
+        {
+          "Name": "corner",
+          "Expression": "-1",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        },
+        {
+          "Name": "T",
+          "Expression": "temp",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        }
+      ],
+      "CellRef": "ws://IHP_SG13G2/sg13_lv_nmos"
+    },
+    {
+      "InstanceName": "GND14",
+      "Symbol": "Ground",
+      "X": 1300,
+      "Y": 0,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": []
+    },
+    {
+      "InstanceName": "ITAIL",
+      "Symbol": "Idc",
+      "X": 0,
+      "Y": 1300,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Idc",
+          "Expression": "Itail",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        }
+      ]
+    },
+    {
+      "InstanceName": "GND16",
+      "Symbol": "Ground",
+      "X": 0,
+      "Y": 1600,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": []
+    },
+    {
+      "InstanceName": "VDD",
+      "Symbol": "Vdc",
+      "X": -2600,
+      "Y": 0,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Vdc",
+          "Expression": "Vdd",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        }
+      ]
+    },
+    {
+      "InstanceName": "GND18",
+      "Symbol": "Ground",
+      "X": -2600,
+      "Y": 300,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": []
+    },
+    {
+      "InstanceName": "VCM",
+      "Symbol": "Vdc",
+      "X": -2000,
+      "Y": 0,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Vdc",
+          "Expression": "Vcm",
+          "Unit": "",
+          "ShowOnSchematic": true,
+          "Dimension": "None"
+        }
+      ]
+    },
+    {
+      "InstanceName": "GND20",
+      "Symbol": "Ground",
+      "X": -2000,
+      "Y": 300,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": []
+    },
+    {
+      "InstanceName": "VAR1",
+      "Symbol": "Var",
+      "X": -2600,
+      "Y": -1600,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Vdd",
+          "Expression": "1.2",
+          "Unit": "",
+          "ShowOnSchematic": false,
+          "Dimension": "None"
+        },
+        {
+          "Name": "Vcm",
+          "Expression": "0.75",
+          "Unit": "",
+          "ShowOnSchematic": false,
+          "Dimension": "None"
+        },
+        {
+          "Name": "Itail",
+          "Expression": "200u",
+          "Unit": "",
+          "ShowOnSchematic": false,
+          "Dimension": "None"
+        }
+      ]
+    }
+  ],
+  "Wires": [
+    {
+      "Points": [
+        [
+          -1000,
+          -1400
+        ],
+        [
+          -1000,
+          -1500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          -1000,
+          -800
+        ],
+        [
+          -1000,
+          -700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          -1300,
+          -1100
+        ],
+        [
+          -1400,
+          -1100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          1000,
+          -1400
+        ],
+        [
+          1000,
+          -1500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          1000,
+          -800
+        ],
+        [
+          1000,
+          -700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          700,
+          -1100
+        ],
+        [
+          600,
+          -1100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          -1000,
+          -300
+        ],
+        [
+          -1000,
+          -400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          -1300,
+          0
+        ],
+        [
+          -1400,
+          0
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          -1000,
+          300
+        ],
+        [
+          -1000,
+          400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          -800,
+          0
+        ],
+        [
+          -700,
+          0
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          1000,
+          -300
+        ],
+        [
+          1000,
+          -400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          700,
+          0
+        ],
+        [
+          600,
+          0
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          1000,
+          300
+        ],
+        [
+          1000,
+          400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          1200,
+          0
+        ],
+        [
+          1300,
+          0
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          0,
+          1100
+        ],
+        [
+          0,
+          1000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          0,
+          1500
+        ],
+        [
+          0,
+          1600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          -2600,
+          -200
+        ],
+        [
+          -2600,
+          -300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          -2600,
+          200
+        ],
+        [
+          -2600,
+          300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          -2000,
+          -200
+        ],
+        [
+          -2000,
+          -300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          -2000,
+          200
+        ],
+        [
+          -2000,
+          300
+        ]
+      ]
+    }
+  ],
+  "NetLabels": [
+    {
+      "X": -1000,
+      "Y": -1450,
+      "Name": "vdd",
+      "OwnerWireIndex": 0,
+      "SegmentIndex": 0,
+      "AlongT": 0.5,
+      "OffsetX": 0,
+      "OffsetY": 0
+    },
+    {
+      "X": -1000,
+      "Y": -750,
+      "Name": "outn",
+      "OwnerWireIndex": 1,
+      "SegmentIndex": 0,
+      "AlongT": 0.5,
+      "OffsetX": 0,
+      "OffsetY": 0
+    },
+    {
+      "X": 1000,
+      "Y": -1450,
+      "Name": "vdd",
+      "OwnerWireIndex": 3,
+      "SegmentIndex": 0,
+      "AlongT": 0.5,
+      "OffsetX": 0,
+      "OffsetY": 0
+    },
+    {
+      "X": 1000,
+      "Y": -750,
+      "Name": "outp",
+      "OwnerWireIndex": 4,
+      "SegmentIndex": 0,
+      "AlongT": 0.5,
+      "OffsetX": 0,
+      "OffsetY": 0
+    },
+    {
+      "X": -1000,
+      "Y": -350,
+      "Name": "outn",
+      "OwnerWireIndex": 6,
+      "SegmentIndex": 0,
+      "AlongT": 0.5,
+      "OffsetX": 0,
+      "OffsetY": 0
+    },
+    {
+      "X": -1350,
+      "Y": 0,
+      "Name": "vcm",
+      "OwnerWireIndex": 7,
+      "SegmentIndex": 0,
+      "AlongT": 0.5,
+      "OffsetX": 0,
+      "OffsetY": 0
+    },
+    {
+      "X": -1000,
+      "Y": 350,
+      "Name": "tail",
+      "OwnerWireIndex": 8,
+      "SegmentIndex": 0,
+      "AlongT": 0.5,
+      "OffsetX": 0,
+      "OffsetY": 0
+    },
+    {
+      "X": 1000,
+      "Y": -350,
+      "Name": "outp",
+      "OwnerWireIndex": 10,
+      "SegmentIndex": 0,
+      "AlongT": 0.5,
+      "OffsetX": 0,
+      "OffsetY": 0
+    },
+    {
+      "X": 650,
+      "Y": 0,
+      "Name": "vcm",
+      "OwnerWireIndex": 11,
+      "SegmentIndex": 0,
+      "AlongT": 0.5,
+      "OffsetX": 0,
+      "OffsetY": 0
+    },
+    {
+      "X": 1000,
+      "Y": 350,
+      "Name": "tail",
+      "OwnerWireIndex": 12,
+      "SegmentIndex": 0,
+      "AlongT": 0.5,
+      "OffsetX": 0,
+      "OffsetY": 0
+    },
+    {
+      "X": 0,
+      "Y": 1050,
+      "Name": "tail",
+      "OwnerWireIndex": 14,
+      "SegmentIndex": 0,
+      "AlongT": 0.5,
+      "OffsetX": 0,
+      "OffsetY": 0
+    },
+    {
+      "X": -2600,
+      "Y": -250,
+      "Name": "vdd",
+      "OwnerWireIndex": 16,
+      "SegmentIndex": 0,
+      "AlongT": 0.5,
+      "OffsetX": 0,
+      "OffsetY": 0
+    },
+    {
+      "X": -2000,
+      "Y": -250,
+      "Name": "vcm",
+      "OwnerWireIndex": 18,
+      "SegmentIndex": 0,
+      "AlongT": 0.5,
+      "OffsetX": 0,
+      "OffsetY": 0
+    }
+  ],
+  "Dots": [],
+  "CanvasObjects": [],
+  "View": {
+    "PanX": 0,
+    "PanY": 0,
+    "Zoom": 1
+  },
+  "Analyses": [
+    {
+      "Type": "dc",
+      "Name": "DC1",
+      "Enabled": true
+    }
+  ],
+  "Tuning": {
+    "Goals": [
+      {
+        "Name": "Vos",
+        "Expression": "DC1.V(\u0022outp\u0022)-DC1.V(\u0022outn\u0022)",
+        "Analysis": "DC1",
+        "Type": "In",
+        "Limit": "-0.015",
+        "UpperLimit": "0.015",
+        "Weight": 1,
+        "Enabled": true
+      },
+      {
+        "Name": "Vtail",
+        "Expression": "DC1.V(\u0022tail\u0022)",
+        "Analysis": "DC1",
+        "Type": "Ge",
+        "Limit": "0.1",
+        "Weight": 1,
+        "Enabled": true
+      }
+    ],
+    "Statistics": {
+      "Trials": 400,
+      "Sampling": "Lhs"
+    },
+    "Corners": [
+      {
+        "Name": "mos_tt_m40",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_tt"
+        },
+        "Temp": "-40",
+        "Values": {}
+      },
+      {
+        "Name": "mos_tt_27",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_tt"
+        },
+        "Temp": "27",
+        "Values": {}
+      },
+      {
+        "Name": "mos_tt_125",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_tt"
+        },
+        "Temp": "125",
+        "Values": {}
+      },
+      {
+        "Name": "mos_ff_m40",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_ff"
+        },
+        "Temp": "-40",
+        "Values": {}
+      },
+      {
+        "Name": "mos_ff_27",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_ff"
+        },
+        "Temp": "27",
+        "Values": {}
+      },
+      {
+        "Name": "mos_ff_125",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_ff"
+        },
+        "Temp": "125",
+        "Values": {}
+      },
+      {
+        "Name": "mos_ss_m40",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_ss"
+        },
+        "Temp": "-40",
+        "Values": {}
+      },
+      {
+        "Name": "mos_ss_27",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_ss"
+        },
+        "Temp": "27",
+        "Values": {}
+      },
+      {
+        "Name": "mos_ss_125",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_ss"
+        },
+        "Temp": "125",
+        "Values": {}
+      },
+      {
+        "Name": "mos_sf_m40",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_sf"
+        },
+        "Temp": "-40",
+        "Values": {}
+      },
+      {
+        "Name": "mos_sf_27",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_sf"
+        },
+        "Temp": "27",
+        "Values": {}
+      },
+      {
+        "Name": "mos_sf_125",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_sf"
+        },
+        "Temp": "125",
+        "Values": {}
+      },
+      {
+        "Name": "mos_fs_m40",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_fs"
+        },
+        "Temp": "-40",
+        "Values": {}
+      },
+      {
+        "Name": "mos_fs_27",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_fs"
+        },
+        "Temp": "27",
+        "Values": {}
+      },
+      {
+        "Name": "mos_fs_125",
+        "Enabled": true,
+        "AxisSelections": {
+          "ihp-sg13g2|libs.tech/ngspice/models/cornerMOSlv.lib": "mos_fs"
+        },
+        "Temp": "125",
+        "Values": {}
+      }
+    ]
+  }
+}
