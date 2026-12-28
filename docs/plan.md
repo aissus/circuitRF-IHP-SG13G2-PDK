@@ -6,6 +6,30 @@ Drafted 2026-11-05 (set aside). Revised 2026-11-07:
 - the inductor is also checked with circuitRF's planar MoM;
 - the README documents the flow.
 
+## Status (2026-12-28): circuitRF 1.11.8, kit v0.12.0
+
+As v0.12.0, the kit:
+- names circuitRF 1.11.8 in `kit.def` and as its minimum. On 1.11.8 the built kit and technology, the 276
+  validation rows, `PCELLS`, the nine benches (every `.npy` field), the limit margins and the inductor's planar
+  MoM and EMerge results are identical to 1.11.3's; the planar MoM takes 8 min 24 s on 12 cores (12 min 25 s on
+  1.11.3). Solved again, the black-boxing coils move by up to 1.1 pH (`ind_big`) and 0.3 pH (`ind_small`) from
+  1.11.3 on the same meshes, and stay within 2.7 and 2.0 pH of the stored 1.8.4 results. The thick-metal note now
+  fires below 10 metal thicknesses, and the MCP server offers 25 tools (the new one is `line`, the Line
+  Calculator);
+- validates circuitRF's ngspice route on a kit HBT as a gap row (`Solver=ngspice`; 275/277 with two gaps), and
+  the canary's summary prints the `VALIDATION` and `PCELLS` lines, so a gap that circuitRF fixes shows there;
+- documents what the ngspice and VACASK routes do with kit cells: wrong nets and, on ngspice, a temperature in
+  °C for the HBT and resistor cells, reported as success; the MOSFETs refused for their PSP `TYPE`; `pdk://`
+  parts refused on ngspice; `cap_cmim` right; circuitRF's own ngspice 41 reading OSDI 0.3 models only;
+- documents the PDK's RF parts on the `pdk://` route: `cap_rfcmim` works and matches ngspice, `rfmode=1` is
+  ignored, and `sg13_svaricap` and `diodevss_2kv` are refused.
+
+The gaps in circuitRF 1.11.8 are documented in the README and the skill: `bondpad`, the ngspice and VACASK
+routes, the PDK's `.if` settled once (even-`ng` drain area, `rfmode`), the varicap's `m` and the ESD diodes'
+model cell.
+
+Next: move to each newer release the canary passes on, and drop each gap once circuitRF fixes it.
+
 ## Status (2026-12-23): circuitRF 1.11.3, kit v0.10.0
 
 The kit follows circuitRF's newest release: `canary.yml` builds it on that release every week, and once it

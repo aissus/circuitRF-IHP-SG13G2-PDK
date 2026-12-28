@@ -16,13 +16,13 @@ To design or simulate with the kit, use the skill in `.claude/skills/ihp-sg13g2-
 | `docs/` | `make-figures.sh`, `white.ccolor`, `images/` (the pages use `images/white/`). |
 | `ci/build-release.sh`, `.github/workflows/release.yml` | The release zip, built and validated in the base image. |
 | `release/` | The `README.md`, `CLAUDE.md` and `.mcp.json` placed at the top of the release zip. |
-| `kit.def`, `kit.sh` | The image (`hpretl/iic-osic-tools` plus circuitRF 1.11.3) and its launcher. |
+| `kit.def`, `kit.sh` | The image (`hpretl/iic-osic-tools` plus circuitRF 1.11.8) and its launcher. |
 | `.github/workflows/canary.yml` | A weekly build and validation on circuitRF's newest release; publishes nothing. |
 
 ## Running tools
 
 Run everything in the image, through `./kit.sh <command...>` from the top folder. The image has ngspice, Xyce,
-OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.3.
+OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.8.
 
 - Build the image once: `apptainer build --fakeroot kit.sif kit.def`.
 - `kit.sh` always starts in the top folder and uses `.home/` as HOME. Both `.home/` and `kit.sif` are git-ignored,
@@ -33,13 +33,16 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.3.
 
 ## Checks
 
-- `./kit.sh generator/build.sh` (about 6 min) must end with `kit built`, with `275/276 within tolerance` and
-  the one known gap in circuitRF's import (even `ng` MOS drain area) in `kit/IHP_SG13G2/VALIDATION`,
+- `./kit.sh generator/build.sh` (about 6 min) must end with `kit built`, with `275/277 within tolerance` and
+  two known gaps in circuitRF in `kit/IHP_SG13G2/VALIDATION`: its import's even-`ng` MOS drain area, and its
+  ngspice route on a kit HBT (`Solver=ngspice`: wrong nets and a temperature in °C, so Ic reads 6 pA),
   `all identical to KLayout where it has the cell; known gap in circuitRF: bondpad` at the end of `PCELLS`,
   and 0 errors from `circuitrf check`. A failed build restores the previous kit. Rows marked `pdk://` run the
-  PDK's own parts as circuitRF imports them; a `gap` row is a difference in circuitRF's import, listed in
-  `GAPS` in `validate_ihp_kit.py`, and turns into `ok` once circuitRF fixes it. `bondpad` is the PCell check's
-  gap (`GAPS` in `check_ihp_pcells.py`): circuitRF 1.11.1 and newer draw their built-in BONDPAD in its place.
+  PDK's own parts as circuitRF imports them; a `gap` row is a difference in circuitRF (its import or its
+  ngspice route), listed in `GAPS` in `validate_ihp_kit.py`, and turns into `ok` once circuitRF fixes it. The
+  canary's summary prints both result lines, so a gap that disappears there was fixed upstream. `bondpad` is
+  the PCell check's gap (`GAPS` in `check_ihp_pcells.py`): circuitRF 1.11.1 and newer draw their built-in
+  BONDPAD in its place.
 - `./kit.sh circuitrf check examples --summary --trust-kit examples/ihp-sg13g2-pcells` must report 0 errors.
   The 5 warnings are expected: `Kit_cells` and `inductor/schematic` declare no analysis, and the technology
   states no DRC rules (three layouts). `--trust-kit` is needed in every clone: circuitRF names a generated PCell
@@ -53,7 +56,7 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.3.
 
 ## circuitRF version
 
-- `kit.def` pins the circuitRF release the kit is built, validated and its benches run on: 1.11.3. It is the
+- `kit.def` pins the circuitRF release the kit is built, validated and its benches run on: 1.11.8. It is the
   one place the version is set; `ci/build-release.sh` and the release notes read it from there. The documents
   give it as the kit's minimum (README badge and requirements, the skill, `release/`, `docs/guide.md`).
 - The kit follows circuitRF's newest release. `canary.yml` builds on it every Monday. When it passes on a new
@@ -81,8 +84,8 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.3.
   pane shows paths, so keep it out of screenshots.
 - Figures come from `docs/make-figures.sh`. It writes `docs/images/<name>.png` and a white-background copy in
   `docs/images/white/`, which is the one the pages use.
-- EM runs are long. The inductor takes 1 h 18 min on Palace (16 cores). On circuitRF 1.11.3 with 12 cores it takes
-  12 min on the planar MoM and 1.5 min on EMerge at the setup's refined mesh. openEMS is estimated at about 9 h.
+- EM runs are long. The inductor takes 1 h 18 min on Palace (16 cores). On circuitRF 1.11.8 with 12 cores it takes
+  8 min on the planar MoM and 2 min on EMerge at the setup's refined mesh. openEMS is estimated at about 9 h.
   Run these in the background or as a batch job, and check the cost first with `circuitrf check <cem>` or
   `circuitrf em <cem> --dry-run`. `kit.sh` passes `PALACE_NP` (Palace ranks, 16 by default) and
   `OMP_NUM_THREADS` through to the image. EMerge installs into `.home/` with `./kit.sh circuitrf solver install emerge --yes`.

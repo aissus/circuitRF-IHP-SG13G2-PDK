@@ -13,7 +13,7 @@ The black-boxing examples, `inductor_coupling/` and `hbt_core_matching/`, are wo
 with its own README. `blackbox_common/` holds their shared code. From a release, make their workspaces with
 `generator/circuitrf-ihp-workspace examples/<name>` before you open or check them.
 
-Open `examples/.cws` with File ▸ Open Workspace in circuitRF 1.11.3 or newer, or with
+Open `examples/.cws` with File ▸ Open Workspace in circuitRF 1.11.8 or newer, or with
 `./kit.sh circuitrf examples/.cws` in the repository.
 
 | Bench | What it shows | Ported from |
@@ -274,15 +274,15 @@ Run the EM setups first, then the bench:
 ./kit.sh bash -c 'cd examples && circuitrf sparam inductor_TB/schematic/inductor_TB.csch -o results/inductor_TB.npy'
 ```
 
-Differential L and Q on circuitRF 1.11.3, each solver at the setup's own settings (12 cores, on a shared machine).
-Palace's row is its circuitRF 1.7.3 run on 16 cores: 1.11.3 builds the same model for Palace, its mesh and
+Differential L and Q on circuitRF 1.11.8, each solver at the setup's own settings (12 cores, on a shared machine).
+Palace's row is its circuitRF 1.7.3 run on 16 cores: 1.11.8 builds the same model for Palace, its mesh and
 configuration byte for byte those of 1.7.3, so the run is not repeated.
 
 | Run | 2 GHz | 10 GHz | 20 GHz | 30 GHz | 40 GHz | Time |
 |---|---|---|---|---|---|---|
 | Palace 0.18.1 (second-order elements, no refinement; the 1.7.3 run) | 448 pH, Q 1.9 | 436 pH, Q 7.4 | 467 pH, Q 11.5 | 538 pH, Q 12.7 | 691 pH, Q 11.3 | 1 h 18 min, 222,122 unknowns |
-| circuitRF planar MoM | 584 pH, Q 2.1 | 585 pH, Q 8.6 | 610 pH, Q 12.7 | 668 pH, Q 14.8 | 779 pH, Q 15.0 | 12 min, 5,428 unknowns, 25 of the 100 points solved |
-| EMerge 3.0.10 (first-order elements, 2.6 µm at the metal) | 447 pH, Q 1.9 | 438 pH, Q 7.9 | 465 pH, Q 13.0 | 524 pH, Q 15.1 | 642 pH, Q 14.6 | 1.5 min, 184,558 tetrahedra |
+| circuitRF planar MoM | 584 pH, Q 2.1 | 585 pH, Q 8.6 | 610 pH, Q 12.7 | 668 pH, Q 14.8 | 779 pH, Q 15.0 | 8 min, 5,428 unknowns, 25 of the 100 points solved |
+| EMerge 3.0.10 (first-order elements, 2.6 µm at the metal) | 447 pH, Q 1.9 | 438 pH, Q 7.9 | 465 pH, Q 13.0 | 524 pH, Q 15.1 | 642 pH, Q 14.6 | 2 min, 184,558 tetrahedra |
 
 `inductor_emerge.cem` sets EMerge's edge refinement to 0.01, which puts 2.6 µm elements along the metal, two
 across the 5.4 µm line, as circuitRF's mesh check asks. At second order that mesh has 1.19 million unknowns and
@@ -299,16 +299,16 @@ How to read it:
 - **Palace without the ring's effect** would read about 505–510 pH. The modified Wheeler formula
   (Mohan et al., 1999) gives 521 pH for the coil alone, without its leads. The MoM reads about 15 %
   above that corrected Palace value (584 pH at 2 GHz). Its sheet conductors (no metal thickness) and the bar
-  can account for part of it; this comparison does not separate them. circuitRF 1.11.3 can solve both levels as
-  thick metal, with current on both faces and the side walls (`"AutoThickMetal": true`, which a new EM setup
-  writes; 4,048 unknowns on this coil). This setup does not say, so it keeps the sheets.
+  can account for part of it; this comparison does not separate them. circuitRF 1.11.3 and newer can solve both
+  levels as thick metal, with current on both faces and the side walls (`"AutoThickMetal": true`, which a new EM
+  setup writes; 4,048 unknowns on this coil on 1.11.3). This setup does not say, so it keeps the sheets.
 - **Q** rises the same way on all three up to 20 GHz. Above it the MoM's is higher than Palace's, partly
   because there is no ring to lose energy to. EMerge's is higher than Palace's too (15.1 against 12.7 at
   30 GHz) on the same layout; the two meshes differ in element order and size.
 - **The MoM's mesh** is 4 cells across the 5.4 µm turns, edge cells and a band along the oblique sides. Its
   mesh note reads "meshed 1 cell(s) across (target 4)" at 4 and at 6 across, on the local grid and the tensor
-  grid alike: the count does not include the band. On 1.11.3 one band region of the TopMetal2 turns fails the
-  band's own area check and is staircased, with a warning (BST-11). The mesh has 5,428 unknowns, against 6,811 on
+  grid alike: the count does not include the band. On 1.11.3 to 1.11.8 one band region of the TopMetal2 turns
+  fails the band's own area check and is staircased, with a warning (BST-11). The mesh has 5,428 unknowns, against 6,811 on
   circuitRF main after 1.11.2, and L reads 2.6 % above main's at 2 and 10 GHz and 1.2 % above at 40 GHz. Raising Cells
   across conductor to 6 (8,834 unknowns, the same warning) lowers L by 2.4 % at 10 GHz, 1.9 % at 30 GHz and 1.4 %
   at 40 GHz, to within 0.3 % of main's at 4 across, and Q by 1 % at most.

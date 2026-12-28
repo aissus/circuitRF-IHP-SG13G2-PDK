@@ -16,7 +16,8 @@ off by more than the tolerance.
 The same DC, MIM and noise cases also run on the PDK's own parts as circuitRF
 imports them (pdk://ihp-sg13g2/<part>, rows marked pdk://; the NMOS noise runs
 only there), with the kit's VBIC 1.3 declared to stand in for the built-in VBIC
-the PDK's HBT cards name.
+the PDK's HBT cards name. One more row runs an HBT cell through circuitRF's
+ngspice route (Solver=ngspice); it is a known gap while that route is wrong.
 """
 import argparse, cmath, json, math, os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,9 +28,11 @@ CORNER_LIB = {'hbt': ('cornerHBT.lib', 'hbt'), 'res': ('cornerRES.lib', 'res'), 
 CNAME = ('typ', 'bcs', 'wcs')
 STAND_IN = {"model": "npn", "level": "9", "module": "vbic13_5t",
             "parameters": {"dtemp": "trise", "vbe_max": None, "vbc_max": None, "vce_max": None}}
-# What circuitRF's import does not yet do, by row: reported as a gap, not a failure, while it is off.
+NGSPICE_ROW = 'npn13G2 Nx=1 typ 27C VBE=0.8  Ic Solver=ngspice'
+# What circuitRF (its import, its ngspice route) does not yet do, by row: a gap, not a failure, while it is off.
 GAPS = {'pdk:// sg13_lv_nmos w=1e-05 l=1.3e-07 ng=4 mos_tt  C':
-        "the PDK picks a MOS's source/drain areas with .if on ng, which circuitRF's import settles once, at ng=1"}
+        "the PDK picks a MOS's source/drain areas with .if on ng, which circuitRF's import settles once, at ng=1",
+        NGSPICE_ROW: "the ngspice route wires a Verilog-A device to the wrong nets and gives its temperature in degrees C"}
 
 
 def cell_pins(kit, cell):
@@ -217,6 +220,17 @@ def run(kit, ws, pws):
             got = currents(crf('dc', f'{ws}/osdi.cnl'))
             check(tag + '  Ic .osdi', got['IC'], ref['-i(vc)'].real, 0.02, rows, 10e-9)
             check(tag + '  Ib .osdi', got['IB'], ref['-i(vb)'].real, 0.02, rows, 10e-9)
+    # circuitRF's ngspice route on the same cell: a gap (GAPS) while it is wrong or refused
+    b = bench(ws, kit, 'npn13G2', {'Nx': 1}, {'c': 'nc', 'b': 'nb', 'e': '0', 'bn': '0'},
+              [{"Type": "dc", "Name": "DC1", "Enabled": True, "Solver": "ngspice"}],
+              lambda s: (vsource(s, 1000, 'nb', 0.8, 'IB'), vsource(s, 2000, 'nc', 1.5, 'IC')))
+    try:
+        got = currents(crf('dc', b)).get('IC', math.nan)
+    except RuntimeError:
+        got = math.nan
+    ref = ngspice(['* npn13G2', lib('hbt', 0), '.temp 27', 'VB b 0 0.8', 'VC c 0 1.5', 'X1 c b 0 0 npn13G2 Nx=1',
+                   '.control', 'op', 'print -i(VC)', '.endc'])
+    check(NGSPICE_ROW, got, ref['-i(vc)'].real, 0.02, rows, 10e-9)
     # ---- resistors
     res_cases = [('rsil', {'w': 0.5e-6, 'l': 0.5e-6}), ('rsil', {'w': 2e-6, 'l': 20e-6}),
                  ('rsil', {'w': 2e-6, 'l': 20e-6, 'corner': 1}),

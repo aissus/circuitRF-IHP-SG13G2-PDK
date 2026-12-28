@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       circuitrf:
-        description: 'circuitRF release to build on (e.g. 1.11.3); empty for the newest'
+        description: 'circuitRF release to build on (e.g. 1.11.8); empty for the newest'
         default: ''
 
 jobs:
@@ -43,6 +43,14 @@ jobs:
         run: |
           docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo \
             "$(awk '$1 == "From:" {print $2}' kit.def)" --skip ci/build-release.sh
+
+      # The validation and PCell lines name each known gap in circuitRF; one that disappears was fixed upstream.
+      - name: Summary
+        if: always()
+        run: |
+          for f in VALIDATION PCELLS; do
+            if [ -f kit/IHP_SG13G2/$f ]; then echo "$f: $(tail -1 kit/IHP_SG13G2/$f)" >> "$GITHUB_STEP_SUMMARY"; fi
+          done
 
       - uses: actions/upload-artifact@v4
         if: always()

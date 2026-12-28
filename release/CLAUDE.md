@@ -16,7 +16,7 @@ example workspace. To design, simulate or run EM with it, use the skill in
 
 ## Setup
 
-1. **circuitRF 1.11.3 or newer**, the version the kit is built and validated on.
+1. **circuitRF 1.11.8 or newer**, the version the kit is built and validated on.
    - `.mcp.json` runs `circuitrf` from `PATH`. If `circuitrf --version` does not answer, set `"command"` to the
      executable's full path (macOS: `/Applications/circuitRF.app/Contents/MacOS/circuitRF`).
    - `circuitrf serve --root . --print-config` prints the right configuration.

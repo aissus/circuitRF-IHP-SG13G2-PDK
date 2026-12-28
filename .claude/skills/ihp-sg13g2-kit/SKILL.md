@@ -12,7 +12,7 @@ description: Design and simulate circuits on IHP SG13G2 (130 nm SiGe BiCMOS) in 
 - **Examples:** `examples/` is a workspace with a working bench for each task (see the table at the end).
   Copy from these benches.
 - **Commands:**
-  - Release (the unzipped folder): `circuitrf <verb> ...`, from your own circuitRF 1.11.3 or newer (the kit is built and validated on 1.11.3).
+  - Release (the unzipped folder): `circuitrf <verb> ...`, from your own circuitRF 1.11.8 or newer (the kit is built and validated on 1.11.8).
   - Repository: `./kit.sh circuitrf <verb> ...`. It runs in the image and starts in the top folder, so give
     paths relative to the top folder.
   - The verb always comes first.
@@ -55,6 +55,13 @@ nominal). `dtemp` and `trise` are offsets in K. `corner` is 0 typ, 1 bcs, 2 wcs.
 The PDK's other Qucs-S components (diodes, ESD devices, varicap, cap_rfcmim, taps, pnpMPA, schottky_nbl1, isolbox, nmoscl) are not kit cells: `generator/qucs_cells.json` says what each one is and why. Do not reference them with `ws://IHP_SG13G2/...`.
 
 The PDK's own parts: a workspace from `generator/circuitrf-ihp-workspace` (and `examples/`) also has the IHP PDK as circuitRF imports it. Its 216 parts are placed as `"CellRef": "pdk://ihp-sg13g2/<part>"`, with the PDK's pin and parameter names and its corner libraries, and simulate as imported: the MOSFETs, resistors and MIM capacitor match ngspice (the `pdk://` rows of `kit/IHP_SG13G2/VALIDATION`). The HBTs among them run only where the `.cws` declares the kit's VBIC 1.3 as `standIns` (the workspace script does; `examples/` does not, because the declaration names an absolute path). Without it a run is refused with the declaration to write. The kit's cells stay the validated reference, and the only ones with the `corner`/`T` parameters, harmonicaRF devices and Qucs-S symbols. An imported MOS with an even `ng` gets the odd-`ng` drain and source areas (circuitRF's import settles the PDK's `.if` on `ng` once, at `ng = 1`), so its junction capacitance is a few % off; use the kit cell for that.
+
+Three of the PDK's RF parts do not simulate as the PDK means them (circuitRF 1.11.8):
+- **RF MOS:** `rfmode=1` on a `pdk://` MOSFET is ignored (the import settles the PDK's `.if` on it once): the part gets the plain card, without the RF card's gate, bulk and well resistances and NQS, so it reads optimistic at mm-wave (w = 10 µm, l = 0.13 µm, ng = 4 at 100 GHz: |S11| 0.907 against 0.726 in ngspice).
+- **Varicap:** `pdk://ihp-sg13g2/sg13_svaricap` is refused (its subcircuit sets `m` on a device whose cell does not declare it).
+- **ESD diodes:** `diodevss_2kv` is refused (circuitRF finds no cell `diodevss_mod`).
+
+The RF MIM, `pdk://ihp-sg13g2/cap_rfcmim`, works as imported and matches ngspice (10 × 10 µm: 0.563 − j1049.7 Ω at 1 GHz, 0.766 − j12.44 Ω at 60 GHz): place it for an RF MIM with its skin-effect and substrate network.
 
 Layout: IHP's own KLayout PCells (38 devices: HBTs, MOS, resistors, MIM/MOM, inductors, diodes, ESD, pads, seal ring) come with the PDK import: circuitRF declares them in the workspace's `ihp-sg13g2-pcells/` and draws them unmodified; `kit/IHP_SG13G2/PCELLS` lists each one, compared with KLayout's drawing. They need Python 3.10 or newer and run once the PDK is allowed (headless: `--trust-kit <workspace>/ihp-sg13g2-pcells`). Most parameters are text: lengths as `0.9u` or `9e-07`; a bare number in a text field is ignored and the default kept. `examples/HBT_layout` places npn13G2 at Nx 1, 4 and 8: `circuitrf render examples/HBT_layout/layout/HBT_layout.clay -o hbt.png --trust-kit examples/ihp-sg13g2-pcells`. Each kit cell names its PCell (`LayoutGenerator`) and pin map (`Terminals`): Update Layout from Schematic places a kit cell as its PCell at the instance's values and LVS pairs the two. `bondpad` is the exception among the PCells: see Known notes.
 
@@ -274,7 +281,7 @@ grounded at the backside:
 | Palace (3D FEM): `"Solver3D": "Palace"` | the reference | `Ports3D`: each lumped port returns to a drawn conductor (`"Return": "Metal1"`, a Metal1 ring under the terminals) | 1 h 18 min on 16 cores, 222k unknowns (second order, `Quality: Draft`) |
 | EMerge (3D FEM): `"Solver3D": "Emerge"` | a quick check of Palace | as Palace | 1.5 min on 12 cores at `"Emerge": {"EdgeRefinement": 0.01, "ElementOrder": 1}`, within 0.5 % of Palace's L to 20 GHz. At circuitRF's default mesh it reads L about 25 % low and resonates early; set the edge refinement circuitRF's warning names |
 | openEMS (FDTD): `"Solver3D": "OpenEms"` | not for µm features at GHz | as Palace | about 9 h estimated |
-| circuitRF planar MoM (no `Solver3D`) | planar structures | an internal delta-gap port on chip, see below | 12 min on 12 cores, 5,428 unknowns, 0.4 GB per point (circuitRF 1.11.3) |
+| circuitRF planar MoM (no `Solver3D`) | planar structures | an internal delta-gap port on chip, see below | 8 min on 12 cores, 5,428 unknowns, 0.4 GB per point (circuitRF 1.11.8) |
 
 **Why the planar MoM needs a delta-gap port on chip.** The planar kernel returns every port to the stackup's
 ground, which here is the backside, 750 µm down. It de-embeds an edge port with calibration lines whose feeds
@@ -296,15 +303,15 @@ Running EM:
   - Differential L and Q of a two-port: Zdiff = Z11 + Z22 − Z12 − Z21, L = Im Zdiff/ω, Q = Im Zdiff/Re Zdiff.
   - The inductor gives about 440 pH (Palace) to 585 pH (MoM) at 10 GHz. The 3D layout's Metal1 ring acts as a
     shorted turn.
-- **Thick metal (planar MoM, circuitRF 1.11.3):** `check` notes when most lines or gaps on a level are narrower than 5
+- **Thick metal (planar MoM, circuitRF 1.11.8):** `check` notes when most lines or gaps on a level are narrower than 10
   metal thicknesses, as on TopMetal1 and TopMetal2 coils. `"AutoThickMetal": true` (written by a new EM setup)
   then solves those levels with current on both faces and the side walls; a `.cem` without it keeps sheets.
 
 ## circuitRF's MCP tools
 
-circuitRF 1.11.3's server offers 24 tools: `find`, `reference`, `create`, `check`, `explain`, `netlist`, `run`,
+circuitRF 1.11.8's server offers 25 tools: `find`, `reference`, `create`, `check`, `explain`, `netlist`, `run`,
 `read`, `render`, `plot`, `job`, `batch`, `history`, `solver`, `remote`, `plugin`, `convert`, `import`, `lvs`,
-`recognize`, `impedance`, `review`, `model` and `pcell`. A newer version may offer more: `solver list` and the
+`recognize`, `impedance`, `line`, `review`, `model` and `pcell`. A newer version may offer more: `solver list` and the
 server's own tool list say what a given install has. No tool writes your text: write documents with your own file tools.
 
 The flow:
@@ -347,11 +354,19 @@ Server behaviour to expect:
   three layouts have no DRC rules in the technology.
 - **The missing VBIC model:** this is the error shown above, on a platform the kit has no build for. Run
   `generator/build-vbic.sh`.
-- **Kit cells on the VACASK or ngspice route give wrong results (circuitRF 1.11.3):** circuitRF's VACASK and
-  ngspice deck writers connect a kit cell's devices to the wrong nodes (they take the first pins of a node list
-  that interleaves node and reference), and the run still reports success. Simulate kit cells with circuitRF's
-  own engine until this is fixed upstream. The kit ships the Verilog-A sources VACASK needs; with the node
-  order fixed, VACASK matches the native engine.
+- **Kit cells on the ngspice or VACASK route (`Solver=ngspice`/`vacask`, circuitRF 1.11.3 to 1.11.8):** simulate kit
+  cells with circuitRF's own engine (no `Solver`) until circuitRF fixes these:
+  - HBT and resistor cells give **wrong results while the run reports success**: the deck writers connect the
+    Verilog-A devices to the wrong nodes, and the ngspice deck gives their temperature in °C where ngspice reads
+    kelvin. npn13G2 at VBE = 0.8 V reads Ic = 6 pA instead of 0.144 mA on both routes; rsil reads 45.3 Ω instead
+    of 74.15 Ω on ngspice. `VALIDATION` keeps the HBT case as a gap row.
+  - The MOSFET cells are **refused** on both routes (their PSP parameter `TYPE` is read as circuitRF's `Type`),
+    and on ngspice the `pdk://` parts are refused.
+  - `cap_cmim` is correct on ngspice.
+  - circuitRF's own ngspice (`solver install ngspice`, ngspice 41) reads OSDI 0.3 models only; the kit's and
+    the PDK's are OSDI 0.4, which ngspice 47, as in the image, loads.
+  - To check a device in ngspice itself, run the PDK's own models (`$PDKPATH/libs.tech/ngspice`). A deck
+    circuitRF wrote reruns by hand only as `ngspice -b -r out.raw deck.cir`.
 - **`bondpad` draws circuitRF's pad, not IHP's:** circuitRF 1.11.1 and newer give a built-in PCell precedence
   over a kit's of the same name (case-insensitive), so IHP's `bondpad` draws circuitRF's own BONDPAD
   (100 × 100 µm, other layers). `PCELLS` lists it as the one known gap in circuitRF.

@@ -2,7 +2,7 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Kit build](https://github.com/aissus/circuitRF-IHP-SG13G2-PDK/actions/workflows/release.yml/badge.svg)](https://github.com/aissus/circuitRF-IHP-SG13G2-PDK/actions/workflows/release.yml)
-![circuitRF 1.11.3+](https://img.shields.io/badge/circuitRF-1.11.3%2B-informational.svg)
+![circuitRF 1.11.8+](https://img.shields.io/badge/circuitRF-1.11.8%2B-informational.svg)
 ![PDK: IHP SG13G2](https://img.shields.io/badge/PDK-IHP_SG13G2-lightgrey.svg)
 
 ## Description
@@ -23,7 +23,7 @@ PSP 103 for the MOSFETs, R3 (CMC) for the resistors), with IHP's Qucs-S symbols,
 parameters, and harmonicaRF devices. Every build validates the kit's cells and the PDK's imported parts
 against the PDK's models in ngspice and Xyce (DC, capacitance, harmonic balance), and circuitRF's noise and
 oscillator analyses against ngspice on the same netlist (for the HBT, the compiled VBIC 1.3 with the kit
-cell's parameters; for the MOSFET, the PDK's PSP 103): 276 comparisons in all.
+cell's parameters; for the MOSFET, the PDK's PSP 103): 277 comparisons in all.
 
 | Cell | Device | Parameters |
 |---|---|---|
@@ -76,7 +76,7 @@ counted here.
 | `sg13_hv_pmos` | yes | 3.3 V PMOS: PSP 103.6 | 5/5 |
 | `sg13_lv_nmos` | yes | 1.2 V NMOS: PSP 103.6 (the PDK's psp103.osdi) | 10/10 |
 | `sg13_lv_pmos` | yes | 1.2 V PMOS: PSP 103.6 | 4/4 |
-| `cap_rfcmim` | no | RF MIM (skin L/R, oxide, substrate network): not ported yet | - |
+| `cap_rfcmim` | no | RF MIM (skin L/R, oxide, substrate network): not a kit cell; the PDK's part works (`pdk://ihp-sg13g2/cap_rfcmim`) | - |
 | `dantenna` | no | antenna diode (ngspice diode cards): not ported yet | - |
 | `diodevdd_2kv` | no | ESD diode to VDD (ngspice diode cards): not ported yet | - |
 | `diodevdd_4kv` | no | ESD diode to VDD (ngspice diode cards): not ported yet | - |
@@ -182,7 +182,7 @@ two ([guide, section 4](docs/guide.md#4-from-schematic-to-layout)).
 
 ## How to Use
 
-The kit needs **circuitRF 1.11.3 or newer**. It is built, validated and its benches run on circuitRF 1.11.3,
+The kit needs **circuitRF 1.11.8 or newer**. It is built, validated and its benches run on circuitRF 1.11.8,
 which `kit.def` names, and it follows circuitRF's newest release: a weekly build on the newest release
 (`.github/workflows/canary.yml`) shows when the kit can move to it.
 
@@ -234,6 +234,16 @@ parts, placed as `pdk://ihp-sg13g2/<part>`, with their corners and IHP's PCells.
 For the HBTs among them, which name ngspice's built-in VBIC, the script declares the kit's compiled VBIC 1.3
 as a stand-in (`standIns` in the `.cws`). The build validates those parts against ngspice as well.
 
+On circuitRF 1.11.8 three of the PDK's RF parts do not simulate as the PDK means them:
+
+- **RF MOS:** the MOSFETs ignore `rfmode=1`. circuitRF's import settles the PDK's `.if` on it once, as on
+  `ng`, so the part gets the plain card, without the RF card's gate, bulk and well resistances and NQS.
+- **Varicap:** `sg13_svaricap` is refused: its subcircuit sets `m` on a device whose cell does not declare it.
+- **ESD diodes:** `diodevss_2kv` is refused: circuitRF finds no cell `diodevss_mod`.
+
+`cap_rfcmim`, the RF MIM, is not a kit cell but works as imported: 10 × 10 µm reads 0.563 − j1049.7 Ω at
+1 GHz and 0.766 − j12.44 Ω at 60 GHz, as ngspice does with the PDK's model.
+
 ### With AI coding agents
 
 `CLAUDE.md`, the skill in `.claude/skills/ihp-sg13g2-kit/` and `.mcp.json` let an AI coding agent such as
@@ -248,7 +258,7 @@ local circuitRF installation.
 
 ```mermaid
 flowchart LR
-    subgraph image["kit.sif: IIC-OSIC-TOOLS 2026.09 + circuitRF 1.11.3"]
+    subgraph image["kit.sif: IIC-OSIC-TOOLS 2026.09 + circuitRF 1.11.8"]
         PDK["IHP SG13G2 PDK<br/>ngspice models, corner libraries,<br/>Qucs-S symbols, KLayout .lyp, ITF"]
         TOOLS["OpenVAF · ngspice · Xyce"]
     end
@@ -360,6 +370,7 @@ ngspice transient.
 | Small-signal noise at 2, 8, 14 and 20 GHz (NF from 50 Ω, NFmin, Rn, complex Sopt): npn13G2 Nx = 1 as a cell and as the PDK's part | ngspice `.sp` with noise on the kit's netlist: the compiled VBIC 1.3 with the kit cell's parameters | 0.1 % | 32 | 0.0003 % |
 | The same for the PDK's sg13_lv_nmos (w = 10 µm, l = 0.13 µm, ng = 5) | ngspice `.sp` with noise; the PDK's PSP 103 in both | 0.1 % | 16 | 0.00003 % |
 | npn13G2 Nx = 4 Colpitts at 10.46 GHz: the oscillation frequency and the collector's fundamental | ngspice transient on the kit's netlist (compiled VBIC 1.3) | 0.05 %, 1 % | 2 | 0.0007 %, 0.18 % |
+| npn13G2 Nx = 1 Ic at VBE = 0.8 V through circuitRF's ngspice route (`Solver=ngspice`) | ngspice | 2 % | 1 | a known gap in circuitRF (below) |
 
 > [!NOTE]
 > The remaining differences come from the models themselves. The VBIC 1.3 source has a
@@ -374,12 +385,27 @@ ngspice transient.
 > its currents are not affected. `VALIDATION` lists the row as a gap, and it passes once circuitRF
 > evaluates the `.if` per instance. The kit's MOSFET cells handle both cases.
 >
-> Two more gaps are in circuitRF 1.11.3 itself. Its VACASK and ngspice routes connect a kit cell's devices to
-> the wrong nodes (their deck writers take the first pins of a node list that interleaves node and reference),
-> so a kit cell gives wrong results there while the run reports success: simulate kit cells with circuitRF's
-> own engine, as the validation does, until this is fixed upstream. The kit ships the Verilog-A sources VACASK
-> needs, and with the node order fixed VACASK matches the native engine. The other is `bondpad`, which draws
-> circuitRF's own BONDPAD ([Layout](#layout-ihps-pcells)).
+> Two more gaps are in circuitRF itself (1.11.3 to 1.11.8). The first is its ngspice and VACASK routes
+> (`Solver=ngspice` or `vacask` on an analysis); simulate kit cells with circuitRF's own engine, as the
+> validation does, until they are fixed upstream:
+>
+> - **Wrong results, reported as success:** the deck writers connect a kit cell's Verilog-A devices to the
+>   wrong nodes (they take the first pins of a node list that interleaves node and reference), and the ngspice
+>   deck gives the device's temperature in °C where ngspice reads kelvin. npn13G2 at VBE = 0.8 V reads
+>   Ic = 6 pA on both routes instead of 0.144 mA; on ngspice rsil, rppd and rhigh read 45.3, 8357 and
+>   40150 Ω instead of 74.15, 8475 and 30280 Ω. `VALIDATION` keeps the HBT case as a gap row, which turns
+>   into `ok` once the ngspice route matches.
+> - **Refused, with a message:** the MOSFET cells, whose PSP parameter `TYPE` both routes read as circuitRF's
+>   own `Type` and cannot write, and on ngspice the `pdk://` parts.
+> - **Correct:** `cap_cmim`, a subcircuit of plain R and C, on ngspice.
+> - **circuitRF's own ngspice** (`circuitrf solver install ngspice`, ngspice 41) reads OSDI 0.3 models only;
+>   the kit's and the PDK's are OSDI 0.4, which ngspice 47, as in the image, loads.
+>
+> To run a device in ngspice itself, use the PDK's own models (`libs.tech/ngspice`), as the validation does.
+> A deck circuitRF wrote (`results/ngspice/<run>/deck.cir`) reruns by hand only with a raw file:
+> `ngspice -b -r out.raw deck.cir`; without `-r` ngspice simulates nothing.
+>
+> The other gap is `bondpad`, which draws circuitRF's own BONDPAD ([Layout](#layout-ihps-pcells)).
 >
 > The HBT noise rows are compared with ngspice running the same compiled VBIC 1.3, not ngspice's built-in
 > VBIC. ngspice 47's built-in VBIC places the thermal noise of the parasitic base resistance RBP across the

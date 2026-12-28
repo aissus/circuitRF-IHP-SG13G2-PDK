@@ -7,7 +7,7 @@ workspace. Built and validated from the PDK by
 the PDK commit, the circuitRF version and the validation result.
 
 > [!IMPORTANT]
-> Requires **circuitRF 1.11.3 or newer**, the version the kit is built and validated on. On a platform the
+> Requires **circuitRF 1.11.8 or newer**, the version the kit is built and validated on. On a platform the
 > kit has no VBIC build for, the HBT cells also need their VBIC model compiled once (step 2), which takes
 > **OpenVAF**. The [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) container has OpenVAF and the PDK.
 
