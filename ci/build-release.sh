@@ -33,8 +33,8 @@ have=$(cat "$PDKPATH/COMMIT")
 
 generator/build.sh
 
-# The PDK's DRC on the example layouts, a report for the log (about 5 min) that never fails the build: three EM
-# layouts (inductor, CORE, PAIR) simplify wide metal and via arrays for the solver and are not clean.
+# The PDK's DRC on the example layouts, a report for the log (about 20 min) that never fails the build: five EM
+# layouts (inductor, CORE, PAIR, msline, pad_mom) simplify wide metal and via arrays for the solver and are not clean.
 python3 generator/drc_ihp.py examples --trust-kit examples/ihp-sg13g2-pcells \
     --trust-kit examples/inductor_coupling/ihp-sg13g2-pcells --trust-kit examples/hbt_core_matching/ihp-sg13g2-pcells ||
     true

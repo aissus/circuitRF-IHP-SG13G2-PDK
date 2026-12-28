@@ -26,7 +26,7 @@ parameters, and harmonicaRF devices. Every build validates the kit's cells and t
 against the PDK's models in ngspice and Xyce (DC, capacitance, harmonic balance, and S-parameters and noise for
 the RF MOSFETs), and circuitRF's noise and
 oscillator analyses against ngspice on the same netlist (for the HBT, the compiled VBIC 1.3 with the kit
-cell's parameters; for the MOSFET, the PDK's PSP 103): 370 comparisons in all.
+cell's parameters; for the MOSFET, the PDK's PSP 103): 486 comparisons in all.
 
 | Cell | Device | Parameters |
 |---|---|---|
@@ -92,25 +92,25 @@ counted here.
 | `diodevss_2kv` | yes | ESD diode, PAD to VSS: circuitRF Diodes, with the substrate diode; C exact, forward current within 5 % (no high-injection knee) | 2/2 |
 | `diodevss_4kv` | yes | ESD diode, PAD to VSS: circuitRF Diodes, with the substrate diode; C exact, forward current within 5 % (no high-injection knee) | 2/2 |
 | `dpantenna` | yes | antenna diode, p+ to n-well: circuitRF Diodes (area, perimeter, corner); C exact | 2/2 |
-| `npn13G2` | yes | SiGe HBT: VBIC 1.3 with the PDK's scaling; DC, HB, noise and oscillation; npn13G2_5t brings out the thermal node | 73/73 |
-| `npn13G2l` | yes | SiGe HBT, long emitter: VBIC 1.3; npn13G2l_5t brings out the thermal node | 16/16 |
-| `npn13G2v` | yes | SiGe HBT, high voltage: VBIC 1.3; npn13G2v_5t brings out the thermal node | 24/24 |
+| `npn13G2` | yes | SiGe HBT: VBIC 1.3 with the PDK's scaling; DC, HB, noise and oscillation; npn13G2_5t brings out the thermal node | 78/78 |
+| `npn13G2l` | yes | SiGe HBT, long emitter: VBIC 1.3; npn13G2l_5t brings out the thermal node | 19/19 |
+| `npn13G2v` | yes | SiGe HBT, high voltage: VBIC 1.3; npn13G2v_5t brings out the thermal node | 27/27 |
 | `ntap1` | yes | n-well tap: the PDK's fixed resistor | 1/1 |
-| `pnpMPA` | yes | vertical PNP: circuitRF's Gummel-Poon PNP; w and l give the PDK's emitter area | 8/8 |
+| `pnpMPA` | yes | vertical PNP: circuitRF's Gummel-Poon PNP; w and l give the PDK's emitter area | 11/11 |
 | `ptap1` | yes | p-substrate tap: the PDK's fixed resistor | 1/1 |
 | `rhigh` | yes | high-ohmic poly resistor: CMC R3 | 3/3 |
 | `rppd` | yes | poly resistor: CMC R3 | 3/3 |
 | `rsil` | yes | silicided poly resistor: CMC R3 (the PDK's r3_cmc.osdi) | 8/8 |
-| `schottky_nbl1` | yes | Schottky diode with its parasitic PNP and substrate network: circuitRF Diode, PNP, R and C | 6/6 |
-| `sg13_hv_nmos` | yes | 3.3 V NMOS: PSP 103.6 | 9/9 |
-| `sg13_hv_pmos` | yes | 3.3 V PMOS: PSP 103.6 | 7/7 |
-| `sg13_lv_nmos` | yes | 1.2 V NMOS: PSP 103.6 (the PDK's psp103.osdi) | 19/19 |
-| `sg13_lv_pmos` | yes | 1.2 V PMOS: PSP 103.6 | 10/10 |
-| `svaricap` | yes | MOS varactor (kit cell `sg13_hv_svaricap`): mosvar 1.3 (the PDK's mosvar.osdi), well and substrate network | 33/33 |
-| `sg13_lv_rf_nmos` | yes | 1.2 V NMOS on the PDK's RF model (the Qucs-S `sg13_lv_nmos` at rfmode 1): PSP 103 NQS | 22/22 |
+| `schottky_nbl1` | yes | Schottky diode with its parasitic PNP and substrate network: circuitRF Diode, PNP, R and C | 9/9 |
+| `sg13_hv_nmos` | yes | 3.3 V NMOS: PSP 103.6 | 12/12 |
+| `sg13_hv_pmos` | yes | 3.3 V PMOS: PSP 103.6 | 9/9 |
+| `sg13_lv_nmos` | yes | 1.2 V NMOS: PSP 103.6 (the PDK's psp103.osdi) | 21/21 |
+| `sg13_lv_pmos` | yes | 1.2 V PMOS: PSP 103.6 | 12/12 |
+| `svaricap` | yes | MOS varactor (kit cell `sg13_hv_svaricap`): mosvar 1.3 (the PDK's mosvar.osdi), well and substrate network | 38/38 |
+| `sg13_lv_rf_nmos` | yes | 1.2 V NMOS on the PDK's RF model (the Qucs-S `sg13_lv_nmos` at rfmode 1): PSP 103 NQS | 27/27 |
 | `sg13_lv_rf_pmos` | yes | 1.2 V PMOS, RF model | 10/10 |
 | `sg13_hv_rf_nmos` | yes | 3.3 V NMOS, RF model | 10/10 |
-| `sg13_hv_rf_pmos` | yes | 3.3 V PMOS, RF model | 10/10 |
+| `sg13_hv_rf_pmos` | yes | 3.3 V PMOS, RF model | 12/12 |
 | `cap_rfcmim` | no | RF MIM (skin L/R, oxide, substrate network): not a kit cell; the PDK's part works (`pdk://ihp-sg13g2/cap_rfcmim`) | - |
 | `idiodevdd_2kv` | no | ESD diode to VDD, inverted: not ported yet | - |
 | `idiodevdd_4kv` | no | ESD diode to VDD, inverted: not ported yet | - |
@@ -182,10 +182,12 @@ reads a KLayout deck's width and spacing rules only through the GUI's technology
 own KLayout rule deck instead: `generator/drc_ihp.py <layout.clay | folder>... --trust-kit
 <workspace>/ihp-sg13g2-pcells` writes each layout to GDSII with `circuitrf convert`, checks it with
 `libs.tech/klayout/tech/drc/run_drc.py` (main and extra rules; density off, as a whole chip meets it) and lists the
-violations by rule and cell; KLayout's Marker Browser opens the `.lyrdb` it keeps. On the example layouts,
-`HBT_layout`, `inductor_mom` and the coupling and core-matching coils are clean; three EM layouts are not:
-`inductor`, `PAIR` and `CORE` have a metal wider than 30 µm without slits (`Slt.c`), and `CORE` draws some vias as
-single 1 µm and 3 µm squares where the rules fix a via's size (`V1.a`–`TV1.a`). Of the 50 PCell cases of the PCell
+violations by rule and cell; KLayout's Marker Browser opens the `.lyrdb` it keeps. Of the 13 example layouts,
+`HBT_layout`, `inductor_mom`, the coupling and core-matching coils and the coplanar lines are clean; five EM layouts
+are not: `inductor`, `PAIR`, `CORE` and `msline` have a metal wider than 30 µm without slits (`Slt.c`; `msline`'s
+Metal1 ground plane), `CORE` draws some vias as single 1 µm and 3 µm squares where the rules fix a via's size
+(`V1.a`–`TV1.a`), and `pad_mom`, the bond pad as its EM run draws it, has its via rings as single polygons, off
+grid and with 45° edges, and their enclosures (`TV1.d`, `TV2.c`, `*_Offgrid`, `*_Angle90`). Of the 50 PCell cases of the PCell
 check, 38 are clean; the other 12 are IHP's PCells as KLayout draws them too: a lone minimum MOS has no well tie
 (`LU.a`, `LU.b`) and too little Metal1 and poly (`M1.d`, `Gat.e`), `dantenna` and `dpantenna` miss `M1.c1` at their
 defaults, and the inductors' backside-etch window (`subE` = true, which only the check sets) is below `LBE.a` and
@@ -469,12 +471,16 @@ ngspice transient.
 | HBT Ic and Ib at two VBE, all devices, Nx, le, corners and temperatures, as cells and as harmonicaRF devices | ngspice | 2 % or 10 nA | 92 | 6.5 nA on a 0.12 µA base current |
 | Resistance over w, l, bends and corners | ngspice | 1 % | 9 | 0.00 % (0.08 % before circuitRF 1.7.5) |
 | MIM capacitance at 1 GHz, corners | ngspice | 1 % | 3 | 0.00 % |
-| MOSFET Id in saturation and in triode, all four devices and corners (tt, ff, ss, sf, fs), and the four RF cells; drain C at 1 GHz, odd and even ng | ngspice | 1 % or 1 nA | 39 | 0.00 % |
-| RF MOSFETs (w = 10 µm, ng = 4) at 1, 34, 67 and 100 GHz: complex S11 and S21 of all four, and the 1.2 V NMOS's NFmin, Rn and complex Sopt | ngspice `.sp` with noise on the PDK's subckt at rfmode 1, the same psp103_nqs.osdi, NQS off as in the cells (`altermod … swnqs=0`) | 0.1 % | 44 | 0.00 % |
+| HBTs with the thermal node as a terminal (npn13G2_5t, npn13G2l_5t, npn13G2v_5t): Ic, Ib and the temperature rise V(t), t open and grounded | ngspice | 2 % or 10 nA | 11 | 0.98 % |
+| MOSFET Id in saturation and in triode, all four devices and corners (tt, ff, ss, sf, fs), and the four RF cells; drain C at 1 GHz, odd and even ng | ngspice | 1 % or 1 nA | 47 | 0.00 % |
+| MOSFET Id below threshold, the four plain cells at two VGS each (at most 0.37 µA): from DC, and from the operating point of a one-step transient | ngspice | 1 % | 16 | transient 0.11 %; DC: seven known gaps (below) |
+| RF MOSFETs (w = 10 µm, ng = 4) at 1, 34, 67 and 100 GHz: complex S11 and S21 of all four, and the 1.2 V NMOS's NFmin, Rn and complex Sopt | ngspice `.sp` with noise on the PDK's subckt at rfmode 1, the same psp103_nqs.osdi, NQS off as in the cells (`altermod … swnqs=0`) | 0.1 % | 46 | 0.00 %; two known gaps (below): `nqs = 1`, and the imported part at `rfmode = 1` |
 | npn13G2 common emitter at 10 GHz, Pout into compression, as a cell and as a harmonicaRF device | Xyce | 0.2 dB | 16 | 0.015 dB |
 | The PDK's imported parts: HBT Ic and Ib, R, MOS Id, MIM and MOS drain C, as above | ngspice | as above | 95 | as the kit's cells; one known gap (below) |
-| corner=-1: lv_nmos at mos_sf, hv_nmos at mos_fs, npn13G2 at hbt_wcs, rsil at res_bcs, cap_cmim at cap_wcs, chosen in the workspace | ngspice on that section | 1 % | 5 | 0.00 % |
-| Monte Carlo, 400 trials: mean and σ of Id (lv_nmos, lv_pmos, hv_nmos), Ic (npn13G2), R (rsil) and C (cap_cmim), process (`_stat` sections) and mismatch | ngspice Monte Carlo, 400 runs, on the PDK's statistical sections | mean 2 %, σ 10 % | 20 | mean 0.43 %, σ 7.6 % |
+| corner=-1: lv_nmos and lv_rf_nmos at mos_sf, hv_nmos at mos_fs, npn13G2 and pnpMPA at hbt_wcs, rsil at res_bcs, cap_cmim at cap_wcs, schottky_nbl1 at dio_ss, sg13_hv_svaricap at mos_ss, chosen in the workspace | ngspice on that section | 1 % | 9 | 0.25 % |
+| Monte Carlo, 400 trials: mean and σ of Id (lv_nmos, lv_pmos, hv_nmos, lv_rf_nmos), Ic (npn13G2, pnpMPA), I (schottky_nbl1), R (rsil) and C (cap_cmim, sg13_hv_svaricap), process (`_stat` sections) and mismatch | ngspice Monte Carlo, 400 runs, on the PDK's statistical sections | mean 2 %, σ 10 % | 30 | mean 1.76 %, σ 7.6 % |
+| sg13_hv_svaricap: C at 1 GHz and Q at 1 and 10 GHz over V(G,W), at the corners, a large size and 85 °C, one gate alone, and from the well | ngspice AC on the PDK's subckt (mosvar.osdi) | 1 % | 33 | 0.00 % |
+| ESD and antenna diodes, schottky_nbl1, pnpMPA, ntap1 and ptap1: forward current (diodes over their corners) and C at 1 GHz | ngspice | 5 % (diode current: no high-injection knee in circuitRF's Diode), 1 % or 1 pA (pnpMPA, taps, C) | 28 | 4.3 % (diodevss forward current) |
 | Small-signal noise at 2, 8, 14 and 20 GHz (NF from 50 Ω, NFmin, Rn, complex Sopt): npn13G2 Nx = 1 as a cell and as the PDK's part | ngspice `.sp` with noise on the kit's netlist: the compiled VBIC 1.3 with the kit cell's parameters | 0.1 % | 32 | 0.0003 % |
 | The same for the PDK's sg13_lv_nmos (w = 10 µm, l = 0.13 µm, ng = 5) | ngspice `.sp` with noise; the PDK's PSP 103 in both | 0.1 % | 16 | 0.00003 % |
 | npn13G2 Nx = 4 Colpitts at 10.46 GHz: the oscillation frequency and the collector's fundamental | ngspice transient on the kit's netlist (compiled VBIC 1.3) | 0.05 %, 1 % | 2 | 0.0007 %, 0.18 % |

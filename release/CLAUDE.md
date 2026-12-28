@@ -31,8 +31,8 @@ example workspace. To design, simulate or run EM with it, use the skill in
    - Resistors, the MIM capacitor and EM work without it.
 3. **Check:** first make the EM black-boxing examples' workspaces, `generator/circuitrf-ihp-workspace
    examples/inductor_coupling` and the same for `examples/hbt_core_matching`. Then `circuitrf check examples
-   --summary --trust-kit examples/ihp-sg13g2-pcells` must report 0 errors. Four warnings are expected: two schematics declare no analysis, and the
-   technology has no DRC rules.
+   --summary --trust-kit examples/ihp-sg13g2-pcells` must report 0 errors. Nine warnings are expected: two schematics declare no analysis, and the
+   technology has no DRC rules (seven layouts).
 
 ## Working here
 

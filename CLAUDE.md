@@ -33,10 +33,11 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.8.
 
 ## Checks
 
-- `./kit.sh generator/build.sh` (about 8 min) must end with `kit built`, with `415/419 within tolerance` and
-  four known gaps in circuitRF in `kit/IHP_SG13G2/VALIDATION`: its import's even-`ng` MOS drain area and its
-  `rfmode` (both a `.if` settled once), PSP 103's NQS in small signal (the RF MOS cells at `nqs=1`), and its
-  ngspice route on a kit HBT (`Solver=ngspice`: wrong nets and a temperature in °C, so Ic reads 6 pA),
+- `./kit.sh generator/build.sh` (about 8 min) must end with `kit built`, with `475/486 within tolerance` and
+  11 known-gap rows in circuitRF in `kit/IHP_SG13G2/VALIDATION`: its import's even-`ng` MOS drain area and its
+  `rfmode` (both a `.if` settled once), PSP 103's NQS in small signal (the RF MOS cells at `nqs=1`), its
+  ngspice route on a kit HBT (`Solver=ngspice`: wrong nets and a temperature in °C, so Ic reads 6 pA), and
+  its native DC below 1 µA (seven subthreshold `Id below threshold` rows; their `tran` twins must pass),
   `all identical to KLayout where it has the cell; known gap in circuitRF: bondpad` at the end of `PCELLS`,
   and 0 errors from `circuitrf check`. A failed build restores the previous kit. Rows marked `pdk://` run the
   PDK's own parts as circuitRF imports them; a `gap` row is a difference in circuitRF (its import or its
@@ -53,8 +54,9 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.8.
   workspaces exist.
 - After changing a layout, `./kit.sh python3 generator/drc_ihp.py examples --trust-kit examples/ihp-sg13g2-pcells
   --trust-kit examples/inductor_coupling/ihp-sg13g2-pcells --trust-kit examples/hbt_core_matching/ihp-sg13g2-pcells`
-  runs the PDK's KLayout DRC on the 9 example layouts (about 5 min): 6 are clean; `inductor`, `PAIR` and `CORE`
-  report `Slt.c` (and `CORE` its 1 µm via squares), as the README says. `ci/build-release.sh` runs it too, as a
+  runs the PDK's KLayout DRC on the 13 example layouts (about 20 min): 8 are clean; `inductor`, `PAIR`, `CORE`
+  and `msline` report `Slt.c` (and `CORE` its 1 µm via squares), and `pad_mom` its merged via rings, as the
+  README says. `ci/build-release.sh` runs it too, as a
   report that never fails the build.
 - After changing a bench, run it with the commands in `examples/README.md`. If a picture changes, regenerate
   the figures with `./kit.sh docs/make-figures.sh`.

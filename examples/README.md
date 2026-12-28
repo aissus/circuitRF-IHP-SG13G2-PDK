@@ -646,6 +646,7 @@ How to read it:
   Those points are printed and not fitted, and the cell is not checked there.
 - **The rings** are polygons with holes. With banded boundary cells, circuitRF 1.11.8 fails on them while meshing
   ("Sequence contains no matching element"), so the setup uses staircase cells.
-- **With ESD protection**, place the ESD diodes at PAD in parallel with `bondpad_em`, with SUB on the substrate
-  node. Their junction capacitance adds to Cox.
+- **With ESD protection**, place the kit's ESD cells (`diodevdd_*`, `diodevss_*`) with their PAD on `bondpad_em`'s
+  PAD, in parallel with it, and SUB on the substrate node. Their bias-dependent junction capacitance adds to the
+  load at PAD.
 

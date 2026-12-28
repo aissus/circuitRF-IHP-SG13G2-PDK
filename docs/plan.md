@@ -6,6 +6,37 @@ Drafted 2026-11-05 (set aside). Revised 2026-11-07:
 - the inductor is also checked with circuitRF's planar MoM;
 - the README documents the flow.
 
+## Status (2026-12-28): kit v0.13.0, devices, statistics, RF and EM
+
+v0.13.0, still on circuitRF 1.11.8, adds in one integration:
+- **Devices:** the RF MOSFETs (`sg13_{lv,hv}_rf_{nmos,pmos}`, the PDK's RF cards at `rfmode = 1` on PSP 103 NQS,
+  `nqs = 0` by default), the MOS varactor `sg13_hv_svaricap` (mosvar 1.3), the HBTs with their thermal node
+  (`npn13G2*_5t`), the ESD and antenna diodes, `schottky_nbl1`, `pnpMPA`, the taps, and `bondpad_em`, the bond pad
+  fitted to a planar MoM run (Cox 40.55 fF, Rsub 1986 Ω, Csub 19.74 fF, 1–25 GHz);
+- **Statistics:** the PDK's process and mismatch draws in every cell that has them, `corner=-1` to follow the
+  workspace's corner, and the MOS sf and fs corners;
+- **Models for every platform:** all nine (PSP 103 and its NQS module, R3, mosvar, VBIC 1.3, harmonicaRF's HBTs)
+  for `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and, new, `win-arm64`, each loaded on its
+  own hardware by `osdi.yml`;
+- **EM:** `tech/IHP_SG13G2_Metal1_ground.ctech` (Metal1 as the ground reference), `examples/lines` and
+  `examples/pad`, and the stack compared with IHP's own EM stackup;
+- **Benches:** `MOS_RF_fT_fmax`, `DiffPair_MC`, the 24 GHz LNA, mixer and PA with its load-pull, and `VCO_Tuning`;
+- **DRC:** `generator/drc_ihp.py` runs the PDK's KLayout deck on circuitRF layouts, a report in the release build;
+- **A circuitRF DC limit, documented:** its native DC stops on a 1e-6 A total residual, so a bench whose currents
+  are all under 1 µA (a MOSFET below threshold) can read an unsolved current. A one-step transient
+  (`Stop=1p Step=1p`) converges per current to 1e-12 A and reads it right: 8 `tran` rows pass within 0.11 %,
+  and 7 of the 8 DC rows are gaps until circuitRF converges on more.
+
+Checked on the merged branch: `VALIDATION` 475/486 within tolerance, with 11 known-gap rows (ngspice route,
+even-`ng` drain C, `nqs = 1`, `pdk://` at `rfmode = 1`, and seven MOSFET rows below threshold from DC); `PCELLS` 50 of 50, known gap `bondpad`; `check` 0 errors on the
+kit and on `examples` (9 warnings: two schematics with no analysis, seven layouts with no DRC rules); the nine
+original benches identical to v0.12.0's in every `.npy` field; the new benches reproduce their READMEs (LNA S21
+18.32 dB, NF 1.50 dB, 4.61 mA; mixer Gc 14.27 dB; PA load-pull 12.83 dBm and 35.1 % PAE; matched PA Gt 11.37 dB;
+`VCO_Tuning` 11.246–14.166 GHz; `DiffPair_MC` σ(Vos) 6.93 mV; the RF cell's fmax 111.2 GHz; the lines' Z0 and
+εeff; the pad's fit, Cox 40.55 fF, Rsub 1986 Ω, Csub 19.74 fF). DRC: 8 of the 13 example layouts clean.
+
+Next: drop each gap once circuitRF fixes it, and move to each newer release the canary passes on.
+
 ## Status (2026-12-28): circuitRF 1.11.8, kit v0.12.0
 
 As v0.12.0, the kit:
