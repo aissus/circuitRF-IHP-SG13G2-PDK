@@ -1,0 +1,1588 @@
+{
+ "FormatVersion": 2,
+ "CellName": "MOS_RF_fT_fmax",
+ "GridSize": 100,
+ "GridSnap": true,
+ "AuthorGridDivisor": 20,
+ "Components": [
+  {
+   "InstanceName": "X1",
+   "Symbol": "Generic",
+   "X": 0,
+   "Y": 0,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "w",
+     "Expression": "W",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "l",
+     "Expression": "Lg",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "ng",
+     "Expression": "NG",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ],
+   "CellRef": "ws://IHP_SG13G2/sg13_lv_nmos"
+  },
+  {
+   "InstanceName": "GND3",
+   "Symbol": "Ground",
+   "X": 0,
+   "Y": 400,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "GND4",
+   "Symbol": "Ground",
+   "X": 300,
+   "Y": 0,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "P1",
+   "Symbol": "TermG",
+   "X": -1600,
+   "Y": 1300,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "Num",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Z",
+     "Expression": "50",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "CblkB",
+   "Symbol": "Capacitor",
+   "X": -1300,
+   "Y": 600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "C",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "LfeedB",
+   "Symbol": "Inductor",
+   "X": -1900,
+   "Y": 600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "L",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "IB",
+   "Symbol": "IProbe",
+   "X": -1900,
+   "Y": -400,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "VB",
+   "Symbol": "Vdc",
+   "X": -2500,
+   "Y": 600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "Vdc",
+     "Expression": "VGS",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "GND13",
+   "Symbol": "Ground",
+   "X": -2500,
+   "Y": 900,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "P2",
+   "Symbol": "TermG",
+   "X": 1600,
+   "Y": 1300,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "Num",
+     "Expression": "2",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Z",
+     "Expression": "50",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "CblkC",
+   "Symbol": "Capacitor",
+   "X": 1300,
+   "Y": 600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "C",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "LfeedC",
+   "Symbol": "Inductor",
+   "X": 1900,
+   "Y": 600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "L",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "IC",
+   "Symbol": "IProbe",
+   "X": 1900,
+   "Y": -400,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "VC",
+   "Symbol": "Vdc",
+   "X": 2500,
+   "Y": 600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "Vdc",
+     "Expression": "VDS",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "GND22",
+   "Symbol": "Ground",
+   "X": 2500,
+   "Y": 900,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "X1_rf",
+   "Symbol": "Generic",
+   "X": 6000,
+   "Y": 0,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "w",
+     "Expression": "W",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "l",
+     "Expression": "Lg",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "ng",
+     "Expression": "NG",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ],
+   "CellRef": "ws://IHP_SG13G2/sg13_lv_rf_nmos"
+  },
+  {
+   "InstanceName": "GND3_rf",
+   "Symbol": "Ground",
+   "X": 6000,
+   "Y": 400,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "GND4_rf",
+   "Symbol": "Ground",
+   "X": 6300,
+   "Y": 0,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "P1_rf",
+   "Symbol": "TermG",
+   "X": 4400,
+   "Y": 1300,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "Num",
+     "Expression": "3",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Z",
+     "Expression": "50",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "CblkB_rf",
+   "Symbol": "Capacitor",
+   "X": 4700,
+   "Y": 600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "C",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "LfeedB_rf",
+   "Symbol": "Inductor",
+   "X": 4100,
+   "Y": 600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "L",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "IB_rf",
+   "Symbol": "IProbe",
+   "X": 4100,
+   "Y": -400,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "VB_rf",
+   "Symbol": "Vdc",
+   "X": 3500,
+   "Y": 600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "Vdc",
+     "Expression": "VGS",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "GND13_rf",
+   "Symbol": "Ground",
+   "X": 3500,
+   "Y": 900,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "P2_rf",
+   "Symbol": "TermG",
+   "X": 7600,
+   "Y": 1300,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "Num",
+     "Expression": "4",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Z",
+     "Expression": "50",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "CblkC_rf",
+   "Symbol": "Capacitor",
+   "X": 7300,
+   "Y": 600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "C",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "LfeedC_rf",
+   "Symbol": "Inductor",
+   "X": 7900,
+   "Y": 600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "L",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "IC_rf",
+   "Symbol": "IProbe",
+   "X": 7900,
+   "Y": -400,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "VC_rf",
+   "Symbol": "Vdc",
+   "X": 8500,
+   "Y": 600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "Vdc",
+     "Expression": "VDS",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "GND22_rf",
+   "Symbol": "Ground",
+   "X": 8500,
+   "Y": 900,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "VAR1",
+   "Symbol": "Var",
+   "X": -1600,
+   "Y": -1600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "VGS",
+     "Expression": "0.6",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "VDS",
+     "Expression": "1.2",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "f0",
+     "Expression": "20",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "W",
+     "Expression": "10e-6",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Lg",
+     "Expression": "0.13e-6",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "NG",
+     "Expression": "4",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "M1",
+   "Symbol": "Meas",
+   "X": 2600,
+   "Y": -1600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "h21",
+     "Expression": "-2*SP1.S(2,1)/((1-SP1.S(1,1))*(1+SP1.S(2,2))+SP1.S(1,2)*SP1.S(2,1))",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "fT_GHz",
+     "Expression": "mag(h21)*freq/1e9",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "r",
+     "Expression": "SP1.S(2,1)/SP1.S(1,2)",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "K",
+     "Expression": "(1-mag(SP1.S(1,1))^2-mag(SP1.S(2,2))^2+mag(SP1.S(1,1)*SP1.S(2,2)-SP1.S(1,2)*SP1.S(2,1))^2)/(2*mag(SP1.S(1,2)*SP1.S(2,1)))",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "U",
+     "Expression": "mag(r-1)^2/(2*(K*mag(r)-real(r)))",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "fmax_GHz",
+     "Expression": "sqrt(U)*freq/1e9",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "h21_rf",
+     "Expression": "-2*SP1.S(4,3)/((1-SP1.S(3,3))*(1+SP1.S(4,4))+SP1.S(3,4)*SP1.S(4,3))",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "fT_rf_GHz",
+     "Expression": "mag(h21_rf)*freq/1e9",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "r_rf",
+     "Expression": "SP1.S(4,3)/SP1.S(3,4)",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "K_rf",
+     "Expression": "(1-mag(SP1.S(3,3))^2-mag(SP1.S(4,4))^2+mag(SP1.S(3,3)*SP1.S(4,4)-SP1.S(3,4)*SP1.S(4,3))^2)/(2*mag(SP1.S(3,4)*SP1.S(4,3)))",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "U_rf",
+     "Expression": "mag(r_rf-1)^2/(2*(K_rf*mag(r_rf)-real(r_rf)))",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "fmax_rf_GHz",
+     "Expression": "sqrt(U_rf)*freq/1e9",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  }
+ ],
+ "Wires": [
+  {
+   "Points": [
+    [
+     0,
+     -300
+    ],
+    [
+     0,
+     -400
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -300,
+     0
+    ],
+    [
+     -400,
+     0
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     0,
+     300
+    ],
+    [
+     0,
+     400
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     200,
+     0
+    ],
+    [
+     300,
+     0
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -1600,
+     1100
+    ],
+    [
+     -1600,
+     1000
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -1300,
+     400
+    ],
+    [
+     -1300,
+     300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -1300,
+     800
+    ],
+    [
+     -1300,
+     900
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -1900,
+     400
+    ],
+    [
+     -1900,
+     300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -1900,
+     800
+    ],
+    [
+     -1900,
+     900
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -1900,
+     -300
+    ],
+    [
+     -2000,
+     -300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -1800,
+     -300
+    ],
+    [
+     -1700,
+     -300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -2500,
+     400
+    ],
+    [
+     -2500,
+     300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -2500,
+     800
+    ],
+    [
+     -2500,
+     900
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     1600,
+     1100
+    ],
+    [
+     1600,
+     1000
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     1300,
+     400
+    ],
+    [
+     1300,
+     300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     1300,
+     800
+    ],
+    [
+     1300,
+     900
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     1900,
+     400
+    ],
+    [
+     1900,
+     300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     1900,
+     800
+    ],
+    [
+     1900,
+     900
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     1900,
+     -300
+    ],
+    [
+     1800,
+     -300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     2000,
+     -300
+    ],
+    [
+     2100,
+     -300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     2500,
+     400
+    ],
+    [
+     2500,
+     300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     2500,
+     800
+    ],
+    [
+     2500,
+     900
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     6000,
+     -300
+    ],
+    [
+     6000,
+     -400
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     5700,
+     0
+    ],
+    [
+     5600,
+     0
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     6000,
+     300
+    ],
+    [
+     6000,
+     400
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     6200,
+     0
+    ],
+    [
+     6300,
+     0
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     4400,
+     1100
+    ],
+    [
+     4400,
+     1000
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     4700,
+     400
+    ],
+    [
+     4700,
+     300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     4700,
+     800
+    ],
+    [
+     4700,
+     900
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     4100,
+     400
+    ],
+    [
+     4100,
+     300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     4100,
+     800
+    ],
+    [
+     4100,
+     900
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     4100,
+     -300
+    ],
+    [
+     4000,
+     -300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     4200,
+     -300
+    ],
+    [
+     4300,
+     -300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     3500,
+     400
+    ],
+    [
+     3500,
+     300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     3500,
+     800
+    ],
+    [
+     3500,
+     900
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     7600,
+     1100
+    ],
+    [
+     7600,
+     1000
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     7300,
+     400
+    ],
+    [
+     7300,
+     300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     7300,
+     800
+    ],
+    [
+     7300,
+     900
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     7900,
+     400
+    ],
+    [
+     7900,
+     300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     7900,
+     800
+    ],
+    [
+     7900,
+     900
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     7900,
+     -300
+    ],
+    [
+     7800,
+     -300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     8000,
+     -300
+    ],
+    [
+     8100,
+     -300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     8500,
+     400
+    ],
+    [
+     8500,
+     300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     8500,
+     800
+    ],
+    [
+     8500,
+     900
+    ]
+   ]
+  }
+ ],
+ "NetLabels": [
+  {
+   "X": 0,
+   "Y": -350,
+   "Name": "nd",
+   "OwnerWireIndex": 0,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -350,
+   "Y": 0,
+   "Name": "ng",
+   "OwnerWireIndex": 1,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -1600,
+   "Y": 1050,
+   "Name": "pG",
+   "OwnerWireIndex": 4,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -1300,
+   "Y": 350,
+   "Name": "pG",
+   "OwnerWireIndex": 5,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -1300,
+   "Y": 850,
+   "Name": "ng",
+   "OwnerWireIndex": 6,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -1900,
+   "Y": 350,
+   "Name": "sG",
+   "OwnerWireIndex": 7,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -1900,
+   "Y": 850,
+   "Name": "ng",
+   "OwnerWireIndex": 8,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -1950,
+   "Y": -300,
+   "Name": "vG",
+   "OwnerWireIndex": 9,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -1750,
+   "Y": -300,
+   "Name": "sG",
+   "OwnerWireIndex": 10,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -2500,
+   "Y": 350,
+   "Name": "vG",
+   "OwnerWireIndex": 11,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 1600,
+   "Y": 1050,
+   "Name": "pD",
+   "OwnerWireIndex": 13,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 1300,
+   "Y": 350,
+   "Name": "pD",
+   "OwnerWireIndex": 14,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 1300,
+   "Y": 850,
+   "Name": "nd",
+   "OwnerWireIndex": 15,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 1900,
+   "Y": 350,
+   "Name": "sD",
+   "OwnerWireIndex": 16,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 1900,
+   "Y": 850,
+   "Name": "nd",
+   "OwnerWireIndex": 17,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 1850,
+   "Y": -300,
+   "Name": "vD",
+   "OwnerWireIndex": 18,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 2050,
+   "Y": -300,
+   "Name": "sD",
+   "OwnerWireIndex": 19,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 2500,
+   "Y": 350,
+   "Name": "vD",
+   "OwnerWireIndex": 20,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 6000,
+   "Y": -350,
+   "Name": "nd_rf",
+   "OwnerWireIndex": 22,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 5650,
+   "Y": 0,
+   "Name": "ng_rf",
+   "OwnerWireIndex": 23,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 4400,
+   "Y": 1050,
+   "Name": "pG_rf",
+   "OwnerWireIndex": 26,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 4700,
+   "Y": 350,
+   "Name": "pG_rf",
+   "OwnerWireIndex": 27,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 4700,
+   "Y": 850,
+   "Name": "ng_rf",
+   "OwnerWireIndex": 28,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 4100,
+   "Y": 350,
+   "Name": "sG_rf",
+   "OwnerWireIndex": 29,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 4100,
+   "Y": 850,
+   "Name": "ng_rf",
+   "OwnerWireIndex": 30,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 4050,
+   "Y": -300,
+   "Name": "vG_rf",
+   "OwnerWireIndex": 31,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 4250,
+   "Y": -300,
+   "Name": "sG_rf",
+   "OwnerWireIndex": 32,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 3500,
+   "Y": 350,
+   "Name": "vG_rf",
+   "OwnerWireIndex": 33,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 7600,
+   "Y": 1050,
+   "Name": "pD_rf",
+   "OwnerWireIndex": 35,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 7300,
+   "Y": 350,
+   "Name": "pD_rf",
+   "OwnerWireIndex": 36,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 7300,
+   "Y": 850,
+   "Name": "nd_rf",
+   "OwnerWireIndex": 37,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 7900,
+   "Y": 350,
+   "Name": "sD_rf",
+   "OwnerWireIndex": 38,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 7900,
+   "Y": 850,
+   "Name": "nd_rf",
+   "OwnerWireIndex": 39,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 7850,
+   "Y": -300,
+   "Name": "vD_rf",
+   "OwnerWireIndex": 40,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 8050,
+   "Y": -300,
+   "Name": "sD_rf",
+   "OwnerWireIndex": 41,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 8500,
+   "Y": 350,
+   "Name": "vD_rf",
+   "OwnerWireIndex": 42,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  }
+ ],
+ "Dots": [],
+ "CanvasObjects": [],
+ "View": {
+  "PanX": 0,
+  "PanY": 0,
+  "Zoom": 1
+ },
+ "Analyses": [
+  {
+   "Type": "sp",
+   "Name": "SP1",
+   "Enabled": true,
+   "Sweeps": [
+    {
+     "StartExpr": "f0",
+     "StopExpr": "f0",
+     "StartUnit": "GHz",
+     "StopUnit": "GHz",
+     "Mode": "PointCount",
+     "NumPoints": 1,
+     "Kind": "Linear"
+    }
+   ]
+  },
+  {
+   "Type": "sweep",
+   "Name": "SW1",
+   "Enabled": true,
+   "PsaVarName": "VGS",
+   "PsaInnerName": "SP1",
+   "PsaMode": "StepSize",
+   "PsaStart": 0.3,
+   "PsaStop": 1.2,
+   "PsaStepOrCount": 0.025,
+   "PsaKind": "Linear"
+  }
+ ]
+}

@@ -9,7 +9,7 @@ To design or simulate with the kit, use the skill in `.claude/skills/ihp-sg13g2-
 | Path | Contents |
 |---|---|
 | `generator/` | `build.sh` runs the whole build: `ihp2va.py`, `ihp2crf.py` (cells, technology, the kit's `.cws`), `qucs2csym.py` (symbols), `build-vbic.sh` (VBIC 1.3 from `vbic/` to OSDI, and harmonicaRF's devices through `harmonica_ihp.py`), `validate_ihp_kit.py`. `circuitrf-ihp-workspace` starts a workspace on the kit. |
-| `osdi/` | PSP 103, R3 and VBIC 1.3 compiled for each platform (`osdi/<platform>/`), made by `generator/build-osdi.sh`, which says what each platform needs; `osdi/SOURCES` holds the checksums of the PDK sources, which `build.sh` checks. Rerun it when the PDK commit changes. |
+| `osdi/` | PSP 103 (and its NQS module), R3 and VBIC 1.3 compiled for each platform (`osdi/<platform>/`), made by `generator/build-osdi.sh`, which says what each platform needs; `osdi/SOURCES` holds the checksums of the PDK sources, which `build.sh` checks. Rerun it when the PDK commit changes. |
 | `kit/IHP_SG13G2/` | Build output, git-ignored: the cells, `tech/IHP_SG13G2.ctech`, `models/`, `VALIDATION`, `BUILD`. Never edit it; change the generator and rebuild. |
 | `examples/` | One circuitRF workspace on the kit (`examples/.cws` references `../kit/IHP_SG13G2`) and on the IHP PDK as circuitRF imports it (`PdkRefs`, and the PCell declaration in `ihp-sg13g2-pcells/`, both written by `circuitrf import pdk`). `tech/`, `harmonica/` and `results/*` (except `*.cdd`) are written by the build and the runs. The EM black-boxing examples `inductor_coupling/` and `hbt_core_matching/` are workspaces of their own (shared code in `blackbox_common/`); their `.cws`, `tech/` and `ihp-sg13g2-pcells/` carry machine paths, so the build makes them and git ignores them. |
 | `generator/` (PCells, overview) | `check_ihp_pcells.py` (each of the PDK's PCells, drawn by circuitRF from its import, against KLayout), `drc_ihp.py` (the PDK's KLayout DRC on circuitRF layouts), `qucs2csch.py` (the Qucs-S gallery as `examples/Kit_cells`), `qucs_cells.json` (what works, with notes). |
@@ -33,8 +33,9 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.8.
 
 ## Checks
 
-- `./kit.sh generator/build.sh` (about 6 min) must end with `kit built`, with `314/316 within tolerance` and
-  two known gaps in circuitRF in `kit/IHP_SG13G2/VALIDATION`: its import's even-`ng` MOS drain area, and its
+- `./kit.sh generator/build.sh` (about 6 min) must end with `kit built`, with `366/370 within tolerance` and
+  four known gaps in circuitRF in `kit/IHP_SG13G2/VALIDATION`: its import's even-`ng` MOS drain area and its
+  `rfmode` (both a `.if` settled once), PSP 103's NQS in small signal (the RF MOS cells at `nqs=1`), and its
   ngspice route on a kit HBT (`Solver=ngspice`: wrong nets and a temperature in °C, so Ic reads 6 pA),
   `all identical to KLayout where it has the cell; known gap in circuitRF: bondpad` at the end of `PCELLS`,
   and 0 errors from `circuitrf check`. A failed build restores the previous kit. Rows marked `pdk://` run the
@@ -104,9 +105,9 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.8.
   Dietmar Warning's VA-Models at the commit NOTICE names. Never patch it in place: move the pin and update
   NOTICE. NOTICE must keep the VBIC credits (the public-domain statement, VA-Models, the CMC macros, the
   Accellera headers).
-- These files are fine to ship: `r3_cmc.osdi` (the PDK's own R3 CMC build), `psp103.osdi` (the PDK's PSP 103
-  build; NOTICE carries its CMC statement, which a binary release must reproduce), the same two sources compiled
-  for each platform (`osdi/<platform>/`), and `models/ihp/*.va` (PDK parameter values, not model code).
+- These files are fine to ship: `r3_cmc.osdi` (the PDK's own R3 CMC build), `psp103.osdi` and `psp103_nqs.osdi`
+  (the PDK's PSP 103 builds; NOTICE carries their CMC statement, which a binary release must reproduce), the same
+  sources compiled for each platform (`osdi/<platform>/`), and `models/ihp/*.va` (PDK parameter values, not model code).
 - Each compiled model in the kit has its Verilog-A source beside it (`models/osdi/<name>.va`), which circuitRF's
   VACASK route compiles. The PDK's `psp103` and `r3_cmc` folders are copied whole into `models/va/` (PSP's
   release notes carry the CMC statement that source must keep; R3 has its `LICENSE.txt` and `NOTICE.txt`), and

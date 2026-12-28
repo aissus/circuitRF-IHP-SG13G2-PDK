@@ -34,6 +34,7 @@ LICENSE, NOTICE       Apache-2.0, as the IHP PDK
 | `cap_cmim` | MIM capacitor | w, l, corner, T |
 | `sg13_lv_nmos`, `sg13_lv_pmos` | 1.2 V MOSFETs | w, l, ng, m, corner, T, trise, pre_layout |
 | `sg13_hv_nmos`, `sg13_hv_pmos` | 3.3 V MOSFETs | w, l, ng, m, corner, T, trise, pre_layout |
+| `sg13_lv_rf_nmos`, `sg13_lv_rf_pmos`, `sg13_hv_rf_nmos`, `sg13_hv_rf_pmos` | the same MOSFETs on the PDK's RF model, for RF and mmWave | w, l, ng, m, corner, T, trise, pre_layout, nqs |
 
 The corner parameter is 0 for typ, 1 for bcs and 2 for wcs (MOSFETs: tt, ff, ss).
 

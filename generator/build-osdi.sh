@@ -4,7 +4,7 @@
 # VBIC 1.3 from generator/vbic/ with build-vbic.sh's options, and harmonicaRF's devices (harmonica_ihp.py, from
 # the PDK's HBT library):
 #     generator/build-osdi.sh [folder]            (default: osdi/ beside generator/)
-# It writes <folder>/<platform>/{psp103,r3_cmc,vbic_1p3_5t,vbic_1p3_bce,npn13G2,npn13G2l,npn13G2v}.osdi, and
+# It writes <folder>/<platform>/{psp103,psp103_nqs,r3_cmc,vbic_1p3_5t,vbic_1p3_bce,npn13G2,npn13G2l,npn13G2v}.osdi, and
 # <folder>/SOURCES, the checksums of the PDK's sources. build.sh checks SOURCES against the PDK, then copies
 # the builds into the kit's models/osdi/. circuitRF loads models/osdi/<platform>/<name>.osdi first and
 # models/osdi/<name>.osdi (a Linux x86-64 build: the PDK's, or build-vbic.sh's) otherwise. Needs the PDK at
@@ -20,7 +20,7 @@
 #                        ships no GPL-3.0 material.
 # The arm64 platforms also need an OpenVAF built with LLVM's AArch64 target: OpenVAF-reloaded's published
 # builds have it from osdi_0.5_20261222 on (OPENVAF= names one); the image's (20260616) has only x86-64. A
-# platform counts as built when all seven models build; one that does not is reported and left as it was, and
+# platform counts as built when all eight models build; one that does not is reported and left as it was, and
 # the exit status is 1.
 set -euo pipefail
 S=$(dirname "$(readlink -f "$0")")
@@ -28,7 +28,7 @@ O=${1:-$(dirname "$S")/osdi}
 V=$PDKPATH/libs.tech/verilog-a
 OPENVAF=${OPENVAF:-openvaf-r}
 PYTHON=${PYTHON:-python3}
-models=(r3_cmc psp103 vbic_1p3_5t vbic_1p3_bce npn13G2 npn13G2l npn13G2v)
+models=(r3_cmc psp103 psp103_nqs vbic_1p3_5t vbic_1p3_bce npn13G2 npn13G2l npn13G2v)
 declare -A T=([linux-x64]=x86_64-unknown-linux [linux-arm64]=aarch64-unknown-linux
               [osx-x64]=x86_64-apple-darwin [osx-arm64]=aarch64-apple-darwin
               [win-x64]=x86_64-pc-windows [win-arm64]=aarch64-pc-windows)
@@ -51,6 +51,7 @@ for rid in ${RIDS:-linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64 win-arm64}; d
         # OpenVAF can exit 0 on a failed link, so the output file is the test.
         case $m in
             r3_cmc|psp103) PATH=$W/$rid/bin:$PATH "$OPENVAF" -D__NGSPICE__ "${f[@]}" -o "$W/$rid/$m.osdi" "$V/$m/$m.va" ;;
+            psp103_nqs)    PATH=$W/$rid/bin:$PATH "$OPENVAF" -D__NGSPICE__ "${f[@]}" -o "$W/$rid/$m.osdi" "$V/psp103/$m.va" ;;
             vbic_1p3_5t)   PATH=$W/$rid/bin:$PATH "$OPENVAF" -D__NGSPICE__ "${f[@]}" -o "$W/$rid/$m.osdi" \
                                -DfiveTerminal --allow variant_const_simparam -I "$S/vbic" "$S/vbic/vbic_1p3.va" ;;
             # with build-vbic.sh's options, which are harmonica_ihp.py's own

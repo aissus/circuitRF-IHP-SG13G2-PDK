@@ -1,6 +1,6 @@
 ---
 name: ihp-sg13g2-kit
-description: Design and simulate circuits on IHP SG13G2 (130 nm SiGe BiCMOS) in circuitRF with the circuitRF-IHP-SG13G2 kit. Covers the SG13G2 HBTs (npn13G2, npn13G2l, npn13G2v), MOSFETs (sg13_lv_nmos, sg13_lv_pmos, sg13_hv_nmos, sg13_hv_pmos), poly resistors (rsil, rppd, rhigh), MIM capacitors (cap_cmim), on-chip inductors and EM on the SG13G2 stackup. Use it to set up a workspace on the kit, place kit cells in a schematic or netlist, choose analyses (DC/I-V, S-parameters, fT/fmax, harmonic balance, load-pull, noise figure and noise parameters, oscillators and phase noise) or EM solvers, drive circuitRF's MCP tools, or fix an HBT run that fails for a missing VBIC model.
+description: Design and simulate circuits on IHP SG13G2 (130 nm SiGe BiCMOS) in circuitRF with the circuitRF-IHP-SG13G2 kit. Covers the SG13G2 HBTs (npn13G2, npn13G2l, npn13G2v), MOSFETs (sg13_lv_nmos, sg13_lv_pmos, sg13_hv_nmos, sg13_hv_pmos, and their RF models sg13_lv_rf_nmos, sg13_lv_rf_pmos, sg13_hv_rf_nmos, sg13_hv_rf_pmos), poly resistors (rsil, rppd, rhigh), MIM capacitors (cap_cmim), on-chip inductors and EM on the SG13G2 stackup. Use it to set up a workspace on the kit, place kit cells in a schematic or netlist, choose analyses (DC/I-V, S-parameters, fT/fmax, harmonic balance, load-pull, noise figure and noise parameters, oscillators and phase noise) or EM solvers, drive circuitRF's MCP tools, or fix an HBT run that fails for a missing VBIC model.
 ---
 
 # IHP SG13G2 kit for circuitRF
@@ -23,7 +23,7 @@ description: Design and simulate circuits on IHP SG13G2 (130 nm SiGe BiCMOS) in 
 
 The HBT cells run `vbic_1p3_5t.osdi`. The kit ships it compiled for `linux-x64`, `win-x64`, `osx-x64`,
 `linux-arm64` and `osx-arm64` (the Arm builds not yet run on Arm hardware), with the MOSFETs' `psp103.osdi`
-and the resistors' `r3_cmc.osdi`, in `kit/IHP_SG13G2/models/osdi/<platform>/`; circuitRF looks there first, then
+(the RF MOSFETs' `psp103_nqs.osdi`, not yet for `win-x64` and `osx-x64`) and the resistors' `r3_cmc.osdi`, in `kit/IHP_SG13G2/models/osdi/<platform>/`; circuitRF looks there first, then
 in `models/osdi/`. On a platform with no build, `check` and every HBT run fail with a message like:
 
     There is no build of 'vbic_1p3_5t.osdi' for win-arm64: ...
@@ -52,6 +52,7 @@ nominal). `dtemp` and `trise` are offsets in K. `corner` is 0 typ, 1 bcs, 2 wcs.
 | `cap_cmim` | PLUS MINUS | w=7e-6 l=7e-6 corner=0 T=27 | 1.5 fF/µm² + 40 aF/µm of perimeter, 55 mΩ in series. w, l ≥ 1.14 µm. 7×7 µm gives 74.6 fF. |
 | `sg13_lv_nmos`, `sg13_lv_pmos` | d g s b | w=3.5e-7 l=3.4e-7 (pmos 2.8e-7) ng=1 m=1 corner=0 T=27 trise=0 pre_layout=1 | PSP 103.6. w is the total width over ng fingers. 1.2 V devices; corner 0 tt, 1 ff, 2 ss. A PMOS takes negative VGS, VDS. |
 | `sg13_hv_nmos`, `sg13_hv_pmos` | d g s b | same | PSP 103.6, 3.3 V devices (thick oxide). |
+| `sg13_lv_rf_nmos`, `sg13_lv_rf_pmos`, `sg13_hv_rf_nmos`, `sg13_hv_rf_pmos` | d g s b | same, plus nqs=0 | The same devices on the PDK's RF model (rfmode 1, PSP 103 NQS module): gate, bulk and junction resistances. DC as the plain cell. Use them for RF and mmWave small signal and noise; at 100 GHz the plain cell's S21 is 34 % off. Keep nqs=0 (quasi-static): circuitRF's NQS (nqs=1) differs from ngspice. Layout: the RF PCells (`rfnmos` etc.), guard ring = b. |
 | `npn13G2_5t`, `npn13G2l_5t`, `npn13G2v_5t` | c b e bn t | as the HBT | The HBT with its thermal node t as a terminal: V(t) is the temperature rise in K. Open, it self-heats as the four-terminal cell; tied to ground, it stays at T; tie two together to couple them thermally. |
 | `diodevdd_2kv`, `diodevdd_4kv` | VDD PAD VSS | m=1 T=27 | ESD diode PAD→VDD (anode PAD) plus the VSS→VDD substrate diode. 21.7 fF (2 kV) at 1.2 V reverse. |
 | `diodevss_2kv`, `diodevss_4kv` | VDD PAD VSS | m=1 T=27 | ESD diode VSS→PAD (anode VSS) plus the substrate diode. 24.2 fF (2 kV) at 1.2 V reverse. |
@@ -64,10 +65,10 @@ The diodes, Schottky, pnpMPA and taps are circuitRF's own Diode, PNP, Resistor a
 
 The PDK's other Qucs-S components (varicap, cap_rfcmim, isolbox, nmoscl, the `idiodev*` variants) are not kit cells: `generator/qucs_cells.json` says what each one is and why. Do not reference them with `ws://IHP_SG13G2/...`.
 
-The PDK's own parts: a workspace from `generator/circuitrf-ihp-workspace` (and `examples/`) also has the IHP PDK as circuitRF imports it. Its 216 parts are placed as `"CellRef": "pdk://ihp-sg13g2/<part>"`, with the PDK's pin and parameter names and its corner libraries, and simulate as imported: the MOSFETs, resistors and MIM capacitor match ngspice (the `pdk://` rows of `kit/IHP_SG13G2/VALIDATION`). The HBTs among them run only where the `.cws` declares the kit's VBIC 1.3 as `standIns` (the workspace script does; `examples/` does not, because the declaration names an absolute path). Without it a run is refused with the declaration to write. The kit's cells stay the validated reference, and the only ones with the `corner`/`T` parameters, harmonicaRF devices and Qucs-S symbols. An imported MOS with an even `ng` gets the odd-`ng` drain and source areas (circuitRF's import settles the PDK's `.if` on `ng` once, at `ng = 1`), so its junction capacitance is a few % off; use the kit cell for that.
+The PDK's own parts: a workspace from `generator/circuitrf-ihp-workspace` (and `examples/`) also has the IHP PDK as circuitRF imports it. Its 216 parts are placed as `"CellRef": "pdk://ihp-sg13g2/<part>"`, with the PDK's pin and parameter names and its corner libraries, and simulate as imported: the MOSFETs, resistors and MIM capacitor match ngspice (the `pdk://` rows of `kit/IHP_SG13G2/VALIDATION`). The HBTs among them run only where the `.cws` declares the kit's VBIC 1.3 as `standIns` (the workspace script does; `examples/` does not, because the declaration names an absolute path). Without it a run is refused with the declaration to write. The kit's cells stay the validated reference, and the only ones with the `corner`/`T` parameters, harmonicaRF devices and Qucs-S symbols. An imported MOS with an even `ng` gets the odd-`ng` drain and source areas (circuitRF's import settles the PDK's `.if` on `ng` once, at `ng = 1`), so its junction capacitance is a few % off; use the kit cell for that. An imported MOS with `rfmode = 1` runs the plain model (the same `.if`, settled at `rfmode = 0`); use the kit's RF cells (`sg13_lv_rf_nmos` etc.).
 
 Three of the PDK's RF parts do not simulate as the PDK means them (circuitRF 1.11.8):
-- **RF MOS:** `rfmode=1` on a `pdk://` MOSFET is ignored (the import settles the PDK's `.if` on it once): the part gets the plain card, without the RF card's gate, bulk and well resistances and NQS, so it reads optimistic at mm-wave (w = 10 µm, l = 0.13 µm, ng = 4 at 100 GHz: |S11| 0.907 against 0.726 in ngspice).
+- **RF MOS:** `rfmode=1` on a `pdk://` MOSFET is ignored (the import settles the PDK's `.if` on it once): the part gets the plain card, without the RF card's gate, bulk and well resistances and NQS, so it reads optimistic at mm-wave (w = 10 µm, l = 0.13 µm, ng = 4 at 100 GHz: |S11| 0.907 against 0.726 in ngspice). Use the kit's RF cells (`sg13_lv_rf_nmos` …) instead.
 - **Varicap:** `pdk://ihp-sg13g2/sg13_svaricap` is refused (its subcircuit sets `m` on a device whose cell does not declare it).
 - **ESD diodes:** `diodevss_2kv` is refused (circuitRF finds no cell `diodevss_mod`); use the kit cells `diodevdd_*`/`diodevss_*`.
 
@@ -252,7 +253,8 @@ Notes on these analyses:
   - Ideal bias tees (L, C, Vdc) are noiseless. Use them for device noise parameters.
   - The HBT noise agrees with ngspice running the same compiled VBIC 1.3. ngspice's built-in VBIC, which the
     PDK's own cards name, misplaces rbp's thermal noise and reads Rn about 22 % higher. Do not use it as the
-    reference for HBT noise. The MOSFETs run the PDK's psp103.osdi in both and agree exactly.
+    reference for HBT noise. The MOSFETs run the PDK's psp103.osdi in both and agree exactly, the RF MOSFETs
+    its psp103_nqs.osdi (NQS off).
 - **Oscillators** (`VCO_PhaseNoise`):
   - Put an `OscProbe` across the tank (`Mode=shunt`) and give `Fguess`. The start-up search covers half to 1.5
     times it.

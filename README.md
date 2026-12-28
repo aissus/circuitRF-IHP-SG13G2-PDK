@@ -19,12 +19,13 @@ draw unmodified. The PDK's bipolar transistors are the exception, because they a
 built-in VBIC model, which circuitRF does not have. This kit compiles VBIC 1.3 and declares it to stand in,
 so that the imported HBTs simulate too. It also provides each device as a parameterised circuitRF cell
 that evaluates the PDK's own model expressions with compiled Verilog-A models (VBIC 1.3 for the HBTs,
-PSP 103 for the MOSFETs, R3 (CMC) for the resistors) or circuitRF's own diode and bipolar models (the ESD and
+PSP 103 for the MOSFETs, with its NQS module for the RF MOSFETs, R3 (CMC) for the resistors) or circuitRF's own diode and bipolar models (the ESD and
 antenna diodes, the Schottky, pnpMPA), with IHP's Qucs-S symbols, corner and temperature
 parameters, and harmonicaRF devices. Every build validates the kit's cells and the PDK's imported parts
-against the PDK's models in ngspice and Xyce (DC, capacitance, harmonic balance), and circuitRF's noise and
+against the PDK's models in ngspice and Xyce (DC, capacitance, harmonic balance, and S-parameters and noise for
+the RF MOSFETs), and circuitRF's noise and
 oscillator analyses against ngspice on the same netlist (for the HBT, the compiled VBIC 1.3 with the kit
-cell's parameters; for the MOSFET, the PDK's PSP 103): 316 comparisons in all.
+cell's parameters; for the MOSFET, the PDK's PSP 103): 370 comparisons in all.
 
 | Cell | Device | Parameters |
 |---|---|---|
@@ -35,6 +36,7 @@ cell's parameters; for the MOSFET, the PDK's PSP 103): 316 comparisons in all.
 | `cap_cmim` | MIM capacitor | w, l, corner, T |
 | `sg13_lv_nmos`, `sg13_lv_pmos` | 1.2 V MOSFETs | w, l, ng, m, corner, T, trise, pre_layout |
 | `sg13_hv_nmos`, `sg13_hv_pmos` | 3.3 V MOSFETs | w, l, ng, m, corner, T, trise, pre_layout |
+| `sg13_lv_rf_nmos`, `sg13_lv_rf_pmos`, `sg13_hv_rf_nmos`, `sg13_hv_rf_pmos` | the same MOSFETs on the PDK's RF model (rfmode 1): gate, bulk and junction resistances, for RF and mmWave | w, l, ng, m, corner, T, trise, pre_layout, nqs |
 | `npn13G2_5t`, `npn13G2l_5t`, `npn13G2v_5t` | the HBTs with their thermal node as a fifth terminal | as the HBT |
 | `diodevdd_2kv`, `diodevdd_4kv`, `diodevss_2kv`, `diodevss_4kv` | ESD diodes, PAD to VDD or VSS | m, T |
 | `dantenna`, `dpantenna` | antenna diodes | w, l, T |
@@ -99,6 +101,10 @@ counted here.
 | `sg13_hv_pmos` | yes | 3.3 V PMOS: PSP 103.6 | 5/5 |
 | `sg13_lv_nmos` | yes | 1.2 V NMOS: PSP 103.6 (the PDK's psp103.osdi) | 10/10 |
 | `sg13_lv_pmos` | yes | 1.2 V PMOS: PSP 103.6 | 4/4 |
+| `sg13_lv_rf_nmos` | yes | 1.2 V NMOS on the PDK's RF model (the Qucs-S `sg13_lv_nmos` at rfmode 1): PSP 103 NQS | 22/22 |
+| `sg13_lv_rf_pmos` | yes | 1.2 V PMOS, RF model | 10/10 |
+| `sg13_hv_rf_nmos` | yes | 3.3 V NMOS, RF model | 10/10 |
+| `sg13_hv_rf_pmos` | yes | 3.3 V PMOS, RF model | 10/10 |
 | `cap_rfcmim` | no | RF MIM (skin L/R, oxide, substrate network): not a kit cell; the PDK's part works (`pdk://ihp-sg13g2/cap_rfcmim`) | - |
 | `idiodevdd_2kv` | no | ESD diode to VDD, inverted: not ported yet | - |
 | `idiodevdd_4kv` | no | ESD diode to VDD, inverted: not ported yet | - |
@@ -265,7 +271,8 @@ as a stand-in (`standIns` in the `.cws`). The build validates those parts agains
 On circuitRF 1.11.8 three of the PDK's RF parts do not simulate as the PDK means them:
 
 - **RF MOS:** the MOSFETs ignore `rfmode=1`. circuitRF's import settles the PDK's `.if` on it once, as on
-  `ng`, so the part gets the plain card, without the RF card's gate, bulk and well resistances and NQS.
+  `ng`, so the part gets the plain card, without the RF card's gate, bulk and well resistances and NQS. Use the kit's
+  RF cells (`sg13_lv_rf_nmos` and the others) instead.
 - **Varicap:** `sg13_svaricap` is refused: its subcircuit sets `m` on a device whose cell does not declare it.
 - **ESD diodes:** `diodevss_2kv` is refused: circuitRF finds no cell `diodevss_mod`. Use the kit cells
   (`diodevdd_*`, `diodevss_*`) instead.
@@ -308,7 +315,7 @@ version and the validation result.
 
 | Step | Reads | Writes |
 |---|---|---|
-| R3, PSP 103 and VBIC 1.3 models | the PDK's `r3_cmc.osdi` and `psp103.osdi`; `osdi/<platform>/`, made by `build-osdi.sh` from the PDK's `psp103.va` and `r3_cmc.va` and from `generator/vbic/`; the PDK's `libs.tech/verilog-a/{psp103,r3_cmc}` | `models/osdi/`, `models/osdi/<platform>/`; each model's source, `models/osdi/<name>.va` (with `models/va/`), which circuitRF's VACASK route compiles |
+| R3, PSP 103 and VBIC 1.3 models | the PDK's `r3_cmc.osdi`, `psp103.osdi` and `psp103_nqs.osdi`; `osdi/<platform>/`, made by `build-osdi.sh` from the PDK's `psp103.va` and `r3_cmc.va` and from `generator/vbic/`; the PDK's `libs.tech/verilog-a/{psp103,r3_cmc}` | `models/osdi/`, `models/osdi/<platform>/`; each model's source, `models/osdi/<name>.va` (with `models/va/`), which circuitRF's VACASK route compiles |
 | `ihp2va.py` | `sg13g2_hbt_mod.lib`, `cornerHBT.lib` | `models/ihp/<hbt>_nx<N>.va`: VBIC parameter files |
 | `ihp2crf.py` | the PDK's model and corner libraries, `sg13g2.lyp`, the ITF | one cell per device; `tech/IHP_SG13G2.ctech`; the kit's `.cws` and `README.md` |
 | `qucs2csym.py` | the PDK's Qucs-S `user_lib` | each cell's symbol, pins in the PDK's terminal order |
@@ -393,7 +400,8 @@ ngspice transient.
 | HBT Ic and Ib at two VBE, all devices, Nx, le, corners and temperatures, as cells and as harmonicaRF devices | ngspice | 2 % or 10 nA | 92 | 6.5 nA on a 0.12 µA base current |
 | Resistance over w, l, bends and corners | ngspice | 1 % | 9 | 0.00 % (0.08 % before circuitRF 1.7.5) |
 | MIM capacitance at 1 GHz, corners | ngspice | 1 % | 3 | 0.00 % |
-| MOSFET Id in saturation and in triode, all four devices and corners; drain C at 1 GHz, odd and even ng | ngspice | 1 % or 1 nA | 23 | 0.00 % |
+| MOSFET Id in saturation and in triode, all four devices and corners, and the four RF cells; drain C at 1 GHz, odd and even ng | ngspice | 1 % or 1 nA | 31 | 0.00 % |
+| RF MOSFETs (w = 10 µm, ng = 4) at 1, 34, 67 and 100 GHz: complex S11 and S21 of all four, and the 1.2 V NMOS's NFmin, Rn and complex Sopt | ngspice `.sp` with noise on the PDK's subckt at rfmode 1, the same psp103_nqs.osdi, NQS off as in the cells (`altermod … swnqs=0`) | 0.1 % | 44 | 0.00 % |
 | npn13G2 common emitter at 10 GHz, Pout into compression, as a cell and as a harmonicaRF device | Xyce | 0.2 dB | 16 | 0.015 dB |
 | The PDK's imported parts: HBT Ic and Ib, R, MOS Id, MIM and MOS drain C, as above | ngspice | as above | 83 | as the kit's cells; one known gap (below) |
 | Small-signal noise at 2, 8, 14 and 20 GHz (NF from 50 Ω, NFmin, Rn, complex Sopt): npn13G2 Nx = 1 as a cell and as the PDK's part | ngspice `.sp` with noise on the kit's netlist: the compiled VBIC 1.3 with the kit cell's parameters | 0.1 % | 32 | 0.0003 % |
@@ -413,6 +421,15 @@ ngspice transient.
 > an even `ng` therefore gets the odd-`ng` areas, and its drain capacitance is off (6.6 % at `ng = 4`);
 > its currents are not affected. `VALIDATION` lists the row as a gap, and it passes once circuitRF
 > evaluates the `.if` per instance. The kit's MOSFET cells handle both cases.
+>
+> Two more gaps concern the RF MOSFETs. The PDK picks its RF model with a `.if` on `rfmode` too, which
+> circuitRF's import settles at `rfmode = 0`, so an imported MOSFET with `rfmode = 1` runs the plain model:
+> its S21 at 100 GHz is 34 % off. Use the kit's RF cells. And circuitRF's small-signal solution of PSP 103's
+> non-quasi-static (NQS) equations differs from ngspice's: the gate capacitance is 13 % low at 1 GHz, where
+> NQS should vanish (VACASK differs from both, ngspice's moves by 1.4 %). The RF cells therefore run
+> quasi-static by default (`nqs = 0`): exact against the PDK's RF model with NQS off, and within 2 % (S11)
+> and 4 % (S21) of the full model at 100 GHz, where the plain MOSFET is 25 % and 34 % off. The `nqs = 1` row
+> is a gap until circuitRF's NQS matches.
 >
 > Two more gaps are in circuitRF itself (1.11.3 to 1.11.8). The first is its ngspice and VACASK routes
 > (`Solver=ngspice` or `vacask` on an analysis); simulate kit cells with circuitRF's own engine, as the

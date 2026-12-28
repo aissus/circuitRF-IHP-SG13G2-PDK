@@ -24,7 +24,8 @@ libs.tech/verilog-a/r3_cmc folder unchanged (models/va/r3_cmc/, with its LICENSE
 models/osdi/r3_cmc.va, which sets the PDK's compile option and includes it.
 
 They also hold the PSP 103 compiled model, the PDK's psp103.osdi and the PDK's psp103.va compiled for
-each platform, which the MOS cells run. PSP was
+each platform, which the MOS cells run, and its NQS module, the PDK's psp103_nqs.osdi and psp103_nqs.va
+compiled the same way, which the RF MOS cells run. PSP was
 developed by NXP Semiconductors, Delft University of Technology and CEA, and is distributed under
 the statement below:
 
@@ -65,8 +66,8 @@ the statement below:
                                   200.6.2 (JUNCAP), 2021/04/21
 
 The built kit and the release archives also hold the PSP 103 source, the PDK's libs.tech/verilog-a/psp103
-folder unchanged (models/va/psp103/), and models/osdi/psp103.va, which sets the PDK's compile option and
-includes it. Its releasenotesPSP103.8.2.txt carries the statement above, as its third condition requires
+folder unchanged (models/va/psp103/), and models/osdi/psp103.va and psp103_nqs.va, which set the PDK's
+compile option and include it. Its releasenotesPSP103.8.2.txt carries the statement above, as its third condition requires
 of a redistribution of source code; the PDK's changes are listed in its Changelog.
 
 The HBT cells run the VBIC 1.3 compiled model. This repository (osdi/<platform>/: vbic_1p3_5t.osdi,

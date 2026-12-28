@@ -9,6 +9,7 @@ One cell per device, parameterised like the PDK subcircuit it comes from:
   rsil, rppd, rhigh             w, l (and b), m, corner, T, trise
   cap_cmim                      w, l, corner, T
   sg13_{lv,hv}_{nmos,pmos}      w, l, ng, m, corner, T, trise, pre_layout
+  sg13_{lv,hv}_rf_{nmos,pmos}   the same at rfmode 1: the PDK's RF cards (PSP 103 NQS)
 
 Every model parameter is written as the PDK's own expression, translated to
 circuitRF syntax, so the cell scales with its parameters exactly as the PDK
@@ -251,11 +252,14 @@ def symbol(path, kind, ports):
 # carry the PCell's names (Nx, le, w, l, b, ng), so they reach it as they are.
 BJT, RES, MOS = {'c': 'C', 'b': 'B', 'e': 'E', 'bn': ''}, {'1': 'PLUS0', '2': 'MINUS0', 'bn': ''}, \
     {'d': 'D', 'g': 'G', 's': 'S', 'b': ''}
+RFMOS = {'d': 'D', 'g': 'G', 's': 'S', 'b': 'TIE'}              # the RF PCells' guard ring is the bulk
 LAYOUT = {'npn13G2': ('npn13G2', BJT), 'npn13G2l': ('npn13G2L', BJT), 'npn13G2v': ('npn13G2V', BJT),
           'rsil': ('rsil', RES), 'rppd': ('rppd', RES), 'rhigh': ('rhigh', RES),
           'cap_cmim': ('cmim', {'PLUS': 'PLUS', 'MINUS': 'MINUS'}),
           'sg13_lv_nmos': ('nmos', MOS), 'sg13_lv_pmos': ('pmos', MOS),
-          'sg13_hv_nmos': ('nmosHV', MOS), 'sg13_hv_pmos': ('pmosHV', MOS)}
+          'sg13_hv_nmos': ('nmosHV', MOS), 'sg13_hv_pmos': ('pmosHV', MOS),
+          'sg13_lv_rf_nmos': ('rfnmos', RFMOS), 'sg13_lv_rf_pmos': ('rfpmos', RFMOS),
+          'sg13_hv_rf_nmos': ('rfnmosHV', RFMOS), 'sg13_hv_rf_pmos': ('rfpmosHV', RFMOS)}
 # The devices made of SPICE primitives (native_cell). IHP's ESD PCell names no pins, and pnpMPA's emitter, base and
 # collector are its PLUS, MINUS and TIE; the antenna diodes pin only their diffusion (the cathode of dantenna, the
 # anode of dpantenna); the taps pin nothing.
@@ -619,10 +623,17 @@ MOS_GEO = [('asx', f'{ODD}?{WG}*(z1+((ng-1)/2)*z2):{WG}*(2*z1+max(0,(ng-2)/2)*z2
 
 
 def mos_cell(lib, osdi_dir, mod, parm, cornerlib, name):
-    """A PDK MOSFET (sg13g2_mos*_mod.lib): its PSP 103 card on the PDK's psp103.osdi, the subckt's geometry."""
-    hdr = next(l for l in mod if l.lower().startswith('.subckt %s ' % name))
+    """A PDK MOSFET (sg13g2_mos*_mod.lib): its PSP 103 card on the PDK's psp103.osdi, the subckt's geometry.
+    An RF cell (sg13_lv_rf_nmos, ...) is the PDK's subckt at rfmode=1: the same geometry, the _psp_rf card on
+    psp103_nqs.osdi (PSP 103 with non-quasi-static channel charge), whose expressions add the gate, bulk, well
+    and junction resistances by rfmode. Its nqs (default 0) scales the card's swnqs: circuitRF's small-signal
+    solution of PSP 103's NQS equations differs from ngspice's (the gate capacitance 13 % low at 1 GHz, where
+    NQS should vanish), so the RF cells run quasi-static unless asked."""
+    rf = '_rf_' in name
+    pdk = name.replace('_rf_', '_')
+    hdr = next(l for l in mod if l.lower().startswith('.subckt %s ' % pdk))
     ports, sp = [t for t in hdr.split()[2:] if '=' not in t], dict(assignments(hdr))
-    _, card = model_card(parm, name.replace('sg13_', 'sg13g2_') + '_psp')
+    _, card = model_card(parm, pdk.replace('sg13_', 'sg13g2_') + ('_psp_rf' if rf else '_psp'))
     wanted = {w.lower() for _, v in card for w in re.findall(r'[A-Za-z_]\w*', v)}
     cvars = corner_vars(cornerlib, 'mos', wanted, ('tt', 'ff', 'ss'))
     names = {n.lower(): v for l in mod if l.lower().startswith('.param') for n, v in assignments(l[6:])}
@@ -631,18 +642,22 @@ def mos_cell(lib, osdi_dir, mod, parm, cornerlib, name):
     sheet = Sheet(name)
     terminals(sheet, ports, -1400, -300)
     var = [(n, tr(v)) for n, v in cvars.items()] + [(n, tr(sp[n])) for n in ('z1', 'z2', 'wmin')] + MOS_GEO
+    var += [('rfmode', '1')] if rf else []
     sheet.comp('VAR1', 'Var', -1400, -1400, [par(n, v) for n, v in var])
     # circuitRF names PSP's parameters as the module does, in capitals; level only picks ngspice's model.
     # The instance's DTA (trise, plus T: DEVICE_TEMP) replaces the card's, as the PDK's instance does.
-    params = [('Model', 'PSP103VA')] + [(k.upper(), tr(v)) for k, v in card if k.lower() not in ('level', 'dta')]
+    params = [('Model', 'PSPNQS103VA' if rf else 'PSP103VA')] + \
+        [(k.upper(), f'nqs*({tr(v)})' if rf and k.lower() == 'swnqs' else tr(v))
+         for k, v in card if k.lower() not in ('level', 'dta')]
     params += [('W', 'w'), ('L', 'l'), ('NF', 'ng'), ('MULT', 'm'), ('AS', 'asx'), ('AD', 'adx'), ('PS', 'psx'),
                ('PD', 'pdx'), ('DTA', 'trise+' + DEVICE_TEMP), ('NGCON', '2'), ('DELVTO', '0'), ('FACTUO', '1')]
-    verilog_a(sheet, 0, 0, os.path.join(osdi_dir, 'psp103.osdi'), ports, params)
+    verilog_a(sheet, 0, 0, os.path.join(osdi_dir, 'psp103_nqs.osdi' if rf else 'psp103.osdi'), ports, params)
     user = [('w', tr(sp['w']), True), ('l', tr(sp['l']), True), ('ng', sp['ng'], True), ('m', sp['m'], False),
             ('corner', '0', False), ('T', '27', False), ('trise', sp['trise'], False),
-            ('pre_layout', sp['pre_layout'], False)]
+            ('pre_layout', sp['pre_layout'], False)] + ([('nqs', '0', False)] if rf else [])
     limits = card_limits(card)
-    write_cell(lib, name, ports, user, sheet, 'mos', MOS_DOC.format(name=name, limits=limits), Limits=limits)
+    write_cell(lib, name, ports, user, sheet, 'mos', (RFMOS_DOC if rf else MOS_DOC).format(name=name, pdk=pdk,
+               limits=limits), Limits=limits)
 
 
 MOS_DOC = """# {name}
@@ -666,6 +681,42 @@ They are the PDK card's vgs_max, vgd_max, vgb_max, vds_max, vdb_max and
 vsb_max, each bounding both signs, as circuitRF imports a card's ratings.
 circuitRF checks every instance against them on each run, warns when one is
 exceeded, and writes LimitPeak and LimitMargin.
+
+Terminals: d, g, s, b. Generated by ihp2crf.py; do not edit, regenerate.
+"""
+RFMOS_DOC = """# {name}
+
+IHP SG13G2 {pdk} at rfmode 1 (`sg13g2_mos*_mod.lib`), the PDK's RF model:
+the `_psp_rf` card on PSP 103.6 with non-quasi-static channel charge (the
+PDK's psp103_nqs.osdi, module PSPNQS103VA). Beside the plain card it has the
+gate resistance (rshg, rgo), the bulk and well resistances (rbulko, rwello),
+the junction resistances (rjunso, rjundo), NQS (swnqs 5) and the RF overlap
+and fringe terms, all as the PDK scales them with w, l and ng. Use it for a
+MOS at RF and mmWave (LNA, switch, mixer, PA): the plain cell has none of
+these resistances, so its input match, fmax and noise read optimistic there.
+DC is the same as the plain cell's.
+
+NQS is off by default (nqs 0): circuitRF's small-signal solution of PSP
+103's NQS equations differs from ngspice's, by 13 % in the gate capacitance
+at 1 GHz, where NQS should vanish. Quasi-static, the cell is exact against
+the PDK's RF model with NQS off, and within 2 % (S11) and 4 % (S21) of the
+full model in ngspice at 100 GHz (w 10 um, ng 4), where the plain cell's S21
+is 34 % off. nqs 1 is the PDK's swnqs 5.
+
+| Parameter | Meaning |
+|---|---|
+| w, l | total gate width and length, m |
+| ng | gate fingers |
+| m | parallel devices |
+| corner | 0 tt, 1 ff, 2 ss (cornerMOS*.lib) |
+| T | ambient temperature, degC (PDK default 27) |
+| trise | temperature offset, K |
+| pre_layout | 1 pre-layout (PDK default), 0 post-layout |
+| nqs | 0 quasi-static (default), 1 the PDK's NQS (swnqs 5) |
+
+Device limits (the cell's `Limits`): `{limits}`.
+
+Layout: IHP's RF PCell, its guard ring the bulk pin (TIE).
 
 Terminals: d, g, s, b. Generated by ihp2crf.py; do not edit, regenerate.
 """
@@ -897,6 +948,7 @@ built-in VBIC. `VALIDATION` checks those parts too (the rows marked pdk://).
 | cap_cmim | MIM capacitor | w, l, corner, T |
 | sg13_lv_nmos, sg13_lv_pmos | 1.2 V MOSFETs | w, l, ng, m, corner, T, trise, pre_layout |
 | sg13_hv_nmos, sg13_hv_pmos | 3.3 V MOSFETs | w, l, ng, m, corner, T, trise, pre_layout |
+| sg13_lv_rf_nmos, sg13_lv_rf_pmos, sg13_hv_rf_nmos, sg13_hv_rf_pmos | the same at rfmode 1: the PDK's RF cards (gate, bulk and junction resistances; PSP 103 NQS, off unless nqs=1) | w, l, ng, m, corner, T, trise, pre_layout, nqs |
 | npn13G2_5t, npn13G2l_5t, npn13G2v_5t | the HBTs with their thermal node t as a terminal | as the HBT |
 | diodevdd_2kv, diodevdd_4kv, diodevss_2kv, diodevss_4kv | ESD diodes, PAD to VDD or VSS | m, T |
 | dantenna, dpantenna | antenna diodes | w, l, T |
@@ -1009,7 +1061,7 @@ def main():
     for v in ('lv', 'hv'):
         lib = [logical_lines(read(os.path.join(m, f))) for f in
                ('sg13g2_mos%s_mod.lib' % v, 'sg13g2_mos%s_parm.lib' % v, 'cornerMOS%s.lib' % v)]
-        for t in ('nmos', 'pmos'):
+        for t in ('nmos', 'pmos', 'rf_nmos', 'rf_pmos'):
             mos_cell(a.out, a.osdi, *lib, 'sg13_%s_%s' % (v, t))
     make_tech(a.pdk, os.path.join(a.out, 'tech', 'IHP_SG13G2.ctech'))
     commit = open(os.path.join(a.pdk, 'COMMIT')).read().strip() if os.path.exists(os.path.join(a.pdk, 'COMMIT')) else '?'

@@ -160,6 +160,7 @@ Changing a value in the schematic and running Update Layout again redraws that p
 |---|---|---|
 | An HBT | `npn13G2`, `npn13G2l`, `npn13G2v` | **IHP_SG13G2** in the Workspace panel |
 | A MOSFET | `sg13_lv_nmos`, `sg13_lv_pmos` (1.2 V), `sg13_hv_nmos`, `sg13_hv_pmos` (3.3 V) | the same |
+| A MOSFET at RF or mmWave (gate, bulk and junction resistances) | `sg13_lv_rf_nmos`, `sg13_lv_rf_pmos`, `sg13_hv_rf_nmos`, `sg13_hv_rf_pmos` | the same |
 | A resistor or MIM capacitor | `rsil`, `rppd`, `rhigh`, `cap_cmim` | the same |
 | An inductor, diode, pad or other PDK device | the PDK's parts | the Library panel, after **Import ▸ PDK…** |
 | Layout | the same kit cells, drawn as IHP's PCells | **Update Layout from Schematic** (section 4) |

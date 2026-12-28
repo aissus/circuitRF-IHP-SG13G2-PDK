@@ -22,6 +22,7 @@ Open `examples/.cws` with File ▸ Open Workspace in circuitRF 1.11.8 or newer, 
 | `Resistors` | rsil, rppd and rhigh (10 µm wide) at the wcs corner: V/I from 0 to 10 V | Qucs-S `resistors` |
 | `MIM_Cap` | cap_cmim 70 × 70 µm: C and Q from 100 kHz to 300 GHz | Qucs-S `ac_mim_cap` |
 | `HBT_fT_fmax` | npn13G2 fT and fmax against VBE at VCE = 1.5 V, for Nx = 1, 2, 4, 8, 10 | |
+| `MOS_RF_fT_fmax` | sg13_lv_nmos and sg13_lv_rf_nmos side by side: fT and fmax against VGS at VDS = 1.2 V | |
 | `HBT_Ic` | the same bias network and Nx × VBE grid at DC: Ic, and Jc = Ic/Nx, the x-axis of the Jc plot | |
 | `HBT_Loadpull` | npn13G2 (Nx=8) load-pull at 50 GHz: Pout and PAE contours at 1 dB compression | |
 | `CE_10GHz_HB` | npn13G2 common emitter at 10 GHz: an HB drive sweep, with Pout, Gt, H2 and H3 measured | |
@@ -46,6 +47,7 @@ From the repository's top folder:
   circuitrf sparam MIM_Cap/schematic/MIM_Cap.csch -o results/MIM_Cap.npy &&
   circuitrf hb HBT_Ic/schematic/HBT_Ic.csch -a SW0 -o results/HBT_Ic.npy &&
   circuitrf hb HBT_fT_fmax/schematic/HBT_fT_fmax.csch -a SW0 -o results/HBT_fT_fmax.npy &&
+  circuitrf hb MOS_RF_fT_fmax/schematic/MOS_RF_fT_fmax.csch -a SW1 -o results/MOS_RF_fT_fmax.npy &&
   circuitrf hb CE_10GHz_HB/schematic/CE_10GHz_HB.csch -a SW -o results/CE_10GHz_HB.npy &&
   circuitrf lp HBT_Loadpull/schematic/HBT_Loadpull.csch -o results/HBT_Loadpull.npy &&
   circuitrf hb HBT_Noise/schematic/HBT_Noise.csch -a SW0 -o results/HBT_Noise.npy &&
@@ -65,6 +67,7 @@ plot autoscales to all its traces, and a marker reads the curves where it matter
 | `Resistors` | each resistor's V/I at 5 V |
 | `MIM_Cap` | C and Q at 1 GHz |
 | `HBT_fT_fmax` | every Nx at VBE = 0.94 V (the peak), and m2 at the peak Jc |
+| `MOS_RF_fT_fmax` | both cells at VGS = 1.075 V, the RF cell's peak fmax |
 | `inductor_TB` | L and Q of every solver at 10 GHz |
 | `HBT_Noise` | NFmin at 20 GHz |
 | `VCO_PhaseNoise` | the phase noise at 1 MHz from the carrier |
@@ -127,6 +130,24 @@ The display has two plots, with fT solid and fmax dashed, one colour per Nx:
 Markers m1 and m2 read every trace at the same x. Drag one and all ten values in its box follow.
 
 ![fT and fmax](../docs/images/white/HBT_fT_fmax.png)
+
+### The MOSFET's RF model
+
+`MOS_RF_fT_fmax` runs the same measurement on two copies of a 1.2 V NMOS, w = 10 µm, l = 0.13 µm, ng = 4,
+at VDS = 1.2 V: the plain cell `sg13_lv_nmos` (ports 1 and 2) and the RF cell `sg13_lv_rf_nmos` (ports 3 and
+4), the PDK's RF model with its gate, bulk and junction resistances. It sweeps VGS from 0.3 to 1.2 V (SW1)
+at f0 = 20 GHz.
+
+| At VGS = 1.075 V | fT (GHz) | fmax (GHz) |
+|---|---|---|
+| plain cell | 93.0 | 263.2 |
+| RF cell | 92.2 | 111.2 |
+| the PDK's full RF model (NQS on) in ngspice | 91.1 | 111.1 |
+
+fT barely moves, but the gate resistance cuts fmax by more than half, so a mmWave design on the plain cell
+reads its gain and input match optimistic. ngspice running the PDK's subcircuits gives the bench's numbers to
+the digits shown, plain and RF (NQS off, as the cell runs). fT keeps rising to 96 GHz at VGS = 1.2 V; fmax
+peaks at 1.075 to 1.1 V.
 
 ## Noise parameters
 

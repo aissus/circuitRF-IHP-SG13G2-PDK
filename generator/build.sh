@@ -20,10 +20,10 @@ rm -rf "$K".prev* 2>/dev/null || true
 trap 'echo "kit build FAILED; the previous kit is kept" >&2; rm -rf "$K"; [ -e "$P" ] && mv "$P" "$K"' ERR
 
 mkdir -p "$K/models/osdi" "$K/models/ihp"
-# The compact models the cells run: CMC R3 and PSP 103, the PDK's own builds, and VBIC 1.3, compiled here by
-# build-vbic.sh (with harmonicaRF's devices); and the same built for each platform (osdi/<platform>/, made by
-# build-osdi.sh), which circuitRF loads first.
-cp "$PDKPATH"/libs.tech/ngspice/osdi/{r3_cmc,psp103}.osdi "$K/models/osdi/"
+# The compact models the cells run: CMC R3 and PSP 103 (and PSP 103 NQS, the RF cells'), the PDK's own builds,
+# and VBIC 1.3, compiled here by build-vbic.sh (with harmonicaRF's devices); and the same built for each
+# platform (osdi/<platform>/, made by build-osdi.sh), which circuitRF loads first.
+cp "$PDKPATH"/libs.tech/ngspice/osdi/{r3_cmc,psp103,psp103_nqs}.osdi "$K/models/osdi/"
 (cd "$PDKPATH/libs.tech/verilog-a" && sha256sum --quiet -c "$S/../osdi/SOURCES") ||
     { echo "the PDK's PSP 103, R3 or HBT source differs from osdi/SOURCES: rerun generator/build-osdi.sh" >&2; false; }
 cp -r "$S"/../osdi/*/ "$K/models/osdi/"
@@ -37,6 +37,8 @@ for m in psp103 r3_cmc; do
     printf '%s\n' "// the PDK's $m.va as the PDK builds $m.osdi (libs.tech/verilog-a/openvaf-compile-va.sh)" \
         '`define __NGSPICE__' "\`include \"../va/$m/$m.va\"" > "$K/models/osdi/$m.va"
 done
+printf '%s\n' "// the PDK's psp103_nqs.va as the PDK builds psp103_nqs.osdi (libs.tech/verilog-a/openvaf-compile-va.sh)" \
+    '`define __NGSPICE__' '`include "../va/psp103/psp103_nqs.va"' > "$K/models/osdi/psp103_nqs.va"
 for d in npn13G2 npn13G2l npn13G2v; do for n in 1 2 4 8; do
     python3 "$S/ihp2va.py" "$M/sg13g2_hbt_mod.lib" $d --nx $n \
         --cornerlib "$M/cornerHBT.lib" -o "$K/models/ihp/${d}_nx$n.va"

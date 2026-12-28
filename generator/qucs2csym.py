@@ -4,7 +4,9 @@
   qucs2csym.py <lib.lib> <Component> <out.csym>
   qucs2csym.py --kit <kitdir> [libs...]     every kit cell that has a Qucs-S
                                              component of the same name gets its
-                                             symbol (default: the PDK's user_lib)
+                                             symbol (default: the PDK's user_lib);
+                                             an RF MOS cell (sg13_lv_rf_nmos) gets
+                                             its plain cell's (sg13_lv_nmos)
 
 Qucs-S draws on a 10-unit grid with y down; circuitRF symbols use a 100-unit
 grid, also y down, so every coordinate is scaled by 10. A <.PortSym x y n>
@@ -84,9 +86,10 @@ def main():
         found = {name: body for lib in libs for name, body in components(lib)}
         for cell in sorted(os.listdir(kit)):
             ccell = os.path.join(kit, cell, '.ccell')
-            if not os.path.exists(ccell) or cell not in found:
+            body = found.get(cell) or found.get(cell.replace('_rf_', '_'))
+            if not os.path.exists(ccell) or not body:
                 continue
-            sym = convert(found[cell])
+            sym = convert(body)
             terms = [t['Name'] for t in json.load(open(ccell))['Terminals']]
             got = [p['Name'] for p in sym['Pins']]
             if len(got) != len(terms):           # never ship a symbol whose pins do not match

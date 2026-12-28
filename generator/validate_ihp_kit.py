@@ -10,8 +10,9 @@ devices, Nx, le, corners and temperature. Resistors: R over w, l, b and
 corners. MIM capacitor: C at 1 GHz. Small-signal noise (NF, NFmin, Rn, Sopt)
 of the HBT and the NMOS against ngspice's .sp with noise, and an HBT Colpitts
 oscillator against an ngspice transient; for the HBT, ngspice runs the same
-compiled VBIC 1.3 with the kit cell's parameters. Exit code 1 if anything is
-off by more than the tolerance.
+compiled VBIC 1.3 with the kit cell's parameters. The RF MOS cells: Id, and
+S-parameters and noise up to 100 GHz against the PDK's subckt at rfmode=1.
+Exit code 1 if anything is off by more than the tolerance.
 
 The same DC, MIM and noise cases also run on the PDK's own parts as circuitRF
 imports them (pdk://ihp-sg13g2/<part>, rows marked pdk://; the NMOS noise runs
@@ -32,7 +33,11 @@ NGSPICE_ROW = 'npn13G2 Nx=1 typ 27C VBE=0.8  Ic Solver=ngspice'
 # What circuitRF (its import, its ngspice route) does not yet do, by row: a gap, not a failure, while it is off.
 GAPS = {'pdk:// sg13_lv_nmos w=1e-05 l=1.3e-07 ng=4 mos_tt  C':
         "the PDK picks a MOS's source/drain areas with .if on ng, which circuitRF's import settles once, at ng=1",
-        NGSPICE_ROW: "the ngspice route wires a Verilog-A device to the wrong nets and gives its temperature in degrees C"}
+        NGSPICE_ROW: "the ngspice route wires a Verilog-A device to the wrong nets and gives its temperature in degrees C",
+        'pdk:// sg13_lv_nmos w=1e-05 l=1.3e-07 ng=4 rfmode=1 SP 100 GHz  S21':
+        "the PDK picks a MOS's RF card with .if on rfmode, which circuitRF's import settles once, at rfmode=0",
+        'sg13_lv_rf_nmos w=1e-05 l=1.3e-07 ng=4 nqs=1 SP 100 GHz  S21':
+        "circuitRF's small-signal solution of PSP 103's NQS equations differs from ngspice's (RF MOS cells: nqs=0)"}
 
 
 def cell_pins(kit, cell):
@@ -257,10 +262,15 @@ def run(kit, ws, pws):
                  ('sg13_lv_pmos', {'w': 1e-6, 'l': 0.13e-6, 'ng': 1}), ('sg13_lv_pmos', {'w': 4e-6, 'l': 0.5e-6, 'ng': 2, 'corner': 2}),
                  ('sg13_hv_nmos', {'w': 1e-6, 'l': 0.45e-6, 'ng': 1}), ('sg13_hv_nmos', {'w': 4e-6, 'l': 0.45e-6, 'ng': 2, 'corner': 1}),
                  ('sg13_hv_pmos', {'w': 1e-6, 'l': 0.4e-6, 'ng': 1}), ('sg13_hv_pmos', {'w': 4e-6, 'l': 0.4e-6, 'ng': 2, 'corner': 2})]
+    # the RF cells: the PDK's subckt at rfmode=1 in ngspice; circuitRF's import cannot pick that card (GAPS)
+    mos_cases += [('sg13_lv_rf_nmos', {'w': 10e-6, 'l': 0.13e-6, 'ng': 4}), ('sg13_lv_rf_pmos', {'w': 4e-6, 'l': 0.13e-6, 'ng': 2}),
+                  ('sg13_hv_rf_nmos', {'w': 4e-6, 'l': 0.45e-6, 'ng': 2}),
+                  ('sg13_hv_rf_pmos', {'w': 4e-6, 'l': 0.4e-6, 'ng': 2, 'corner': 2})]
     for cell, p in mos_cases:
         sg, vdd, fam = (-1 if 'pmos' in cell else 1), (1.2 if '_lv_' in cell else 3.3), cell[5:7]
         corner = p.get('corner', 0)
         inst = ' '.join(f'{k}={v}' for k, v in p.items() if k != 'corner')
+        rf = ' rfmode=1' if '_rf_' in cell else ''
         for vgs, vds in ((vdd / 2, vdd), (vdd, 0.1)):
             def ex(s, vgs=vgs, vds=vds):
                 vsource(s, 1000, 'ng', sg * vgs, 'IG'); vsource(s, 2000, 'nd', sg * vds, 'ID')
@@ -268,10 +278,12 @@ def run(kit, ws, pws):
                       [{"Type": "dc", "Name": "DC1", "Enabled": True}], ex)
             got = currents(crf('dc', b))['ID']
             ref = ngspice([f'* {cell}', f'.lib cornerMOS{fam}.lib mos_{("tt", "ff", "ss")[corner]}',
-                           f'VG g 0 {sg * vgs}', f'VD d 0 {sg * vds}', f'X1 d g 0 0 {cell} {inst}',
+                           f'VG g 0 {sg * vgs}', f'VD d 0 {sg * vds}', f'X1 d g 0 0 {cell.replace("_rf_", "_")} {inst}{rf}',
                            '.control', 'op', 'print -i(VD)', '.endc'])
             check(f'{cell} {inst} {("tt", "ff", "ss")[corner]} VGS={vgs:g} VDS={vds:g}  Id', got,
                   ref['-i(vd)'].real, 0.01, rows, 1e-9)
+            if rf:
+                continue
             q(corner, 27, f'.lib cornerMOS{fam}.lib mos_{("tt", "ff", "ss")[corner]}', cell,
               {k: v for k, v in p.items() if k != 'corner'}, ['nd', 'ng', '0', '0'], {'ng': sg * vgs, 'nd': sg * vds},
               [(f'{cell} {inst} {("tt", "ff", "ss")[corner]} VGS={vgs:g} VDS={vds:g}  Id', 'nd',
@@ -319,6 +331,7 @@ def run(kit, ws, pws):
     extras(kit, ws, rows)
     hb(kit, ws, rows)
     noise(kit, ws, pws, rows)
+    rf_mos(kit, ws, pws, rows)
     osc(kit, ws, rows)
     return rows
 
@@ -406,6 +419,72 @@ def extras(kit, ws, rows):
             {'nb': 0.88, 'nc': 1.5}, ['nc', 'nb'], 0.02, 10e-9)
 
 
+def sparams_from_s2p(path):
+    """(f in Hz, [S11, S21, S12, S22]) per row of a two-port Touchstone file's network block."""
+    opt = next(l for l in open(path) if l.startswith('#')).upper().split()
+    hz = next({'HZ': 1, 'KHZ': 1e3, 'MHZ': 1e6, 'GHZ': 1e9}[t] for t in opt if t in ('HZ', 'KHZ', 'MHZ', 'GHZ'))
+    cx = (lambda a, b: complex(a, b)) if 'RI' in opt else \
+        (lambda a, b: cmath.rect(10 ** (a / 20) if 'DB' in opt else a, math.radians(b)))
+    v = [[float(x) for x in l.split('!')[0].split()] for l in open(path) if l.strip() and l[0] not in '!#']
+    return [(x[0] * hz, [cx(x[1 + 2 * k], x[2 + 2 * k]) for k in range(4)]) for x in v if len(x) == 9]
+
+
+def rf_mos(kit, ws, pws, rows):
+    """The RF MOS cells between two 50-ohm ports through ideal bias tees (gate port 1, drain port 2), 1 to
+    100 GHz at 16.85 C: S11 and S21 of each, and the noise parameters of the 1.2 V NMOS, against ngspice's
+    .sp with donoise on the PDK's subckt at rfmode=1 (the same compiled PSP 103 NQS), its card's swnqs set
+    to 0 as the cells' default nqs=0 does. Two gaps: the 1.2 V NMOS at nqs=1 against the PDK's full model,
+    and the PDK's own part at rfmode=1 as circuitRF imports it (pdk://), whose .if on rfmode circuitRF's
+    import settles once, giving it the plain card. Errors are complex: |got - ref| / |ref|."""
+    f = (1e9, 34e9, 67e9, 100e9)
+    ports = ['Vp1 p1 0 dc 0 ac 1 portnum 1 z0 50', 'Vp2 p2 0 dc 0 ac 0 portnum 2 z0 50']
+    tees = lambda vg, vd: ['C1 p1 nb 1u', 'L1 nb sb 1u', f'VB sb 0 {vg}', 'C2 p2 nc 1u', 'L2 sc nc 1u', f'VC sc 0 {vd}']
+    crf_tees = lambda vg, vd: ['Port:P1 p1 0 Num=1 Z=50 Ohm', 'Port:P2 p2 0 Num=2 Z=50 Ohm',
+                               'C:CB1 p1 nb C=1 uF', 'L:LB1 nb sb L=1 uH', f'Vdc:VB sb 0 Vdc={vg} V',
+                               'C:CB2 nc p2 C=1 uF', 'L:LC nc sc L=1 uH', f'Vdc:VC sc 0 Vdc={vd} V']
+    sp = f'analysis SP1 type=sparam start=1 stop=100 npts={len(f)} Unit=GHz Noise=yes'
+    cases = [('sg13_lv_rf_nmos', {'w': 10e-6, 'l': 0.13e-6, 'ng': 4}, 0.6, 1.2),
+             ('sg13_lv_rf_pmos', {'w': 10e-6, 'l': 0.13e-6, 'ng': 4}, -0.6, -1.2),
+             ('sg13_hv_rf_nmos', {'w': 10e-6, 'l': 0.45e-6, 'ng': 4}, 1.5, 3.0),
+             ('sg13_hv_rf_pmos', {'w': 10e-6, 'l': 0.4e-6, 'ng': 4}, -1.5, -3.0)]
+    cx = lambda tag, got, ref: rows.append((tag, abs(got), abs(ref), abs(got - ref) / abs(ref), abs(got - ref) <= 1e-3 * abs(ref)))
+    with tempfile.TemporaryDirectory() as t:
+        for cell, p, vg, vd in cases:
+            pdk, fam = cell.replace('_rf_', '_'), cell[5:7]
+            inst = ' '.join(f'{k}={v}' for k, v in p.items())
+            b = bench(ws, kit, cell, dict(p, T=16.85), {'d': 'nc', 'g': 'nb', 's': '0', 'b': '0'}, [])
+            crf('netlist', b, '-o', f'{t}/k.cnl')
+            open(f'{t}/k.cnl', 'a').write('\n' + '\n'.join(crf_tees(vg, vd) + [sp]) + '\n')
+            crf('sparam', f'{t}/k.cnl', '-o', f'{t}/k.s2p', '--set', 'temp=16.85')
+            deck = [f'* {cell}', f'.lib cornerMOS{fam}.lib mos_tt', '.temp 16.85',
+                    f'X1 nc nb 0 0 {pdk} {inst} rfmode=1'] + ports + tees(vg, vd)
+            card = 'x1:' + pdk.replace('sg13_', 'sg13g2_') + '_psp_rf'
+            ng = ngspice_sp(deck, f, [f'altermod {card} swnqs=0'])
+            got = sparams_from_s2p(f'{t}/k.s2p')
+            if [round(g[0]) for g in got] != [round(x) for x in f]:
+                raise RuntimeError(f'{cell}: S-parameters at {[g[0] for g in got]} Hz, not at {f}')
+            for k, (fk, s) in enumerate(got):
+                for name, i in (('S11', 0), ('S21', 1)):
+                    cx(f'{cell} {inst} SP {fk / 1e9:g} GHz  {name}', s[i], ng[f's_{name[1]}_{name[2]}'][k])
+            if cell == 'sg13_lv_rf_nmos':
+                for k, (fk, nfmin, gopt, rn, r) in enumerate(noise_from_snp(f'{t}/k.s2p')):
+                    tag = f'{cell} {inst} SP noise {fk / 1e9:g} GHz'
+                    check(tag + '  NFmin dB', nfmin, ng['nfmin'][k].real, 1e-3, rows)
+                    check(tag + '  Rn ohm', rn * r, ng['rn'][k].real, 1e-3, rows)
+                    cx(tag + '  Sopt', gopt, ng['sopt'][k])
+                ref100 = ngspice_sp(deck, f)['s_2_1'][-1]        # the PDK's full model: NQS on
+                b = bench(ws, kit, cell, dict(p, T=16.85, nqs=1), {'d': 'nc', 'g': 'nb', 's': '0', 'b': '0'}, [])
+                crf('netlist', b, '-o', f'{t}/q.cnl')
+                open(f'{t}/q.cnl', 'a').write('\n' + '\n'.join(crf_tees(vg, vd) + [sp]) + '\n')
+                crf('sparam', f'{t}/q.cnl', '-o', f'{t}/q.s2p', '--set', 'temp=16.85')
+                cx(f'{cell} {inst} nqs=1 SP 100 GHz  S21', sparams_from_s2p(f'{t}/q.s2p')[-1][1][1], ref100)
+        # the PDK's own part at rfmode=1, as circuitRF imports it
+        pdk_bench(pws, 'RF_nmos', {'.lib cornerMOSlv.lib mos_tt'},
+                  [('sg13_lv_nmos', {'w': 1e-5, 'l': 1.3e-7, 'ng': 4, 'rfmode': 1}, ['nc', 'nb', '0', '0'], crf_tees(0.6, 1.2))],
+                  sp, 'sparam', '-o', f'{t}/p.s2p', '--set', 'temp=16.85')
+        cx('pdk:// sg13_lv_nmos w=1e-05 l=1.3e-07 ng=4 rfmode=1 SP 100 GHz  S21', sparams_from_s2p(f'{t}/p.s2p')[-1][1][1], ref100)
+
+
 def osc(kit, ws, rows):
     """The VCO_PhaseNoise example's circuit (npn13G2 Nx=4 common-base Colpitts, 1 nH and 4 ohm tank,
     each MIM capacitor as its 436.2 fF and 55 mOhm): circuitRF's oscillator analysis against an ngspice
@@ -448,11 +527,12 @@ def noise_from_snp(path):
     return [(f * hz, nf, cmath.rect(m, math.radians(a)), rn, r) for f, nf, m, a, rn in (x for x in v if len(x) == 5)]
 
 
-def ngspice_sp(lines, f):
-    """ngspice's .sp with donoise on lines at the frequencies f: NF, NFmin (dB), Rn (ohm) and SOpt."""
+def ngspice_sp(lines, f, pre=()):
+    """ngspice's .sp with donoise on lines at the frequencies f: NF, NFmin (dB), Rn (ohm) and SOpt. pre: control
+    commands before it."""
     n = len(f)
     with tempfile.TemporaryDirectory() as t:
-        open(f'{t}/n.cir', 'w').write('\n'.join(lines + ['.control', f'sp lin {n} {f[0]:g} {f[-1]:g} 1',
+        open(f'{t}/n.cir', 'w').write('\n'.join(lines + ['.control', *pre, f'sp lin {n} {f[0]:g} {f[-1]:g} 1',
                                                          'set filetype=ascii', 'write o.raw all', '.endc', '.end']) + '\n')
         subprocess.run(['ngspice', '-b', 'n.cir'], capture_output=True, cwd=t)
         txt = open(f'{t}/o.raw').read()
