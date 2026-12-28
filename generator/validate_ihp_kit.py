@@ -43,7 +43,8 @@ GAPS = {'pdk:// sg13_lv_nmos w=1e-05 l=1.3e-07 ng=4 mos_tt  C':
         "circuitRF's small-signal solution of PSP 103's NQS equations differs from ngspice's (RF MOS cells: nqs=0)"}
 # Below threshold every current in a one-device bench is under 1 uA, and circuitRF's native DC stops once the
 # residual is under 1e-6 A in all: the drain's probe can keep the current of the first Newton step (about the
-# VGS=0 leakage). Each such row is a gap, the same in the GAPS sense, until circuitRF converges on more than that.
+# VGS=0 leakage). The DC rows are gaps until circuitRF converges on more than that; the same benches as a 1 ps
+# transient, whose operating point converges per row on ITol = 1e-12 A, check the cells themselves.
 SUBVT = [('sg13_lv_nmos', {'w': 1e-6, 'l': 0.13e-6, 'ng': 1}, (0.2, 0.3), 1.2),
          ('sg13_lv_pmos', {'w': 1e-6, 'l': 0.13e-6, 'ng': 1}, (0.2, 0.3), 1.2),
          ('sg13_hv_nmos', {'w': 1e-6, 'l': 0.45e-6, 'ng': 1}, (0.4, 0.55), 3.3),
@@ -52,6 +53,8 @@ SUBVT_LABEL = '{} {} tt VGS={:g} VDS={:g}  Id below threshold'
 GAPS.update({SUBVT_LABEL.format(c, ' '.join(f'{k}={v}' for k, v in p.items()), vgs, vds):
              "circuitRF's native DC stops on a 1e-6 A residual, so a bench whose currents are all under 1 uA can read "
              "an unsolved current" for c, p, vg, vds in SUBVT for vgs in vg})
+# The 3.3 V NMOS at VGS = 0.55 V draws 0.37 uA, and its DC solves (circuitRF 1.11.8): a row that reads right
+del GAPS[SUBVT_LABEL.format('sg13_hv_nmos', 'w=1e-06 l=4.5e-07 ng=1', 0.55, 3.3)]
 
 
 def cell_pins(kit, cell):
@@ -310,17 +313,22 @@ def run(kit, ws, pws):
               {k: v for k, v in p.items() if k != 'corner'}, ['nd', 'ng', '0', '0'], {'ng': sg * vgs, 'nd': sg * vds},
               [(f'{cell} {inst} {MOSC[corner]} VGS={vgs:g} VDS={vds:g}  Id', 'nd',
                 ref['-i(vd)'].real, 0.01, 1e-9, same)])
-    # ---- MOSFETs below threshold: Id against ngspice, 1 % with no floor (rows in GAPS while circuitRF's DC is loose)
+    # ---- MOSFETs below threshold: Id against ngspice, 1 % with no floor, from DC (rows in GAPS while circuitRF's
+    # DC is loose) and from the operating point of a 1 ps transient (the drain current at Stop, as tran prints it)
+    tran = {"Type": "tran", "Name": "TR1", "Enabled": True, "TranStop": "1p", "TranStep": "1p"}
     for cell, p, vgs_list, vds in SUBVT:
         sg, fam, inst = (-1 if 'pmos' in cell else 1), cell[5:7], ' '.join(f'{k}={v}' for k, v in p.items())
         for vgs in vgs_list:
             def ex(s, vgs=vgs):
                 vsource(s, 1000, 'ng', sg * vgs, 'IG'); vsource(s, 2000, 'nd', sg * vds, 'ID')
-            b = bench(ws, kit, cell, p, {'d': 'nd', 'g': 'ng', 's': '0', 'b': '0'},
-                      [{"Type": "dc", "Name": "DC1", "Enabled": True}], ex)
             ref = ngspice([f'* {cell}', f'.lib cornerMOS{fam}.lib mos_tt', f'VG g 0 {sg * vgs}', f'VD d 0 {sg * vds}',
-                           f'X1 d g 0 0 {cell} {inst}', '.control', 'op', 'print -i(VD)', '.endc'])
-            check(SUBVT_LABEL.format(cell, inst, vgs, vds), currents(crf('dc', b))['ID'], ref['-i(vd)'].real, 0.01, rows)
+                           f'X1 d g 0 0 {cell} {inst}', '.control', 'op', 'print -i(VD)', '.endc'])['-i(vd)'].real
+            label = SUBVT_LABEL.format(cell, inst, vgs, vds)
+            nets = {'d': 'nd', 'g': 'ng', 's': '0', 'b': '0'}
+            check(label, currents(crf('dc', bench(ws, kit, cell, p, nets, [{"Type": "dc", "Name": "DC1",
+                                                                            "Enabled": True}], ex)))['ID'], ref, 0.01, rows)
+            out = crf('tran', bench(ws, kit, cell, p, nets, [tran], ex))
+            check(label + ' tran', float(re.search(r'^\s*ID\s+(\S+)\s', out, re.M)[1]), ref, 0.01, rows)
     # ---- C at 1 GHz from S11: the MIM capacitor, and the MOS drain (its junction and overlap
     # capacitance, from the subckt's geometry formulas, for odd and even ng)
     caps = [('cap_cmim', p, {'PLUS': 'n1', 'MINUS': '0'}, lib('cap', p.get('corner', 0)))

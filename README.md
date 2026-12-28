@@ -529,8 +529,14 @@ ngspice transient.
 > and the 3.3 V cells do the same below threshold. A bench with any current above 1 µA (a bias network, a
 > second device, a resistor to a supply) keeps the solver iterating and reads correctly. The DC line circuitRF
 > prints gives the residual: when it is not far below the smallest current you read, that current is not
-> solved. `VALIDATION` has eight subthreshold rows (LV and HV, NMOS and PMOS) as gaps, which turn into `ok`
-> once circuitRF converges on more than the 1 µA total.
+> solved. To read such a bench, run it as a transient of one step (`analysis TR1 type=tran Stop=1p Step=1p`):
+> its operating point converges on each current to 1e-12 A, and the currents it prints at Stop are the DC
+> ones (the LV NMOS at VGS = 0.3 V: 9.7993e-8 A, ngspice 9.7992e-8 A). AC, S-parameter and noise runs are
+> not affected in such a bench, since the device is evaluated at the right voltages (gm at VGS = 0.3 V:
+> 2.6934e-6 S, ngspice 2.6935e-6 S). `VALIDATION` has eight subthreshold rows (LV and HV, NMOS and PMOS)
+> from DC, seven of them gaps that turn into `ok` once circuitRF converges on more than the 1 µA total (the
+> 3.3 V NMOS at VGS = 0.55 V, 0.37 µA, solves already), and the same eight from the one-step transient, which
+> pass within 0.11 %.
 >
 > The third is `bondpad`, which draws circuitRF's own BONDPAD ([Layout](#layout-ihps-pcells)).
 >

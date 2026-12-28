@@ -438,8 +438,9 @@ Server behaviour to expect:
   error is under 1e-6 A, so a bench where ideal sources fix every node and all currents are under 1 µA can read
   an unsolved current (a MOSFET below threshold reads its VGS = 0 leakage, 2.46e-10 A for the LV NMOS 1/0.13 µm
   at any VGS up to 0.35 V). Check the residual on the `DC: converged ... residual` line against the current you
-  read; put any current above 1 µA in the same bench (a second device or a bias network) and it reads right.
-  Circuits with resistors to the supply were correct in every case tried.
+  read. To read such a bench, run it as a one-step transient (`type=tran Stop=1p Step=1p`) and take the
+  currents at Stop: its operating point converges per current to 1e-12 A. AC/SP/noise in the same bench and
+  circuits with resistors to the supply were correct in every case tried.
 - **`bondpad` draws circuitRF's pad, not IHP's:** circuitRF 1.11.1 and newer give a built-in PCell precedence
   over a kit's of the same name (case-insensitive), so IHP's `bondpad` draws circuitRF's own BONDPAD
   (100 × 100 µm, other layers). `PCELLS` lists it as the one known gap in circuitRF.
