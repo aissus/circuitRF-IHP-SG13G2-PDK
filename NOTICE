@@ -99,5 +99,15 @@ and so the compiled model, also include:
   Systems Initiative Inc. ... Verbatim copies of the material in this Annex may be used and distributed
   without restriction."
 
-The kit's own builds of PSP 103, R3 and VBIC are compiled with OpenVAF-reloaded (GPL-3.0), whose output
-carries none of its code. The Windows builds are linked with MSVC, so they hold no GCC runtime.
+The varactor cell runs mosvar 1.3, the PDK's mosvar.osdi and the PDK's mosvar.va compiled for each platform
+(osdi/<platform>/). The built kit and the release archives also hold its source, the PDK's
+libs.tech/verilog-a/mosvar folder unchanged (models/va/mosvar/), and models/osdi/mosvar.va, which sets the
+PDK's compile option and includes it. mosvar.va states: "(c) Copyright 2008, All Rights Reserved, Arizona
+State University and Freescale Semiconductor" and "(c) Copyright 2015, All Rights Reserved, Silicon
+Integration Initiative, Inc.", and that ASU and Si2 grant the right to modify, copy and redistribute it, on
+condition that the code itself is not charged for, that its developers are acknowledged in the product's
+documentation, that government restrictions on redistribution and export are obeyed, and that its copyright
+notices are reproduced on every copy; its source, which travels unchanged, carries the full text.
+
+The kit's own builds of PSP 103, R3, mosvar and VBIC are compiled with OpenVAF-reloaded (GPL-3.0), whose
+output carries none of its code. The Windows builds are linked with MSVC, so they hold no GCC runtime.

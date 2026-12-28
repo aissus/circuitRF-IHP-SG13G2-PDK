@@ -34,6 +34,7 @@ Open `examples/.cws` with File ▸ Open Workspace in circuitRF 1.11.8 or newer, 
 | `Mixer_24GHz` | npn13G2 Gilbert cell, RF 24 GHz, LO 22 GHz, IF 2 GHz: conversion gain, SSB NF, LO leakage and port match against LO power | |
 | `PA_24GHz_Loadpull` | the PA stage's core (2 × npn13G2 Nx=10 with RC feedback) load-pulled at 24 GHz: Pout and PAE contours at 1 dB compression | |
 | `PA_24GHz` | that core matched to the chosen load, with 2f0 traps: Pout, Gt and PAE against drive, S-parameters and µ | |
+| `VCO_Tuning` | a cross-coupled npn13G2 VCO tuned by sg13_hv_svaricap: frequency, amplitude and phase noise against the tuning voltage | |
 | `inductor` | a two-turn TopMetal2 inductor from IHP's PCell: its layout, its 3D view, and one EM setup per solver | IHP's `inductor2` PCell |
 | `inductor_TB` | the inductor's series L and Q from every EM run, side by side | |
 | `Kit_cells` | every kit cell, placed as in the PDK's Qucs-S symbol gallery, with the status of every Qucs-S component | Qucs-S `symbols.sch` |
@@ -59,10 +60,12 @@ From the repository's top folder:
   circuitrf hb HBT_Noise/schematic/HBT_Noise.csch -a SW0 -o results/HBT_Noise.npy &&
   circuitrf osc VCO_PhaseNoise/schematic/VCO_PhaseNoise.csch -o results/VCO_PhaseNoise.npy &&
   circuitrf yield mc DiffPair_MC/schematic/DiffPair_MC.csch -o results/DiffPair_MC.yield.npy &&
-  circuitrf yield corners DiffPair_MC/schematic/DiffPair_MC.csch -o results/DiffPair_MC.corners.npy'
+  circuitrf yield corners DiffPair_MC/schematic/DiffPair_MC.csch -o results/DiffPair_MC.corners.npy &&
+  circuitrf osc VCO_Tuning/schematic/VCO_Tuning.csch -o results/VCO_Tuning.npy'
 ```
 
-The longest run, the load-pull, takes about 20 s; the noise sweep and the oscillator take a few seconds each.
+The load-pull takes about 20 s; the noise sweep and the oscillator take a few seconds each. The tuning sweep,
+ten oscillator solves with phase noise, takes several minutes.
 Each verb runs the whole parametric sweep that wraps its analysis, and `-a <sweep>` names the sweep. In the
 GUI, press Simulate on a bench as usual.
 
@@ -82,6 +85,7 @@ plot autoscales to all its traces, and a marker reads the curves where it matter
 | `LNA_24GHz` | S21 and NF at 24 GHz |
 | `Mixer_24GHz` | Gc at PLO = −4 dBm |
 | `PA_24GHz` | S21 at 24 GHz |
+| `VCO_Tuning` | Fosc and the phase noise at 1 MHz at Vtune = 1.5 V |
 
 The three resistors share one axis. The pictures below are these displays, from `docs/make-figures.sh`, on white.
 
@@ -379,6 +383,63 @@ power and 9 points of PAE. The collector's peak VCE passes 1.6 V from −14 dBm 
 
 ![PA stage](../docs/images/white/PA_24GHz.png)
 ![PA core load-pull](../docs/images/white/PA_24GHz_Loadpull.png)
+
+## Tunable VCO
+
+`VCO_Tuning` is a differential cross-coupled oscillator on two npn13G2 (Nx = 2), tuned by one
+`sg13_hv_svaricap`:
+- the tank: 1 nH with 4 Ω of loss from VCC = 1.5 V to each collector;
+- the varactor: w = 9.74 µm, l = 0.3 µm, Nx = 10, with G1 and G2 on the two collectors and the well W at the
+  tuning voltage, so that V(G,W) = 1.5 V − Vtune. Across the tank the well is a virtual ground;
+- the cross-coupling: a `cap_cmim` of 14 × 14 µm (296 fF) from each collector to the other transistor's base,
+  with the bases at 1.2 V through 1 kΩ;
+- the tail: 560 Ω to ground (0.7 mA). With an ideal current source as the tail, the DC solve does not converge;
+- an OscProbe across the tank, between the collectors (`Mode=shunt`).
+
+Its oscillator analysis (`Fguess` = 12 GHz, `Aguess` = 0.8 V, `MaxHarm` = 7, phase noise from 1 kHz to
+100 MHz) runs inside a sweep of `Vtune` from 0 to 2.25 V in steps of 0.25 V:
+
+| Vtune, V | Fosc, GHz | Kvco, MHz/V | Fundamental across the tank, V | L(1 MHz), dBc/Hz |
+|---|---|---|---|---|
+| 0 | 11.246 | 155 | 0.651 | −102.3 |
+| 0.5 | 11.340 | 276 | 0.659 | −102.2 |
+| 1.0 | 11.561 | 770 | 0.680 | −102.1 |
+| 1.25 | 11.808 | 1381 | 0.702 | −101.9 |
+| 1.5 | 12.252 | 2187 | 0.739 | −101.4 |
+| 1.75 | 12.902 | 2683 | 0.793 | −101.5 |
+| 2.0 | 13.593 | 2529 | 0.855 | −101.4 |
+| 2.25 | 14.166 | 2291 | 0.906 | −101.5 |
+
+- **The tuning range** is 11.25 to 14.17 GHz: 2.92 GHz, or 23 % of its centre. Kvco is the local slope of
+  Fosc. It peaks at 2.7 GHz/V at Vtune = 1.75 V, where V(G,W) = −0.25 V, on the steepest part of the
+  varactor's C–V curve.
+- **The phase noise** falls at 20 dB per decade over the whole offset range, and at 1 MHz stays within 0.9 dB
+  across the tuning range. At Vtune = 1.5 V, 30 % of it comes from the two HBTs, 24 % from the varactor (9 %
+  from its well resistance), 20 % from the base resistors, 14 % from the tank's loss and 12 % from the tail
+  resistor (`PNpct`). The tuning voltage is an ideal source here; noise on it would add phase noise in
+  proportion to Kvco².
+- **Every point stays inside the device limits**, with a smallest margin of 0.42 V.
+- **Above Vtune = 2.25 V**, where V(G,W) falls below −0.75 V, circuitRF's harmonic-balance solve does not
+  converge: mosvar holds its inversion charge on an internal node with the PDK's time constant of 0.1 s.
+  The circuit itself still oscillates there: an ngspice transient finds 15.17 GHz at Vtune = 3 V.
+
+An ngspice transient of the same circuit gives an independent check: the PDK's own `sg13_hv_svaricap`
+subcircuit with its mosvar.osdi, the HBTs as the compiled VBIC 1.3 with the kit cell's parameters (as in the
+validation's oscillator row), and each MIM as 296.2 fF in series with 55 mΩ. It runs 30 ns in steps of
+0.1 ps and measures the frequency over 80 periods:
+
+| Vtune | circuitRF | ngspice transient | Difference |
+|---|---|---|---|
+| 0 V | 11.2464 GHz, 0.651 V | 11.2514 GHz, 0.650 V | −0.04 % in frequency, +0.2 % in amplitude |
+| 1.5 V | 12.2517 GHz, 0.739 V | 12.2564 GHz, 0.736 V | −0.04 %, +0.4 % |
+| 2.25 V | 14.1662 GHz, 0.906 V | 14.1776 GHz, 0.907 V | −0.08 %, −0.04 % |
+
+As for `VCO_PhaseNoise`, there is no open reference for the phase noise.
+
+The display shows Fosc, the phase noise at 1 MHz and the fundamental against Vtune, and L(f) at three
+tuning voltages.
+
+![Tunable VCO](../docs/images/white/VCO_Tuning.png)
 
 ## The other benches
 

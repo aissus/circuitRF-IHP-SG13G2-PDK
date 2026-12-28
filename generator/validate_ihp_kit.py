@@ -343,6 +343,7 @@ def run(kit, ws, pws):
     rf_mos(kit, ws, pws, rows)
     osc(kit, ws, rows)
     statistics(kit, ws, pws, rows)
+    varactor(kit, ws, rows)
     return rows
 
 
@@ -561,6 +562,11 @@ def statistics(kit, ws, pws, rows):
         vsource(s, 1000, 'nc', -1.0, 'IC'); vsource(s, 2000, 'ne', 0.75, 'IE')
     sch = lambda s: vsource(s, 1000, 'na', 0.3, 'IA')
     vpnp, vsch = ['VC c 0 -1.0', 'VE e 0 0.75'], ['VA a 0 0.3']
+    # the varactor: both gates on the port (0 V), the well at 1.5 V; its corner globals (sg13g2_hv_svaricap_*) are
+    # in the MOS HV corner file, its mismatch (each gate's w and l) in the PDK's *_mismatch sections
+    varn, vvar = {'G1': 'n1', 'W': 'nw', 'G2': 'n1', 'bn': '0'}, vcap + ['VW w 0 1.5']
+    def varx(s):
+        port(s); vsource(s, 2000, 'nw', 1.5, 'IW')
 
     # corner=-1: the cell reads the corner globals the workspace binds from the corner file chosen there
     follow = [('sg13_lv_nmos', nmos, mosn, mos, 'cornerMOSlv.lib', 'mos_sf', vmos(), mosx('sg13_lv_nmos', nmos), '-i(VD)', 'ID'),
@@ -584,6 +590,13 @@ def statistics(kit, ws, pws, rows):
     ref = ngspice(['* cap_cmim', '.lib cornerCAP.lib cap_wcs'] + vcap +
                   ['X1 n1 0 cap_cmim w=7e-6 l=7e-6', '.control', 'ac lin 1 1e9 1e9', 'print i(V1)', '.endc'])
     check('cap_cmim corner=-1, workspace cap_wcs  C', got, -ref['i(v1)'].imag / (2 * math.pi * 1e9), 0.01, rows)
+    b = select(bench(pws, kit, 'sg13_hv_svaricap', {'corner': -1}, varn, SP1, varx), 'cornerMOShv.lib', 'mos_ss')
+    with tempfile.TemporaryDirectory() as t:
+        crf('sparam', b, '-o', f'{t}/v.s1p')
+        got, = caps_from_snp(f'{t}/v.s1p')
+    ref = ngspice(['* svaricap', '.lib cornerMOShv.lib mos_ss'] + vvar +
+                  ['X1 n1 w n1 0 sg13_hv_svaricap', '.control', 'ac lin 1 1e9 1e9', 'print i(V1)', '.endc'])
+    check('sg13_hv_svaricap corner=-1, workspace mos_ss  C', got, -ref['i(v1)'].imag / (2 * math.pi * 1e9), 0.01, rows)
 
     # Monte Carlo: process (the PDK's *_stat section chosen in the workspace, corner=-1, mm_ok=0) and mismatch
     # (corner 0, mm_ok=1; ngspice: the *_mismatch section, mm_ok=1), each against ngspice's own over as many runs
@@ -615,7 +628,11 @@ def statistics(kit, ws, pws, rows):
         ('Ic', 'pnpMPA', {'corner': -1}, pnpn, pnp, ('cornerHBT.lib', 'hbt_typ_stat'),
          vpnp, 'X1 c 0 e pnpMPA', '-i(VC)', 'op', 'DC1.I("IC")', None, None),
         ('I', 'schottky_nbl1', {'corner': -1}, schn, sch, ('cornerDIO.lib', 'dio_tt_stat'),
-         vsch, 'X1 a 0 0 schottky_nbl1', '-i(VA)', 'op', 'DC1.I("IA")', None, None)]
+         vsch, 'X1 a 0 0 schottky_nbl1', '-i(VA)', 'op', 'DC1.I("IA")', None, None),
+        ('C', 'sg13_hv_svaricap', {'corner': -1, 'mm_ok': 0}, varn, varx, ('cornerMOShv.lib', 'mos_tt_stat'),
+         vvar, 'X1 n1 w n1 0 sg13_hv_svaricap', 'i(V1)', 'ac lin 1 1e9 1e9', None, lambda i: -cap_c(i), s2c),
+        ('C', 'sg13_hv_svaricap', {'mm_ok': 1}, varn, varx, ('cornerMOShv.lib', 'mos_tt_mismatch'),
+         vvar, 'X1 n1 w n1 0 sg13_hv_svaricap mm_ok=1', 'i(V1)', 'ac lin 1 1e9 1e9', None, lambda i: -cap_c(i), s2c)]
     for q, cell, p, nets, ex, (axis, sec), src, x, probe, an, goal, fng, fkit in cases:
         process = p.get('corner') == -1
         b = bench(pws if process else ws, kit, cell, p, nets, SP1 if goal is None else DC1, ex)
@@ -629,6 +646,56 @@ def statistics(kit, ws, pws, rows):
         tag = f'MC {cell} {" ".join(f"{k}={v}" for k, v in p.items())} {sec} N={N}'
         check(f'{tag}  mean {q}', mean(got), mean(ref), 0.02, rows)
         check(f'{tag}  sigma {q}', sd(got), sd(ref), 0.10, rows)
+
+
+def varactor(kit, ws, rows):
+    """sg13_hv_svaricap: C at 1 GHz and Q at 1 and 10 GHz from the admittance into one node, against an ngspice AC
+    run of the PDK's subckt: over V(G,W) with the well at 1.5 V, at the corners, a large size and 85 C, one gate
+    alone, and from the well (where the well-substrate diode shows). circuitRF feeds the port node's bias through
+    1 H behind a 1 uF block (a resistor would add its conductance, and the gate current would move the bias); in
+    ngspice the AC source carries it."""
+    g2 = {'G1': 'g', 'W': 'w', 'G2': 'g', 'bn': '0'}
+    cases = [({}, g2, {'g': 1.5 + v, 'w': 1.5}, 'g', f'G1+G2 V(G,W)={v:g}') for v in (-1.5, -0.5, 0, 0.5, 1.5)]
+    cases += [(p, g2, {'g': 1.5, 'w': 1.5}, 'g', 'G1+G2 V(G,W)=0') for p in
+              ({'corner': 1}, {'corner': 2}, {'Nx': 4, 'w': 9.74e-6, 'l': 0.8e-6}, {'T': 85})]
+    cases += [({}, {'G1': 'g', 'W': 'w', 'G2': 'g2', 'bn': '0'}, {'g': 1.5, 'g2': 1.5, 'w': 1.5}, 'g', 'G1 alone'),
+              ({}, {'G1': '0', 'W': 'w', 'G2': '0', 'bn': '0'}, {'w': 1.5}, 'w', 'W, gates at 0 V')]
+    for p, nets, dc, port, what in cases:
+        def ex(s):
+            for k, (n, v) in enumerate(dc.items()):
+                x = 1000 + 800 * k
+                s.comp(f'V{k}', 'Vdc', x, 2000, [par('Vdc', str(v), True)])
+                s.stub(x, 2200, 0, 100, '0')
+                s.stub(x, 1800, 0, -100, 'sf' if n == port else n)
+            s.two_pin('LF', 'Inductor', 4000, 2000, par('L', '1', True), 'sf', port)
+            s.two_pin('CB', 'Capacitor', 4500, 2000, par('C', '1e-6', True), 'p', port)
+            s.comp('P1', 'TermG', 5000, 2000, [par('Num', '1', True), par('Z', '50', True)])
+            s.stub(5000, 1800, 0, -100, 'p'); s.stub(5000, 2200, 0, 100, '0')
+        b = bench(ws, kit, 'sg13_hv_svaricap', p, nets,
+                  [{"Type": "sp", "Name": "SP1", "Enabled": True,
+                    "Sweeps": [{"StartExpr": "1", "StopExpr": "10", "NumPoints": 2, "Mode": "PointCount",
+                                "Kind": "Linear", "StartUnit": "GHz", "StopUnit": "GHz"}]}], ex)
+        with tempfile.TemporaryDirectory() as t:
+            crf('sparam', b, '-o', f'{t}/v.s1p')
+            fmt = next(l for l in open(f'{t}/v.s1p') if l.startswith('#')).upper()
+            got = []
+            for l in open(f'{t}/v.s1p'):
+                if l.strip() and l[0] not in '!#':
+                    f, a, c = map(float, l.split()[:3])
+                    s11 = complex(a, c) if ' RI' in fmt else cmath.rect(10 ** (a / 20) if ' DB' in fmt else a, math.radians(c))
+                    got.append((1 - s11) / (1 + s11) / 50)
+        corner, temp = p.get('corner', 0), p.get('T', 27)
+        inst = {'w': 3.74e-6, 'l': 3e-7, 'Nx': 1} | {k: v for k, v in p.items() if k not in ('corner', 'T')}
+        ref = ngspice([f'* svaricap', f'.lib cornerMOShv.lib mos_{("tt", "ff", "ss")[corner]}', f'.temp {temp}',
+                       f'X1 {" ".join(nets.values())} sg13_hv_svaricap ' + ' '.join(f'{k}={v}' for k, v in inst.items())] +
+                      [f'V1 {n} 0 dc {v} ac 1' if n == port else f'V{n} {n} 0 {v}' for n, v in dc.items()] +
+                      ['.control', 'ac lin 1 1e9 1e9', 'let y1 = -v1#branch', 'print y1',
+                       'ac lin 1 10e9 10e9', 'let y10 = -v1#branch', 'print y10', '.endc'])
+        tag = f'sg13_hv_svaricap {" ".join(f"{k}={v}" for k, v in p.items() if k != "corner")} ' \
+              f'{("tt", "ff", "ss")[corner]} {what}'.replace('  ', ' ')
+        check(tag + '  C 1 GHz', got[0].imag / (2 * math.pi * 1e9), ref['y1'].imag / (2 * math.pi * 1e9), 0.01, rows)
+        check(tag + '  Q 1 GHz', got[0].imag / got[0].real, ref['y1'].imag / ref['y1'].real, 0.01, rows)
+        check(tag + '  Q 10 GHz', got[1].imag / got[1].real, ref['y10'].imag / ref['y10'].real, 0.01, rows)
 
 
 def osc(kit, ws, rows):

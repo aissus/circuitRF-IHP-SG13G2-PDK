@@ -19,8 +19,9 @@ draw unmodified. The PDK's bipolar transistors are the exception, because they a
 built-in VBIC model, which circuitRF does not have. This kit compiles VBIC 1.3 and declares it to stand in,
 so that the imported HBTs simulate too. It also provides each device as a parameterised circuitRF cell
 that evaluates the PDK's own model expressions with compiled Verilog-A models (VBIC 1.3 for the HBTs,
-PSP 103 for the MOSFETs, with its NQS module for the RF MOSFETs, R3 (CMC) for the resistors) or circuitRF's own diode and bipolar models (the ESD and
-antenna diodes, the Schottky, pnpMPA), with IHP's Qucs-S symbols, corner and temperature
+PSP 103 for the MOSFETs, with its NQS module for the RF MOSFETs, R3 (CMC) for the resistors, mosvar 1.3 for
+the varactor) or circuitRF's own diode and bipolar models (the ESD and antenna diodes, the Schottky, pnpMPA),
+with IHP's Qucs-S symbols, corner and temperature
 parameters, and harmonicaRF devices. Every build validates the kit's cells and the PDK's imported parts
 against the PDK's models in ngspice and Xyce (DC, capacitance, harmonic balance, and S-parameters and noise for
 the RF MOSFETs), and circuitRF's noise and
@@ -43,16 +44,17 @@ cell's parameters; for the MOSFET, the PDK's PSP 103): 370 comparisons in all.
 | `schottky_nbl1` | Schottky diode | w, l, Nx, Ny, corner, T |
 | `pnpMPA` | vertical PNP | w, l, ac, corner, T |
 | `ntap1`, `ptap1` | well and substrate ties | R, w, l |
+| `sg13_hv_svaricap` | MOS varactor (3.3 V) | w, l, Nx, corner, T, trise |
 
 The corner parameter is 0 for typical, 1 for best case and 2 for worst case (MOSFETs: tt, ff, ss, then 3 sf and
-4 fs; the Schottky: tt, ff, ss), and -1 follows the workspace's corner
+4 fs; the varactor and the Schottky: tt, ff, ss), and -1 follows the workspace's corner
 ([Statistics and corners](#statistics-and-corners)). The diodes, the Schottky, pnpMPA and the taps are the PDK's ngspice diode, Gummel-Poon and R/C elements
 as circuitRF's own Diode, PNP, Resistor and Capacitor. Their capacitance matches the PDK exactly; circuitRF's
 diode has no high-injection knee (ikf) and no voltage factor on its recombination current, so a diode's
 forward current is within 5 % at moderate bias and higher than the PDK's at high current. Each cell's README
 names the card parameters it leaves out. A `_5t` HBT's fifth terminal is its thermal node: its voltage is the
-temperature rise in K, and wiring two of them together gives the two devices one temperature. The HBT and
-MOSFET cells carry the PDK cards' voltage ratings (vbe_max, vce_max, vgs_max, vds_max, ...) as device limits:
+temperature rise in K, and wiring two of them together gives the two devices one temperature. The HBT,
+MOSFET and varactor cells carry the PDK cards' voltage ratings (vbe_max, vce_max, vgs_max, vds_max, ...) as device limits:
 circuitRF warns when a run takes an instance past one and records how far (LimitPeak, LimitMargin). The
 resistors and the MIM capacitor state their R and C, which Component Parameters shows at the placed values
 without a simulation. The kit further provides:
@@ -64,8 +66,9 @@ without a simulation. The kit further provides:
 - **harmonicaRF devices**: the three HBTs compiled as single devices for harmonicaRF, circuitRF's
   interactive harmonic load-pull.
 - **Example workspace**: device characterisation benches (I-V, fT/fmax, load-pull, harmonic balance, noise
-  parameters and noise circles), a 10 GHz VCO with its phase noise, a two-turn inductor from IHP's
-  PCell, solved with four EM solvers, and two EM black-boxing examples.
+  parameters and noise circles), a 10 GHz VCO with its phase noise, a varactor-tuned VCO swept over its tuning
+  voltage, a two-turn inductor from IHP's PCell, solved with four EM solvers, and two EM black-boxing
+  examples.
 - **AI agent support**: instructions, a Claude Code skill and an MCP configuration, so that coding agents
   can design and simulate with the kit through circuitRF's MCP server.
 
@@ -102,6 +105,7 @@ counted here.
 | `sg13_hv_pmos` | yes | 3.3 V PMOS: PSP 103.6 | 7/7 |
 | `sg13_lv_nmos` | yes | 1.2 V NMOS: PSP 103.6 (the PDK's psp103.osdi) | 19/19 |
 | `sg13_lv_pmos` | yes | 1.2 V PMOS: PSP 103.6 | 10/10 |
+| `svaricap` | yes | MOS varactor (kit cell `sg13_hv_svaricap`): mosvar 1.3 (the PDK's mosvar.osdi), well and substrate network | 33/33 |
 | `sg13_lv_rf_nmos` | yes | 1.2 V NMOS on the PDK's RF model (the Qucs-S `sg13_lv_nmos` at rfmode 1): PSP 103 NQS | 22/22 |
 | `sg13_lv_rf_pmos` | yes | 1.2 V PMOS, RF model | 10/10 |
 | `sg13_hv_rf_nmos` | yes | 3.3 V NMOS, RF model | 10/10 |
@@ -114,7 +118,6 @@ counted here.
 | `isolbox` | no | isolation box, two ngspice diodes: not ported yet | - |
 | `nmoscl_2` | no | ESD clamp NMOS (PSP 103): not ported yet | - |
 | `nmoscl_4` | no | ESD clamp NMOS (PSP 103): not ported yet | - |
-| `svaricap` | no | MOS varicap (mosvar.osdi, bias-dependent well R): not ported yet | - |
 
 ### Statistics and corners
 
@@ -301,6 +304,7 @@ On circuitRF 1.11.8 three of the PDK's RF parts do not simulate as the PDK means
   `ng`, so the part gets the plain card, without the RF card's gate, bulk and well resistances and NQS. Use the kit's
   RF cells (`sg13_lv_rf_nmos` and the others) instead.
 - **Varicap:** `sg13_svaricap` is refused: its subcircuit sets `m` on a device whose cell does not declare it.
+  Use the kit cell `sg13_hv_svaricap` instead.
 - **ESD diodes:** `diodevss_2kv` is refused: circuitRF finds no cell `diodevss_mod`. Use the kit cells
   (`diodevdd_*`, `diodevss_*`) instead.
 

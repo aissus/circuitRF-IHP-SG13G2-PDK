@@ -20,19 +20,20 @@ rm -rf "$K".prev* 2>/dev/null || true
 trap 'echo "kit build FAILED; the previous kit is kept" >&2; rm -rf "$K"; [ -e "$P" ] && mv "$P" "$K"' ERR
 
 mkdir -p "$K/models/osdi" "$K/models/ihp"
-# The compact models the cells run: CMC R3 and PSP 103 (and PSP 103 NQS, the RF cells'), the PDK's own builds,
+# The compact models the cells run: CMC R3, PSP 103 (and PSP 103 NQS, the RF cells') and mosvar 1.3 (the varactor), the PDK's
+# own builds,
 # and VBIC 1.3, compiled here by build-vbic.sh (with harmonicaRF's devices); and the same built for each
 # platform (osdi/<platform>/, made by build-osdi.sh), which circuitRF loads first.
-cp "$PDKPATH"/libs.tech/ngspice/osdi/{r3_cmc,psp103,psp103_nqs}.osdi "$K/models/osdi/"
+cp "$PDKPATH"/libs.tech/ngspice/osdi/{r3_cmc,psp103,psp103_nqs,mosvar}.osdi "$K/models/osdi/"
 (cd "$PDKPATH/libs.tech/verilog-a" && sha256sum --quiet -c "$S/../osdi/SOURCES") ||
-    { echo "the PDK's PSP 103, R3 or HBT source differs from osdi/SOURCES: rerun generator/build-osdi.sh" >&2; false; }
+    { echo "the PDK's PSP 103, R3, mosvar or HBT source differs from osdi/SOURCES: rerun generator/build-osdi.sh" >&2; false; }
 cp -r "$S"/../osdi/*/ "$K/models/osdi/"
 # Each model's Verilog-A source beside its build, <name>.va, which circuitRF's VACASK route compiles instead of
-# loading the .osdi: the PDK's PSP 103 and R3 folders, unchanged (with the CMC statement and licence files that
-# must travel with the source, see NOTICE), in models/va/, and a wrapper with the PDK's compile option. The VBIC
-# sources come from build-vbic.sh.
+# loading the .osdi: the PDK's PSP 103, R3 and mosvar folders, unchanged (with the CMC statement and licence files
+# that must travel with the source, see NOTICE), in models/va/, and a wrapper with the PDK's compile option. The
+# VBIC sources come from build-vbic.sh.
 mkdir -p "$K/models/va"
-for m in psp103 r3_cmc; do
+for m in psp103 r3_cmc mosvar; do
     cp -r "$PDKPATH/libs.tech/verilog-a/$m" "$K/models/va/"
     printf '%s\n' "// the PDK's $m.va as the PDK builds $m.osdi (libs.tech/verilog-a/openvaf-compile-va.sh)" \
         '`define __NGSPICE__' "\`include \"../va/$m/$m.va\"" > "$K/models/osdi/$m.va"

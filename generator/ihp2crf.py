@@ -10,6 +10,7 @@ One cell per device, parameterised like the PDK subcircuit it comes from:
   cap_cmim                      w, l, corner, T, mm_ok
   sg13_{lv,hv}_{nmos,pmos}      w, l, ng, m, corner, T, trise, pre_layout, mm_ok
   sg13_{lv,hv}_rf_{nmos,pmos}   the same at rfmode 1: the PDK's RF cards (PSP 103 NQS), mm_ok, nqs
+  sg13_hv_svaricap              w, l, Nx, corner, T, trise, mm_ok
 
 Every model parameter is written as the PDK's own expression, translated to
 circuitRF syntax, so the cell scales with its parameters exactly as the PDK
@@ -184,12 +185,12 @@ class Sheet:
         json.dump(doc, open(path, 'w'), indent=1)
 
 
-def verilog_a(sheet, x, y, osdi, nets, params):
+def verilog_a(sheet, x, y, osdi, nets, params, inst='Q1'):
     """A VerilogA instance with every model terminal declared, pins labelled.
     Pin layout (circuitRF's generic device): (n+1)//2 on the left, the rest on the right."""
     n = len(nets)
     left = (n + 1) // 2
-    sheet.comp('Q1', 'VerilogA', x, y,
+    sheet.comp(inst, 'VerilogA', x, y,
                [par('File', osdi), par('Pins', str(n))] + [par(k, v) for k, v in params])
     for i, net in enumerate(nets):
         on_left, row = i < left, (i if i < left else i - left)
@@ -230,6 +231,11 @@ def symbol(path, kind, ports):
                  L(-40, 40, 0, 100), L(0, 100, 0, 200), L(0, 100, -26, 92), L(0, 100, -12, 76),
                  L(200, 0, 60, 0), T('bn', 70, -20), T('c', 10, -170), T('e', 10, 170), T('b', -190, -20),
                  L(200, -200, 120, -200), T('t', 130, -170)]
+    elif kind == 'var':        # two varactors G1 left and G2 right on the well W (top), bn bottom
+        pos = {'G1': (-200, 0), 'G2': (200, 0), 'W': (0, -200), 'bn': (0, 200)}
+        prims = [L(-200, 0, -60, 0), L(-60, -60, -60, 60), L(-30, -60, -30, 60), L(-30, 0, 30, 0),
+                 L(30, -60, 30, 60), L(60, -60, 60, 60), L(60, 0, 200, 0), L(0, 0, 0, -200), L(0, 200, 0, 120),
+                 T('G1', -190, -20), T('G2', 120, -20), T('W', 10, -170), T('bn', 10, 170)]
     elif kind == 'mos':        # d top, g left, s bottom, b right
         pos = {'d': (0, -200), 'g': (-200, 0), 's': (0, 200), 'b': (200, 0)}
         prims = [L(-200, 0, -60, 0), L(-60, -80, -60, 80), L(-30, -80, -30, 80), L(-30, -60, 0, -60),
@@ -264,7 +270,8 @@ LAYOUT = {'npn13G2': ('npn13G2', BJT), 'npn13G2l': ('npn13G2L', BJT), 'npn13G2v'
           'sg13_lv_nmos': ('nmos', MOS), 'sg13_lv_pmos': ('pmos', MOS),
           'sg13_hv_nmos': ('nmosHV', MOS), 'sg13_hv_pmos': ('pmosHV', MOS),
           'sg13_lv_rf_nmos': ('rfnmos', RFMOS), 'sg13_lv_rf_pmos': ('rfpmos', RFMOS),
-          'sg13_hv_rf_nmos': ('rfnmosHV', RFMOS), 'sg13_hv_rf_pmos': ('rfpmosHV', RFMOS)}
+          'sg13_hv_rf_nmos': ('rfnmosHV', RFMOS), 'sg13_hv_rf_pmos': ('rfpmosHV', RFMOS),
+          'sg13_hv_svaricap': ('SVaricap', {'G1': 'G1', 'W': 'W', 'G2': 'G2', 'bn': ''})}
 # The devices made of SPICE primitives (native_cell). IHP's ESD PCell names no pins, and pnpMPA's emitter, base and
 # collector are its PLUS, MINUS and TIE; the antenna diodes pin only their diffusion (the cathode of dantenna, the
 # anode of dpantenna); the taps pin nothing.
@@ -697,6 +704,101 @@ def mos_cell(lib, osdi_dir, mod, parm, cornerlib, mmlib, name):
                limits=limits), Limits=limits)
 
 
+def varactor_cell(lib, osdi_dir, lines, cornerlib, hv_parm, mmlib, name='sg13_hv_svaricap'):
+    """The PDK's MOS varactor (sg13g2_svaricaphv_mod.lib) element by element: two mosvar devices (the PDK's mosvar.osdi)
+    on one well, the well resistance, the well-substrate diode and its resistance, and the G1-G2 coupling. Each
+    device draws its own w and l mismatch, as sg13g2_svaricaphv_mod_mismatch.lib does, with sg13g2_moshv_mismatch.lib's
+    sigmas; its corner globals (sg13g2_hv_svaricap_*) follow the workspace's kit corner at corner=-1."""
+    ports, body = subckt(lines, name)
+    sp = [kv for l in body if l.lower().startswith('.param') for kv in assignments(l[6:])]
+    spd = {n.lower(): v for n, v in sp}
+    # The well resistance's bias terms (v(2, 4), sensed through the 0.1 mOhm rdummy1/rdummy2) are zero in the PDK; the
+    # cell drops them and the two sense resistors, and stops the build if the PDK ever gives them a value.
+    if any(float(spd[k]) for k in ('rwellvw', 'rwellwvw', 'rwellnxvw')):
+        raise ValueError(f'{name}: the well resistance depends on bias in this PDK; the kit cell does not model that')
+    _, card = model_card(lines, name)
+    wanted = {w.lower() for _, v in card for w in re.findall(r'[A-Za-z_]\w*', v)}
+    cvars = corner_vars(cornerlib, 'mos', wanted, ('tt', 'ff', 'ss'))
+    user = [('w', '3.74e-06', True), ('l', '3e-07', True), ('Nx', spd['nx'], True), ('corner', '0', False),
+            ('T', '27', False), ('trise', spd['trise'], False), ('mm_ok', '1', False)]
+    names = {n.lower(): n for n, _ in sp}
+    names.update({n.lower(): CRN + n for n in cvars})
+    names.update({u.lower(): u for u, _, _ in user})
+    names.update({'corner': 'corner', 't': 'T'})
+    tr = lambda e: translate(re.sub(r'v\(\s*2\s*,\s*4\s*\)', '0', e), names)
+    sheet = Sheet(name)
+    terminals(sheet, ports, -1400, -300)
+    skip = {u.lower() for u, _, _ in user} | {'mm_ok', 'ic_'}      # ic_ only picks the .if branch, kept by subckt()
+    var = corner_locals(cvars, tr) + [(n, tr(v)) for n, v in sp if n.lower() not in skip]
+    sheet.comp('VAR1', 'Var', -1400, -1400, [par(n, v) for n, v in var])
+    # PSP's parameters are capitals in mosvar.va too. level only picks ngspice's model; TYPE is the module's default
+    # (-1, n-type), dropped because circuitRF reads a TYPE as its own type selector on its ngspice and VACASK routes.
+    mpar = [(k.upper(), tr(v)) for k, v in card if k.lower() not in ('level', 'type')]
+    dio = {k.lower(): tr(v) for k, v in model_card(lines, 'dsubw')[1]}
+    x, y = 800, 0
+    for l in body:
+        t = l.split()
+        el = t[0][0].upper()
+        kv = dict((k.lower(), v) for k, v in assignments(l))
+        if el == 'N':                                   # a mosvar device: g, bi, b
+            mm = lambda k, v: 'agauss(%s, %s, %s)' % (tr(v), tr(mmlib['sg13g2_hv_svaricap_d%s_mm' % k]), MM_OK)
+            ip = [('m' if k == 'm' else k.upper(), mm(k, v) if k in ('w', 'l') else
+                   tr(v) + ('+' + DEVICE_TEMP if k == 'dta' else '')) for k, v in assignments(l.split(t[4], 1)[1])]
+            verilog_a(sheet, 0, y, os.path.join(osdi_dir, 'mosvar.osdi'), t[1:4], mpar + ip, inst=t[0])
+            y += 1000
+        elif el in 'RC' and not {'2', '4'} & set(t[1:3]):
+            sheet.two_pin(t[0], 'Resistor' if el == 'R' else 'Capacitor', x, 0, par(el, tr(kv[el.lower()]), True),
+                          t[1], t[2])
+            x += 400
+        elif el == 'D':
+            # circuitRF's diode has no sidewall terms: the PDK's diode is its area diode and its perimeter
+            # (sidewall) diode side by side, at the cell's T, with ngspice's TNOM and EG.
+            a, pj = tr(kv['area']), tr(kv['pj'])
+            for k, (i_s, n, cj, vj, m) in enumerate(((f"{dio['is']}*({a})", dio['n'], f"{dio['cjo']}*({a})", dio['vj'], dio['m']),
+                                                     (f"{dio['jsw']}*({pj})", dio['ns'], f"{dio['cjp']}*({pj})", dio['php'], dio['mjsw']))):
+                sheet.comp(t[0] + 'ap'[k], 'Diode', x, 0, [par('Is', i_s), par('N', n), par('Cj0', cj), par('Vj', vj),
+                                                          par('M', m), par('Fc', dio['fc']), par('Temp', 'T'),
+                                                          par('Tnom', '27'), par('Eg', '1.11')])
+                sheet.stub(x, -200, 0, -100, t[1]); sheet.stub(x, 200, 0, 100, t[2])
+                x += 400
+    # The PDK states no ratings for the varactor; it is built on the 3.3 V gate oxide, so the cell carries the
+    # HV PMOS card's gate-to-bulk rating (its bulk is the same n-well) for each gate against the well.
+    _, pcard = model_card(hv_parm, 'sg13g2_hv_pmos_psp')
+    vgb = dict((k.lower(), v) for k, v in pcard)['vgb_max']
+    limits = ' '.join(f'V{g}W_max={vgb} V V{g}W_min=-{vgb} V' for g in ('G1', 'G2'))
+    write_cell(lib, name, ports, user, sheet, 'var', VAR_DOC.format(name=name, limits=limits), Limits=limits)
+
+
+VAR_DOC = """# {name}
+
+IHP SG13G2 MOS varactor as in the PDK (`sg13g2_svaricaphv_mod.lib`): two
+accumulation-mode MOS varactors, G1 and G2, on one n-well W, each the PDK's
+mosvar 1.3 card on the PDK's mosvar.osdi, with the subckt's well resistance,
+well-to-substrate diode and substrate resistance, and the coupling between the
+two gates. The capacitance is set by V(G,W): tune it from the well.
+
+| Parameter | Meaning |
+|---|---|
+| w | gate width, m (layout: 3.74u or 9.74u) |
+| l | gate length, m (layout: 0.3u or 0.8u) |
+| Nx | gate columns, 1 to 10 |
+| corner | 0 tt, 1 ff, 2 ss (cornerMOShv.lib); -1 the workspace's kit corner (a `_stat` section there: process Monte Carlo) |
+| mm_ok | 1 mismatch draws (w, l of each gate) in a Monte Carlo trial (kit default; the PDK's 0), 0 none |
+| T | ambient temperature, degC (PDK default 27) |
+| trise | temperature offset of the varactors, K |
+
+The defaults are the PCell's (w 3.74u, l 0.3u). The well-to-substrate diode is
+written as two circuitRF diodes, its area and its sidewall part.
+
+Device limits (the cell's `Limits`): `{limits}`.
+The PDK states none for the varactor; these are the HV PMOS card's vgb_max
+(the same 3.3 V gate oxide over n-well), each bounding both signs.
+
+Terminals: G1, W (well), G2, bn (substrate). Generated by ihp2crf.py; do not
+edit, regenerate.
+"""
+
+
 MOS_DOC = """# {name}
 
 IHP SG13G2 {name} as in the PDK (`sg13g2_mos*_mod.lib`, rfmode 0): PSP 103.6
@@ -997,10 +1099,12 @@ built-in VBIC. `VALIDATION` checks those parts too (the rows marked pdk://).
 | schottky_nbl1 | Schottky diode | w, l, Nx, Ny, corner, T |
 | pnpMPA | vertical PNP | w, l, ac, corner, T |
 | ntap1, ptap1 | well and substrate ties | R, w, l |
+| sg13_hv_svaricap | MOS varactor (mosvar 1.3) | w, l, Nx, corner, T, trise, mm_ok |
 
 The HBT and MOSFET cells carry the PDK cards' voltage ratings (vbe_max, vce_max, vgs_max, vds_max, ...) as
 device limits, each bounding both signs: circuitRF warns when a run takes an instance past one and writes
-LimitPeak and LimitMargin. The resistors and the MIM capacitor state their R and C as estimates, which
+LimitPeak and LimitMargin. The varactor, for which the PDK states no rating, carries the HV PMOS card's
+vgb_max for each gate against the well. The resistors and the MIM capacitor state their R and C as estimates, which
 Component Parameters shows at the placed values without a simulation.
 
 The diodes, the Schottky, pnpMPA and the taps are the PDK's ngspice diode, Gummel-Poon and R/C elements as
@@ -1008,7 +1112,7 @@ circuitRF's own Diode, PNP, Resistor and Capacitor; each cell's README names the
 not read (a diode's high-injection knee, temperature coefficients), which matter only at high forward current
 or away from 27 degC.
 
-corner: 0 typ, 1 bcs, 2 wcs (MOSFETs: 0 tt, 1 ff, 2 ss, 3 sf, 4 fs; the Schottky: 0 tt, 1 ff, 2 ss). T in degC (27 is the PDK's nominal; circuitRF's
+corner: 0 typ, 1 bcs, 2 wcs (MOSFETs: 0 tt, 1 ff, 2 ss, 3 sf, 4 fs; the varactor and the Schottky: 0 tt, 1 ff, 2 ss). T in degC (27 is the PDK's nominal; circuitRF's
 own default would be 26.85). Lengths in metres, as in the PDK.
 
 **Statistics.** Every cell also takes corner=-1 and mm_ok. With corner=-1 a cell follows the workspace's kit
@@ -1137,6 +1241,10 @@ def main():
                  if l.lower().startswith('.param') for n, val in assignments(l[6:])}
         for t in ('nmos', 'pmos', 'rf_nmos', 'rf_pmos'):
             mos_cell(a.out, a.osdi, *lib, mmlib, 'sg13_%s_%s' % (v, t))
+    varactor_cell(a.out, a.osdi, logical_lines(read(os.path.join(m, 'sg13g2_svaricaphv_mod.lib'))),
+                  *[logical_lines(read(os.path.join(m, f))) for f in ('cornerMOShv.lib', 'sg13g2_moshv_parm.lib')],
+                  {n.lower(): val for l in logical_lines(read(os.path.join(m, 'sg13g2_moshv_mismatch.lib')))
+                   if l.lower().startswith('.param') for n, val in assignments(l[6:])})
     make_tech(a.pdk, os.path.join(a.out, 'tech', 'IHP_SG13G2.ctech'))
     commit = open(os.path.join(a.pdk, 'COMMIT')).read().strip() if os.path.exists(os.path.join(a.pdk, 'COMMIT')) else '?'
     open(os.path.join(a.out, 'README.md'), 'w').write(KIT_DOC.format(commit=commit))

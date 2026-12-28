@@ -1,0 +1,335 @@
+{
+ "FormatVersion": 2,
+ "SelectedDataSource": "VCO_Tuning.npy",
+ "SourceAliases": {
+  "VCO_Tuning.npy": "VCO_Tuning"
+ },
+ "ActiveTabIndex": 0,
+ "Tabs": [
+  {
+   "Name": "VCO_Tuning",
+   "Plots": [
+    {
+     "Left": 0,
+     "Top": 0,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "Hz",
+     "CustomTitle": "Oscillation frequency",
+     "CustomTitleOn": true,
+     "CustomYLabel": "Hz",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "Vtune, V",
+     "CustomXLabelOn": true,
+     "Legend": "Inside",
+     "Traces": [
+      {
+       "SourcePath": "VCO_Tuning.npy",
+       "CubeName": "OSC1.Fosc",
+       "CubeSlice": [
+        {
+         "AxisName": "Vtune",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "Fosc",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": [
+        {
+         "Name": "m1",
+         "Index": 6,
+         "Freq": 1.5,
+         "FreqUnits": "Hz",
+         "InfoBoxX": 230,
+         "InfoBoxY": 45,
+         "PositionStaticX": 1.5,
+         "SnappedToCurve": true
+        }
+       ]
+      }
+     ],
+     "Axes": {
+      "AutoscaleX": true,
+      "AutoscaleY": true,
+      "AutoscaleRightY": true,
+      "AutoscaleMag": true,
+      "WindowX": 0,
+      "WindowY": 0,
+      "WindowWidth": 0,
+      "WindowHeight": 500,
+      "WindowSecondaryX": 0,
+      "WindowSecondaryY": 0,
+      "WindowSecondaryWidth": 0,
+      "WindowSecondaryHeight": 0,
+      "XScale": "Linear"
+     }
+    },
+    {
+     "Left": 780,
+     "Top": 0,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "Hz",
+     "CustomTitle": "Phase noise at 1 MHz from the carrier",
+     "CustomTitleOn": true,
+     "CustomYLabel": "dBc/Hz",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "Vtune, V",
+     "CustomXLabelOn": true,
+     "Legend": "Inside",
+     "Traces": [
+      {
+       "SourcePath": "VCO_Tuning.npy",
+       "CubeName": "OSC1.PN",
+       "CubeSlice": [
+        {
+         "AxisName": "Vtune",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "offset",
+         "Role": "PinToIndex",
+         "Index": 30,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "L(1 MHz)",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": [
+        {
+         "Name": "m1",
+         "Index": 6,
+         "Freq": 1.5,
+         "FreqUnits": "Hz",
+         "InfoBoxX": 1010,
+         "InfoBoxY": 45,
+         "PositionStaticX": 1.5,
+         "SnappedToCurve": true
+        }
+       ]
+      }
+     ],
+     "Axes": {
+      "AutoscaleX": true,
+      "AutoscaleY": true,
+      "AutoscaleRightY": true,
+      "AutoscaleMag": true,
+      "WindowX": 0,
+      "WindowY": 0,
+      "WindowWidth": 0,
+      "WindowHeight": 500,
+      "WindowSecondaryX": 0,
+      "WindowSecondaryY": 0,
+      "WindowSecondaryWidth": 0,
+      "WindowSecondaryHeight": 0,
+      "XScale": "Linear"
+     }
+    },
+    {
+     "Left": 0,
+     "Top": 460,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "Hz",
+     "CustomTitle": "Fundamental across the tank",
+     "CustomTitleOn": true,
+     "CustomYLabel": "V",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "Vtune, V",
+     "CustomXLabelOn": true,
+     "Legend": "Inside",
+     "Traces": [
+      {
+       "SourcePath": "VCO_Tuning.npy",
+       "CubeName": "OSC1.Aosc",
+       "CubeSlice": [
+        {
+         "AxisName": "Vtune",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "Aosc",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 1,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      }
+     ],
+     "Axes": {
+      "AutoscaleX": true,
+      "AutoscaleY": true,
+      "AutoscaleRightY": true,
+      "AutoscaleMag": true,
+      "WindowX": 0,
+      "WindowY": 0,
+      "WindowWidth": 0,
+      "WindowHeight": 500,
+      "WindowSecondaryX": 0,
+      "WindowSecondaryY": 0,
+      "WindowSecondaryWidth": 0,
+      "WindowSecondaryHeight": 0,
+      "XScale": "Linear"
+     }
+    },
+    {
+     "Left": 780,
+     "Top": 460,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "Hz",
+     "CustomTitle": "Phase noise against offset",
+     "CustomTitleOn": true,
+     "CustomYLabel": "dBc/Hz",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "offset, Hz",
+     "CustomXLabelOn": true,
+     "Legend": "Inside",
+     "Traces": [
+      {
+       "SourcePath": "VCO_Tuning.npy",
+       "CubeName": "OSC1.PN",
+       "CubeSlice": [
+        {
+         "AxisName": "Vtune",
+         "Role": "PinToIndex",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "offset",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "Vtune = 0 V",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      },
+      {
+       "SourcePath": "VCO_Tuning.npy",
+       "CubeName": "OSC1.PN",
+       "CubeSlice": [
+        {
+         "AxisName": "Vtune",
+         "Role": "PinToIndex",
+         "Index": 4,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "offset",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "Vtune = 1 V",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 1,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      },
+      {
+       "SourcePath": "VCO_Tuning.npy",
+       "CubeName": "OSC1.PN",
+       "CubeSlice": [
+        {
+         "AxisName": "Vtune",
+         "Role": "PinToIndex",
+         "Index": 9,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "offset",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "Vtune = 2.25 V",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 9,
+        "LineType": "Dashed"
+       },
+       "Markers": []
+      }
+     ],
+     "Axes": {
+      "AutoscaleX": true,
+      "AutoscaleY": true,
+      "AutoscaleRightY": true,
+      "AutoscaleMag": true,
+      "WindowX": 0,
+      "WindowY": 0,
+      "WindowWidth": 0,
+      "WindowHeight": 500,
+      "WindowSecondaryX": 0,
+      "WindowSecondaryY": 0,
+      "WindowSecondaryWidth": 0,
+      "WindowSecondaryHeight": 0,
+      "XScale": "Log"
+     }
+    }
+   ]
+  }
+ ]
+}

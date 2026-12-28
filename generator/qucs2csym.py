@@ -3,8 +3,9 @@
 
   qucs2csym.py <lib.lib> <Component> <out.csym>
   qucs2csym.py --kit <kitdir> [libs...]     every kit cell that has a Qucs-S
-                                             component of the same name gets its
-                                             symbol (default: the PDK's user_lib);
+                                             component of the same name (or the
+                                             one QUCS names) gets its symbol
+                                             (default: the PDK's user_lib);
                                              an RF MOS cell (sg13_lv_rf_nmos) gets
                                              its plain cell's (sg13_lv_nmos)
 
@@ -16,6 +17,7 @@ list after 'gnd'), which is the PDK's own terminal order.
 import glob, json, math, os, re, sys
 
 S = 10                                           # Qucs units -> circuitRF units
+QUCS = {'sg13_hv_svaricap': 'svaricap'}          # kit cell -> Qucs-S component, where the names differ
 
 
 def components(path):
@@ -86,7 +88,7 @@ def main():
         found = {name: body for lib in libs for name, body in components(lib)}
         for cell in sorted(os.listdir(kit)):
             ccell = os.path.join(kit, cell, '.ccell')
-            body = found.get(cell) or found.get(cell.replace('_rf_', '_'))
+            body = found.get(QUCS.get(cell, cell)) or found.get(cell.replace('_rf_', '_'))
             if not os.path.exists(ccell) or not body:
                 continue
             sym = convert(body)

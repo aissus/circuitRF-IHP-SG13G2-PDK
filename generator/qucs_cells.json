@@ -15,7 +15,7 @@
  "sg13_hv_rf_nmos": {"works": "yes", "note": "3.3 V NMOS, RF model: PSP 103 NQS", "validation": "10/10"},
  "sg13_hv_rf_pmos": {"works": "yes", "note": "3.3 V PMOS, RF model: PSP 103 NQS", "validation": "10/10"},
  "cap_rfcmim": {"works": "no", "note": "RF MIM (skin L/R, oxide, substrate network): not ported yet", "validation": ""},
- "svaricap": {"works": "no", "note": "MOS varicap (mosvar.osdi, bias-dependent well R): not ported yet", "validation": ""},
+ "svaricap": {"works": "yes", "note": "MOS varactor (kit cell sg13_hv_svaricap): mosvar 1.3 (the PDK's mosvar.osdi), well and substrate network", "validation": "33/33"},
  "ntap1": {"works": "yes", "note": "n-well tap: the PDK's fixed resistor", "validation": "1/1"},
  "ptap1": {"works": "yes", "note": "p-substrate tap: the PDK's fixed resistor", "validation": "1/1"},
  "dantenna": {"works": "yes", "note": "antenna diode, n+ to substrate: circuitRF Diodes (area, perimeter, corner); C exact", "validation": "2/2"},

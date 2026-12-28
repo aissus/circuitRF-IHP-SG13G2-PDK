@@ -28,12 +28,13 @@ mkdir -p "$I" "$W"
   circuitrf sparam PA_24GHz/schematic/PA_24GHz.csch -a SP1 -o results/PA_24GHz.npy
   circuitrf hb PA_24GHz/schematic/PA_24GHz.csch -a SW1 -o results/PA_24GHz_HB.npy
   circuitrf lp PA_24GHz_Loadpull/schematic/PA_24GHz_Loadpull.csch -o results/PA_24GHz_Loadpull.npy
+  circuitrf osc VCO_Tuning/schematic/VCO_Tuning.csch -o results/VCO_Tuning.npy
   if ls results/inductor.palace.s2p results/inductor.emerge.s2p results/inductor_mom.s1p >/dev/null 2>&1; then
       circuitrf sparam inductor_TB/schematic/inductor_TB.csch -o results/inductor_TB.npy
   else echo "inductor_TB: the EM results are missing; its display is left as it is" >&2; fi ) > /dev/null
 
 # Data displays: their own palette; white = an opaque background.
-for d in HBT_IcVce Resistors MIM_Cap HBT_fT_fmax HBT_Loadpull HBT_Noise VCO_PhaseNoise inductor_TB; do
+for d in HBT_IcVce Resistors MIM_Cap HBT_fT_fmax HBT_Loadpull HBT_Noise VCO_PhaseNoise VCO_Tuning inductor_TB; do
     [ -f examples/results/$d.npy ] || continue
     circuitrf render examples/results/$d.cdd -o $I/$d.png --scale 2
     circuitrf render examples/results/$d.cdd -o $W/$d.png --scale 2 --background opaque

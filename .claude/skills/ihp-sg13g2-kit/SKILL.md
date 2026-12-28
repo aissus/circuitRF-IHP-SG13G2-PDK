@@ -1,6 +1,6 @@
 ---
 name: ihp-sg13g2-kit
-description: Design and simulate circuits on IHP SG13G2 (130 nm SiGe BiCMOS) in circuitRF with the circuitRF-IHP-SG13G2 kit. Covers the SG13G2 HBTs (npn13G2, npn13G2l, npn13G2v), MOSFETs (sg13_lv_nmos, sg13_lv_pmos, sg13_hv_nmos, sg13_hv_pmos, and their RF models sg13_lv_rf_nmos, sg13_lv_rf_pmos, sg13_hv_rf_nmos, sg13_hv_rf_pmos), poly resistors (rsil, rppd, rhigh), MIM capacitors (cap_cmim), on-chip inductors and EM on the SG13G2 stackup. Use it to set up a workspace on the kit, place kit cells in a schematic or netlist, choose analyses (DC/I-V, S-parameters, fT/fmax, harmonic balance, load-pull, noise figure and noise parameters, oscillators and phase noise) or EM solvers, drive circuitRF's MCP tools, or fix an HBT run that fails for a missing VBIC model.
+description: Design and simulate circuits on IHP SG13G2 (130 nm SiGe BiCMOS) in circuitRF with the circuitRF-IHP-SG13G2 kit. Covers the SG13G2 HBTs (npn13G2, npn13G2l, npn13G2v), MOSFETs (sg13_lv_nmos, sg13_lv_pmos, sg13_hv_nmos, sg13_hv_pmos, and their RF models sg13_lv_rf_nmos, sg13_lv_rf_pmos, sg13_hv_rf_nmos, sg13_hv_rf_pmos), poly resistors (rsil, rppd, rhigh), MIM capacitors (cap_cmim), the MOS varactor (sg13_hv_svaricap), on-chip inductors and EM on the SG13G2 stackup. Use it to set up a workspace on the kit, place kit cells in a schematic or netlist, choose analyses (DC/I-V, S-parameters, fT/fmax, harmonic balance, load-pull, noise figure and noise parameters, oscillators and phase noise) or EM solvers, drive circuitRF's MCP tools, or fix an HBT run that fails for a missing VBIC model.
 ---
 
 # IHP SG13G2 kit for circuitRF
@@ -61,16 +61,17 @@ kit corner ([Monte Carlo and corners](#monte-carlo-and-corners)). Every cell als
 | `schottky_nbl1` | A C S | w=0.3e-6 l=1e-6 Nx=1 Ny=1 corner=0 T=27 | Schottky with its reverse leakage, substrate diode and PNP, 1.36 kΩ series. corner 0 tt, 1 ff, 2 ss. |
 | `pnpMPA` | c b e | w=1e-6 l=2e-6 ac=13.33e-12 corner=0 T=27 | Vertical PNP (collector = substrate). Emitter area w·l (the PDK's `a`). |
 | `ntap1`, `ptap1` | 1 2 | R=262.8 w=0.78e-6 l=0.78e-6 | Ties: the PDK's fixed resistor; w and l only size the PCell. |
+| `sg13_hv_svaricap` | G1 W G2 bn | w=3.74e-6 l=0.3e-6 Nx=1 corner=0 T=27 trise=0 | mosvar 1.3 (the PDK's mosvar.osdi): two gates, G1 and G2, over one n-well W; bn is the substrate. Defaults are the PCell's (the PDK subckt's 3×0.6 µm is below the card's minimum width). Nx 1–10. G1 and G2 tied, W at 1.5 V: C = 5.9, 10.5, 12.7 fF at V(G,W) = −1.5, 0, +1.5 V; Q at 1 GHz 403, 224, 185. corner 0 tt, 1 ff, 2 ss, -1 the workspace corner; mm_ok as the MOSFETs. |
 
 The diodes, Schottky, pnpMPA and taps are circuitRF's own Diode, PNP, Resistor and Capacitor with the PDK's cards. Their C matches the PDK exactly. circuitRF's diode has no high-injection knee (ikf), so forward current is within 5 % at moderate bias and too high at high current (an antenna diode's knee is about 14 µA per 100 µm²); the ESD diodes' forward conduction is for checking a pad's loading, not for simulating an ESD event.
 
-The PDK's other Qucs-S components (varicap, cap_rfcmim, isolbox, nmoscl, the `idiodev*` variants) are not kit cells: `generator/qucs_cells.json` says what each one is and why. Do not reference them with `ws://IHP_SG13G2/...`.
+The PDK's other Qucs-S components (cap_rfcmim, isolbox, nmoscl, the `idiodev*` variants) are not kit cells: `generator/qucs_cells.json` says what each one is and why. Do not reference them with `ws://IHP_SG13G2/...`.
 
 The PDK's own parts: a workspace from `generator/circuitrf-ihp-workspace` (and `examples/`) also has the IHP PDK as circuitRF imports it. Its 216 parts are placed as `"CellRef": "pdk://ihp-sg13g2/<part>"`, with the PDK's pin and parameter names and its corner libraries, and simulate as imported: the MOSFETs, resistors and MIM capacitor match ngspice (the `pdk://` rows of `kit/IHP_SG13G2/VALIDATION`). The HBTs among them run only where the `.cws` declares the kit's VBIC 1.3 as `standIns` (the workspace script does; `examples/` does not, because the declaration names an absolute path). Without it a run is refused with the declaration to write. The kit's cells stay the validated reference, and the only ones with the `corner`/`T` parameters, harmonicaRF devices and Qucs-S symbols. An imported MOS with an even `ng` gets the odd-`ng` drain and source areas (circuitRF's import settles the PDK's `.if` on `ng` once, at `ng = 1`), so its junction capacitance is a few % off; use the kit cell for that. An imported MOS with `rfmode = 1` runs the plain model (the same `.if`, settled at `rfmode = 0`); use the kit's RF cells (`sg13_lv_rf_nmos` etc.).
 
 Three of the PDK's RF parts do not simulate as the PDK means them (circuitRF 1.11.8):
 - **RF MOS:** `rfmode=1` on a `pdk://` MOSFET is ignored (the import settles the PDK's `.if` on it once): the part gets the plain card, without the RF card's gate, bulk and well resistances and NQS, so it reads optimistic at mm-wave (w = 10 µm, l = 0.13 µm, ng = 4 at 100 GHz: |S11| 0.907 against 0.726 in ngspice). Use the kit's RF cells (`sg13_lv_rf_nmos` …) instead.
-- **Varicap:** `pdk://ihp-sg13g2/sg13_svaricap` is refused (its subcircuit sets `m` on a device whose cell does not declare it).
+- **Varicap:** `pdk://ihp-sg13g2/sg13_svaricap` is refused (its subcircuit sets `m` on a device whose cell does not declare it). Use the kit cell `sg13_hv_svaricap` instead.
 - **ESD diodes:** `diodevss_2kv` is refused (circuitRF finds no cell `diodevss_mod`); use the kit cells `diodevdd_*`/`diodevss_*`.
 
 The RF MIM, `pdk://ihp-sg13g2/cap_rfcmim`, works as imported and matches ngspice (10 × 10 µm: 0.563 − j1049.7 Ω at 1 GHz, 0.766 − j12.44 Ω at 60 GHz): place it for an RF MIM with its skin-effect and substrate network.
@@ -78,10 +79,11 @@ The RF MIM, `pdk://ihp-sg13g2/cap_rfcmim`, works as imported and matches ngspice
 Layout: IHP's own KLayout PCells (38 devices: HBTs, MOS, resistors, MIM/MOM, inductors, diodes, ESD, pads, seal ring) come with the PDK import: circuitRF declares them in the workspace's `ihp-sg13g2-pcells/` and draws them unmodified; `kit/IHP_SG13G2/PCELLS` lists each one, compared with KLayout's drawing. They need Python 3.10 or newer and run once the PDK is allowed (headless: `--trust-kit <workspace>/ihp-sg13g2-pcells`). Most parameters are text: lengths as `0.9u` or `9e-07`; a bare number in a text field is ignored and the default kept. `examples/HBT_layout` places npn13G2 at Nx 1, 4 and 8: `circuitrf render examples/HBT_layout/layout/HBT_layout.clay -o hbt.png --trust-kit examples/ihp-sg13g2-pcells`. Each kit cell names its PCell (`LayoutGenerator`) and pin map (`Terminals`): Update Layout from Schematic places a kit cell as its PCell at the instance's values and LVS pairs the two. `bondpad` is the exception among the PCells: see Known notes.
 
 Notes:
-- **Ranges and limits:** the HBT and MOSFET cells carry the PDK cards' voltage ratings as device limits
+- **Ranges and limits:** the HBT, MOSFET and varactor cells carry the PDK cards' voltage ratings as device limits
   (npn13G2 and npn13G2l: |Vbe| and |Vce| 1.6 V, |Vbc| 5.1 V; npn13G2v: |Vbe| 1.6 V, |Vce| 2.2 V, |Vbc| 7.0 V;
   1.2 V MOSFETs: 1.6 V on every pair; 3.3 V MOSFETs: 3.0 V gate and drain-source, 1.6 V drain- and
-  source-bulk). DC, harmonic-balance, transient and envelope runs warn when an instance goes past one and
+  source-bulk; the varactor: |V(G1,W)| and |V(G2,W)| 3.0 V, the HV PMOS card's vgb_max). DC,
+  harmonic-balance, transient and envelope runs warn when an instance goes past one and
   write `LimitPeak` and `LimitMargin`; load-pull and S-parameter runs do not check them. The model's validity
   ranges in the table (VBE, Ic < 3 mA·Nx, −40 to 125 °C) are not checked, so keep the design inside them
   yourself.
@@ -297,6 +299,11 @@ Notes on these analyses:
   - `PNcorner` is NaN for the HBT cells, and the run warns. A compiled model reports one noise density, so
     the flicker part cannot be split off; `PN` includes it.
   - Results: `Fosc`, `Aosc`, the HB cubes at the oscillation, and `PN`, `AN`, `PNc`, `PNpct` against offset.
+  - **Varactor tuning** (`VCO_Tuning`): sweep the tuning voltage around `osc` (`Var` + a sweep with
+    `Inner=OSC1`) and set `Fguess` so that half to 1.5 times it covers the whole tuning range. Bias the
+    cross-coupled pair through a tail resistor: with an ideal `Idc` tail the DC solve does not converge.
+    Keep V(G,W) above about −0.75 V: deeper in depletion the harmonic-balance solve does not converge, because
+    mosvar holds its inversion charge on an internal node with the PDK's 0.1 s time constant (TAU).
 - **Mixers** (`Mixer_24GHz`):
   - Make the RF port a `TermG`. The noise analysis refuses a source tone that is not on the LO's grid.
   - `HbNoiseInExpr` and `HbNoiseOutExpr` name the RF and IF ports, and `HbNoiseSidebandExpr` the sideband (1: LO + IF).
@@ -454,5 +461,6 @@ Server behaviour to expect:
 | `Mixer_24GHz` | npn13G2 Gilbert cell, RF 24 / LO 22 / IF 2 GHz: Gc, SSB NF, LO leakage, port match against PLO |
 | `PA_24GHz_Loadpull` | the PA core (2 × npn13G2 Nx=10, RC feedback) load-pulled at 24 GHz |
 | `PA_24GHz` | that core matched to 20 Ω with 2f0 traps: Pout, Gt, PAE against drive, S-parameters, µ |
+| `VCO_Tuning` | cross-coupled npn13G2 VCO tuned by sg13_hv_svaricap, Vtune 0–2.25 V: 11.25–14.17 GHz, Kvco, L(1 MHz) |
 | `inductor` | a two-turn TopMetal2 coil from IHP's `inductor2` PCell, one EM setup per solver |
 | `inductor_TB` | differential L and Q from every EM run |
