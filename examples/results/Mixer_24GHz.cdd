@@ -1,0 +1,345 @@
+{
+ "FormatVersion": 2,
+ "SelectedDataSource": "Mixer_24GHz.npy",
+ "SourceAliases": {
+  "Mixer_24GHz.npy": "Mixer_24GHz",
+  "Mixer_24GHz_SP.npy": "Mixer_24GHz_SP"
+ },
+ "ActiveTabIndex": 0,
+ "Tabs": [
+  {
+   "Name": "npn13G2 Gilbert cell, RF 24 GHz, LO 22 GHz",
+   "Plots": [
+    {
+     "Left": 0,
+     "Top": 0,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "GHz",
+     "CustomTitle": "Conversion gain and SSB noise figure at IF = 2 GHz against LO power",
+     "CustomTitleOn": true,
+     "CustomYLabel": "dB",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "PLO (dBm)",
+     "CustomXLabelOn": true,
+     "Legend": "Below",
+     "Traces": [
+      {
+       "SourcePath": "Mixer_24GHz.npy",
+       "CubeName": "Gc_dB",
+       "CubeSlice": [
+        {
+         "AxisName": "PLO",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "Gc",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": [
+        {
+         "Name": "m1",
+         "Index": 4,
+         "InfoBoxX": 560,
+         "InfoBoxY": 140,
+         "PositionStaticX": -4,
+         "SnappedToCurve": true
+        }
+       ]
+      },
+      {
+       "SourcePath": "Mixer_24GHz.npy",
+       "CubeName": "NF_ssb_dB",
+       "CubeSlice": [
+        {
+         "AxisName": "PLO",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "NF (SSB)",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 1,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      }
+     ],
+     "Axes": null
+    },
+    {
+     "Left": 780,
+     "Top": 0,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "GHz",
+     "CustomTitle": "Gc and SSB NF against IF at PLO = \u22124 dBm",
+     "CustomTitleOn": true,
+     "CustomYLabel": "dB",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "",
+     "CustomXLabelOn": false,
+     "Legend": "Below",
+     "Traces": [
+      {
+       "SourcePath": "Mixer_24GHz.npy",
+       "CubeName": "Gc",
+       "CubeSlice": [
+        {
+         "AxisName": "PLO",
+         "Role": "PinToIndex",
+         "Index": 4,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "ssfreq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "Gc",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      },
+      {
+       "SourcePath": "Mixer_24GHz.npy",
+       "CubeName": "NF",
+       "CubeSlice": [
+        {
+         "AxisName": "PLO",
+         "Role": "PinToIndex",
+         "Index": 4,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "ssfreq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "NF (SSB)",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 1,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      }
+     ],
+     "Axes": null
+    },
+    {
+     "Left": 0,
+     "Top": 460,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "GHz",
+     "CustomTitle": "Port match: RF, LO and IF",
+     "CustomTitleOn": true,
+     "CustomYLabel": "dB",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "",
+     "CustomXLabelOn": false,
+     "Legend": "Below",
+     "Traces": [
+      {
+       "SourcePath": "Mixer_24GHz_SP.npy",
+       "CubeName": "S",
+       "CubeSlice": [
+        {
+         "AxisName": "freq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "i",
+         "Role": "PinToIndex",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "j",
+         "Role": "PinToIndex",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "dB20",
+       "Label": "S11 (RF)",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      },
+      {
+       "SourcePath": "Mixer_24GHz_SP.npy",
+       "CubeName": "S",
+       "CubeSlice": [
+        {
+         "AxisName": "freq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "i",
+         "Role": "PinToIndex",
+         "Index": 1,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "j",
+         "Role": "PinToIndex",
+         "Index": 1,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "dB20",
+       "Label": "S22 (LO)",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 1,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      },
+      {
+       "SourcePath": "Mixer_24GHz_SP.npy",
+       "CubeName": "S",
+       "CubeSlice": [
+        {
+         "AxisName": "freq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "i",
+         "Role": "PinToIndex",
+         "Index": 2,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "j",
+         "Role": "PinToIndex",
+         "Index": 2,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "dB20",
+       "Label": "S33 (IF)",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 4,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      }
+     ],
+     "Axes": null
+    },
+    {
+     "Left": 780,
+     "Top": 460,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "GHz",
+     "CustomTitle": "LO-to-IF isolation, with a 1 mV offset on the RF pair",
+     "CustomTitleOn": true,
+     "CustomYLabel": "dB",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "PLO (dBm)",
+     "CustomXLabelOn": true,
+     "Legend": "Below",
+     "Traces": [
+      {
+       "SourcePath": "Mixer_24GHz.npy",
+       "CubeName": "LO_IF_iso_dB",
+       "CubeSlice": [
+        {
+         "AxisName": "PLO",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "LO \u2192 IF",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      }
+     ],
+     "Axes": null
+    }
+   ]
+  }
+ ]
+}

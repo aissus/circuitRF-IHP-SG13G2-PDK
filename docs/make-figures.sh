@@ -20,6 +20,14 @@ mkdir -p "$I" "$W"
   circuitrf lp HBT_Loadpull/schematic/HBT_Loadpull.csch -o results/HBT_Loadpull.npy
   circuitrf hb HBT_Noise/schematic/HBT_Noise.csch -a SW0 -o results/HBT_Noise.npy
   circuitrf osc VCO_PhaseNoise/schematic/VCO_PhaseNoise.csch -o results/VCO_PhaseNoise.npy
+  circuitrf sparam LNA_24GHz/schematic/LNA_24GHz.csch -a SP1 -o results/LNA_24GHz.npy
+  circuitrf hb LNA_24GHz/schematic/LNA_24GHz.csch -a SW1 -o results/LNA_24GHz_HB.npy
+  circuitrf hb LNA_24GHz_IP3/schematic/LNA_24GHz_IP3.csch -a SW1 -o results/LNA_24GHz_IP3.npy
+  circuitrf hb Mixer_24GHz/schematic/Mixer_24GHz.csch -a SW1 -o results/Mixer_24GHz.npy
+  circuitrf sparam Mixer_24GHz/schematic/Mixer_24GHz.csch -a SP1 -o results/Mixer_24GHz_SP.npy
+  circuitrf sparam PA_24GHz/schematic/PA_24GHz.csch -a SP1 -o results/PA_24GHz.npy
+  circuitrf hb PA_24GHz/schematic/PA_24GHz.csch -a SW1 -o results/PA_24GHz_HB.npy
+  circuitrf lp PA_24GHz_Loadpull/schematic/PA_24GHz_Loadpull.csch -o results/PA_24GHz_Loadpull.npy
   if ls results/inductor.palace.s2p results/inductor.emerge.s2p results/inductor_mom.s1p >/dev/null 2>&1; then
       circuitrf sparam inductor_TB/schematic/inductor_TB.csch -o results/inductor_TB.npy
   else echo "inductor_TB: the EM results are missing; its display is left as it is" >&2; fi ) > /dev/null
@@ -27,6 +35,11 @@ mkdir -p "$I" "$W"
 # Data displays: their own palette; white = an opaque background.
 for d in HBT_IcVce Resistors MIM_Cap HBT_fT_fmax HBT_Loadpull HBT_Noise VCO_PhaseNoise inductor_TB; do
     [ -f examples/results/$d.npy ] || continue
+    circuitrf render examples/results/$d.cdd -o $I/$d.png --scale 2
+    circuitrf render examples/results/$d.cdd -o $W/$d.png --scale 2 --background opaque
+done
+# The RF circuits: the LNA, the mixer and the PA with its load-pull.
+for d in LNA_24GHz Mixer_24GHz PA_24GHz PA_24GHz_Loadpull; do
     circuitrf render examples/results/$d.cdd -o $I/$d.png --scale 2
     circuitrf render examples/results/$d.cdd -o $W/$d.png --scale 2 --background opaque
 done

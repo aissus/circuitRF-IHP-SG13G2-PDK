@@ -29,6 +29,11 @@ Open `examples/.cws` with File ▸ Open Workspace in circuitRF 1.11.8 or newer, 
 | `HBT_Noise` | npn13G2 (Nx=4) noise parameters from 1 to 40 GHz against VBE: NFmin, Sopt, Rn and noise circles | |
 | `VCO_PhaseNoise` | a 10.46 GHz Colpitts VCO on npn13G2 and two MIM capacitors: its oscillation and phase noise | |
 | [`DiffPair_MC`](DiffPair_MC/README.md) | an sg13_lv_nmos differential pair: offset Monte Carlo with the PDK's mismatch (σ = 6.93 mV at the output, 97.5 % within ±15 mV) and a corner table over the five MOS sections and three temperatures | |
+| `LNA_24GHz` | npn13G2 cascode LNA at 24 GHz: S-parameters, NF and NFmin, µ, Pout and Gt against drive | |
+| `LNA_24GHz_IP3` | the same LNA driven by two tones 10 MHz apart: IM3, IIP3 and OIP3 | |
+| `Mixer_24GHz` | npn13G2 Gilbert cell, RF 24 GHz, LO 22 GHz, IF 2 GHz: conversion gain, SSB NF, LO leakage and port match against LO power | |
+| `PA_24GHz_Loadpull` | the PA stage's core (2 × npn13G2 Nx=10 with RC feedback) load-pulled at 24 GHz: Pout and PAE contours at 1 dB compression | |
+| `PA_24GHz` | that core matched to the chosen load, with 2f0 traps: Pout, Gt and PAE against drive, S-parameters and µ | |
 | `inductor` | a two-turn TopMetal2 inductor from IHP's PCell: its layout, its 3D view, and one EM setup per solver | IHP's `inductor2` PCell |
 | `inductor_TB` | the inductor's series L and Q from every EM run, side by side | |
 | `Kit_cells` | every kit cell, placed as in the PDK's Qucs-S symbol gallery, with the status of every Qucs-S component | Qucs-S `symbols.sch` |
@@ -74,6 +79,9 @@ plot autoscales to all its traces, and a marker reads the curves where it matter
 | `inductor_TB` | L and Q of every solver at 10 GHz |
 | `HBT_Noise` | NFmin at 20 GHz |
 | `VCO_PhaseNoise` | the phase noise at 1 MHz from the carrier |
+| `LNA_24GHz` | S21 and NF at 24 GHz |
+| `Mixer_24GHz` | Gc at PLO = −4 dBm |
+| `PA_24GHz` | S21 at 24 GHz |
 
 The three resistors share one axis. The pictures below are these displays, from `docs/make-figures.sh`, on white.
 
@@ -222,6 +230,155 @@ as Phase-Noise Mask** to carry this phase noise onto a source in an envelope run
 ![VCO_PhaseNoise in the schematic editor](../docs/images/gui/vco_phasenoise_schematic_window.png)
 ![The phase-noise display in circuitRF](../docs/images/gui/vco_phasenoise_display_window.png)
 ![The oscillator analysis with its phase-noise settings](../docs/images/gui/vco_phasenoise_osc_analysis.png)
+
+## RF circuits at 24 GHz
+
+`LNA_24GHz`, `Mixer_24GHz` and `PA_24GHz` are a low-noise amplifier, a down-conversion mixer and a power
+amplifier stage at 24 GHz, on the kit's npn13G2, rppd, rsil and cap_cmim cells. The kit has no inductor
+cell, so every inductor is an `Srl`, an ideal L with the series R that gives Q = 15 at the frequency it
+works at (R = 2π·f·L/15). That is the Q the `inductor` example's EM runs give for a TopMetal2 coil at
+20–30 GHz (12.7 to 15.1). The R is in the DC path too; the supplies below allow for it. All runs are at
+the typical corner and 27 °C.
+
+From the repository's top folder:
+
+```bash
+./kit.sh bash -c 'cd examples &&
+  circuitrf sparam LNA_24GHz/schematic/LNA_24GHz.csch -a SP1 -o results/LNA_24GHz.npy &&
+  circuitrf hb LNA_24GHz/schematic/LNA_24GHz.csch -a SW1 -o results/LNA_24GHz_HB.npy &&
+  circuitrf hb LNA_24GHz_IP3/schematic/LNA_24GHz_IP3.csch -a SW1 -o results/LNA_24GHz_IP3.npy &&
+  circuitrf hb Mixer_24GHz/schematic/Mixer_24GHz.csch -a SW1 -o results/Mixer_24GHz.npy &&
+  circuitrf sparam Mixer_24GHz/schematic/Mixer_24GHz.csch -a SP1 -o results/Mixer_24GHz_SP.npy &&
+  circuitrf lp PA_24GHz_Loadpull/schematic/PA_24GHz_Loadpull.csch -o results/PA_24GHz_Loadpull.npy &&
+  circuitrf sparam PA_24GHz/schematic/PA_24GHz.csch -a SP1 -o results/PA_24GHz.npy &&
+  circuitrf hb PA_24GHz/schematic/PA_24GHz.csch -a SW1 -o results/PA_24GHz_HB.npy'
+```
+
+The two-tone sweep takes about 3 minutes, the load-pull and the mixer's LO sweep about 1.5 minutes each, and
+the rest a few seconds each. Every bench reports the HBT voltages that pass the cells' limits (`Vce_max` =
+1.6 V, `Vbe_min` = −1.6 V); the numbers below say where each circuit first passes them.
+
+### LNA
+
+`LNA_24GHz` is an inductively degenerated cascode:
+- **Input:** a 24 × 24 µm cap_cmim DC block and LB = 310 pH in series to the base. The base is biased at
+  VB = 0.83 V through rppd 1 × 7.4 µm (1.98 kΩ).
+- **Input pair:** two npn13G2 Nx=10 in parallel, with LE = 60 pH from the emitters to ground. At 24 GHz and
+  this current density NFmin is near its minimum for any Nx, and Re(Zopt) is about 106 Ω for one Nx=10
+  device: two in parallel bring it to the 50 Ω source.
+- **Cascode:** npn13G2 Nx=10, its base at VCAS = 1.75 V through rppd 1 × 1.8 µm, decoupled by a
+  30 × 30 µm cap_cmim.
+- **Load:** LC = 680 pH in parallel with rppd 1 × 3.1 µm (871 Ω) from VCC = 2.2 V, and a 5.5 × 5.5 µm
+  cap_cmim to the 50 Ω output.
+
+It draws 4.61 mA from 2.2 V (10.1 mW), with 0.91 V across the input pair and 1.26 V across the cascode.
+
+| At 24 GHz | |
+|---|---|
+| S21 | 18.32 dB (peak 18.43 dB at 23 GHz; −3 dB from 18.9 to 28.8 GHz) |
+| S11, S22, S12 | −17.2 dB, −30.8 dB, −41.4 dB (S11 below −10 dB from 18.9 to 33.8 GHz) |
+| NF from 50 Ω, NFmin | 1.50 dB, 1.46 dB (NF 1.46 dB at 23 GHz, 1.54 dB at 25 GHz) |
+| Stability, 1 to 60 GHz | K at least 4.21; µ above 1 throughout, closest at 1 GHz (1.00006), where the DC blocks reflect almost all |
+| Gt, ICP1dB, OCP1dB | 18.32 dB, −14.5 dBm, +2.9 dBm |
+| IIP3, OIP3 | −2.3 dBm, +16.0 dBm (two tones 10 MHz apart, per-tone input −50 to −34 dBm, IM3 at 3 dB/dB) |
+
+The cascode's peak VCE passes 1.6 V from −26 dBm of input (one tone) and −32 dBm per tone (two tones):
+a cascode device, its base held at AC ground, is commonly run past BVCEO, and the check reports it.
+
+`LNA_24GHz/ngspice_check.cir` is the same circuit in ngspice on the PDK's own models (npn13G2, cap_cmim and
+rppd from its corner libraries, each `Srl` as an L with its R). It gives 4.605 mA, S21 = 18.32 dB and
+S11 = −17.25 dB at 24 GHz, against the bench's 4.61 mA, 18.32 dB and −17.22 dB:
+
+```bash
+./kit.sh bash -c 'cd examples/LNA_24GHz && ngspice -b ngspice_check.cir'
+```
+
+![LNA](../docs/images/white/LNA_24GHz.png)
+
+### Mixer
+
+`Mixer_24GHz` is a double-balanced Gilbert cell, from RF 24 GHz and LO 22 GHz to IF 2 GHz:
+- **RF pair:** two npn13G2 Nx=4 on a tail npn13G2 Nx=4 (VBT = 0.87 V through rppd 1 × 7.4 µm). The RF port
+  drives them through an ideal 50 Ω balun and a 4.9 × 4.9 µm cap_cmim per side, with LRF = 650 pH from each
+  base to VBRF = 1.3 V: the shunt L and the series C match the port.
+- **Switching quad:** four npn13G2 Nx=2. The LO port drives them the same way: an ideal balun, a
+  4.27 × 4.27 µm cap_cmim per side and LLO = 985 pH to VBLO = 2.3 V.
+- **Loads:** rppd 2 × 1.8 µm (268 Ω) in parallel with an 8 × 8 µm cap_cmim per side, from VCC = 3.3 V. The
+  IF leaves through 60 × 60 µm cap_cmim and an ideal 250 Ω : 50 Ω balun.
+- **Mismatch:** VOS = 1 mV between the two RF bases' bias, an input offset of the RF pair.
+
+The bench runs harmonic balance on the LO alone (MaxHarm 9) and, over that solution, the small-signal
+conversion and noise analysis from the RF port to the IF port, upper sideband, for IF from 0.5 to 4 GHz.
+It sweeps PLO from −12 to +2 dBm. The S-parameter analysis gives the three ports' match at bias.
+
+| PLO | −12 dBm | −8 dBm | −4 dBm | 0 dBm | +2 dBm |
+|---|---|---|---|---|---|
+| Gc at IF = 2 GHz | 13.94 dB | 14.11 dB | 14.27 dB | 14.51 dB | 14.77 dB |
+| SSB NF at IF = 2 GHz | 5.37 dB | 5.30 dB | 5.20 dB | 5.07 dB | 4.98 dB |
+| LO leakage to the IF port | −50.5 dBm | −50.3 dBm | −50.1 dBm | −50.0 dBm | −50.0 dBm |
+| Icc | 2.83 mA | 2.86 mA | 2.91 mA | 3.02 mA | 3.11 mA |
+
+- **Operating point:** PLO = −4 dBm, the highest LO power at which every HBT stays inside its limits. From
+  −2 dBm the RF pair's peak VCE passes 1.6 V (2.07 V at +2 dBm), and at +2 dBm the quad's VBE reaches −1.61 V.
+  At −4 dBm Gc is 14.27 dB, the SSB NF 5.20 dB and the LO-to-IF isolation 46.1 dB, from 9.6 mW.
+- **IF response** at PLO = −4 dBm: Gc is within 1.8 dB of its peak from 0.5 to 4 GHz.
+- **Port match:** S11 = −23.8 dB at 24 GHz (RF), S22 = −30.2 dB at 22 GHz (LO), S33 = −13.7 dB at 2 GHz (IF).
+- **LO leakage:** with ideal baluns and a symmetric cell, the LO reaches both outputs only as a common-mode
+  signal, which the baluns reject. The 1 mV offset unbalances the quad's currents and sets the LO-to-IF
+  leakage above (−50 dBm, whatever the LO power). The LO-to-RF leakage needs an LO common mode as well, which
+  the ideal LO balun does not make: it stays at the numerical floor (below −270 dBm). In silicon, balun
+  imbalance and layout set it.
+
+![Mixer](../docs/images/white/Mixer_24GHz.png)
+
+### PA stage and its load-pull
+
+The stage's core is two npn13G2 Nx=10 in parallel, common emitter, at VBE = 0.86 V and VCE = 1.45 V
+(16.2 mA, class A). The bare device has K < 1 up to 45 GHz. An RC from collector to base, rppd 2 × 1 µm
+(165 Ω) with a 57 × 57 µm cap_cmim, and rsil 6 × 2 µm in series with the base make it unconditionally stable.
+
+`PA_24GHz_Loadpull` pulls that core at 24 GHz:
+- **Source:** 9.3 + j15.5 Ω, the core's simultaneous conjugate match.
+- **Load grid:** 61 loads on a polar grid about 20 Ω (|Γ| up to 0.75, referred to 20 Ω).
+- **Harmonics:** both tuners short 2f0 and 3f0.
+- **Drive:** −15 to +15 dBm.
+
+Every load reaches 1 dB compression:
+
+| Load | Pout at 1 dB compression | PAE at 1 dB compression | Small-signal Gt |
+|---|---|---|---|
+| 14.8 Ω (most power) | 12.83 dBm | 30.3 % | 12.53 dB |
+| 31.9 + j10.5 Ω (most PAE) | 11.79 dBm | 35.1 % | 12.20 dB |
+| 20 Ω (chosen) | 12.65 dBm | 32.9 % | 12.44 dB |
+
+`PA_24GHz` matches the core to the chosen 20 Ω:
+- **Output:** a 500 pH choke from VCC = 1.53 V, then LSO = 184 pH in series, a 10.5 × 10.5 µm cap_cmim to
+  ground and a 40 × 40 µm DC block. Together they present 20.0 Ω at the collector at 24 GHz. The choke's 5 Ω
+  drops 81 mV, so the collector sits at 1.45 V at rest.
+- **Input:** a 40 × 40 µm DC block, an 11.7 × 11.7 µm cap_cmim to ground and LSI = 224 pH in series, sized for
+  S11 at 24 GHz. The base is biased through a 1 nH choke from VB = 0.86 V.
+- **2f0 traps:** 100 pH in series with an 8.5 × 8.5 µm cap_cmim, from the collector and from the input node
+  to ground, resonant at 48 GHz. Without them the networks present 3.8 + j50 Ω at 2f0 on the input and
+  6 + j19 Ω on the collector. The load-pull at 20 Ω with those harmonic impedances gives 9.1 dBm and 17.7 %
+  at 1 dB compression, against 12.65 dBm and 32.9 % with harmonic shorts. The input's 2f0 impedance causes
+  most of it: with the collector's alone, the figures are 12.1 dBm and 30.9 %.
+
+| `PA_24GHz` at 24 GHz | |
+|---|---|
+| S21, S11, S22 | 11.38 dB, −44.6 dB, −16.5 dB |
+| Stability, 1 to 60 GHz | K at least 1.268, µ at least 1.028 |
+| Gt, ICP1dB, OCP1dB | 11.37 dB, +1.1 dBm, +11.5 dBm |
+| PAE | 24.2 % at 1 dB compression, 24.6 % at most (+2 dBm in, 11.9 dBm out) |
+| Pout at +8 dBm in | 12.8 dBm |
+| Icc | 16.4 mA at small signal, 51.1 mA at +8 dBm in |
+
+With lossless inductors (`--set QL=1e6`) the same stage gives Gt = 12.93 dB, OCP1dB = 13.4 dBm and 33.1 % PAE at
+1 dB compression, close to the load-pull's 20 Ω point. The Q = 15 networks cost 1.6 dB of gain, 1.9 dB of output
+power and 9 points of PAE. The collector's peak VCE passes 1.6 V from −14 dBm of input and reaches 2.46 V at
++8 dBm. A design for silicon would stack two devices or lower VCE, and trade output power for it.
+
+![PA stage](../docs/images/white/PA_24GHz.png)
+![PA core load-pull](../docs/images/white/PA_24GHz_Loadpull.png)
 
 ## The other benches
 

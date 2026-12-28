@@ -257,6 +257,7 @@ with `-a <name>` (MCP: `name`). `reference analyses <type>` lists every key.
 | Load-pull | `lp` over a `.gam` Γ grid, `Tuner` source and load | `HBT_Loadpull` (about 20 s) | `circuitrf lp f.csch -o r.npy` / `analysis=lp`; `lpp` searches for the optima |
 | Noise figure, NFmin, Sopt, Rn, noise circles | `sp` with `Noise=yes` (`.csch`: `"NoiseExpr": "yes"`), in a VBE sweep | `HBT_Noise` (a few seconds) | `circuitrf hb f.csch -a SW0 -o r.npy` for the sweep; without a sweep, `circuitrf sparam f.csch -o r.s2p` also writes the noise block / `analysis=sparam` |
 | Oscillator: frequency, amplitude, phase noise | `osc` with an `OscProbe`, `PhaseNoise=yes` | `VCO_PhaseNoise` (a few seconds) | `circuitrf osc f.csch -o r.npy` / `analysis=osc` |
+| Mixer: conversion gain, SSB NF, LO leakage | `hb` on the LO alone with `HbNoiseExpr: yes` and an IF sweep (`SsStartExpr`, `SsStopExpr`, `SsNptsExpr`), in an LO power sweep | `Mixer_24GHz` (about 1.5 min) | `circuitrf hb f.csch -a SW1 -o r.npy` / `analysis=hb name=SW1` |
 
 Notes on these analyses:
 - **No DC current source and no AC analysis.** Step VBE, or bias through a resistor. Use `sp` and take
@@ -296,6 +297,14 @@ Notes on these analyses:
   - `PNcorner` is NaN for the HBT cells, and the run warns. A compiled model reports one noise density, so
     the flicker part cannot be split off; `PN` includes it.
   - Results: `Fosc`, `Aosc`, the HB cubes at the oscillation, and `PN`, `AN`, `PNc`, `PNpct` against offset.
+- **Mixers** (`Mixer_24GHz`):
+  - Make the RF port a `TermG`. The noise analysis refuses a source tone that is not on the LO's grid.
+  - `HbNoiseInExpr` and `HbNoiseOutExpr` name the RF and IF ports, and `HbNoiseSidebandExpr` the sideband (1: LO + IF).
+    The cubes are `Gc` and `NF` (SSB) against `ssfreq`, and `NFdsb`.
+  - Keep `SsMaxHarmExpr` small (5 there): circuitRF refuses a conversion matrix larger than 2000.
+- **RF circuit templates:** `LNA_24GHz` (S-parameters with noise, µ, an HB drive sweep), `LNA_24GHz_IP3` (two tones,
+  IM3 as `HB1.V("p2","(2,-1)")`), `PA_24GHz_Loadpull` and `PA_24GHz` (PAE from `HB1.I("IPC",0)`). Their inductors
+  are `Srl` (L with the R for Q = 15): the kit has no inductor cell.
 - **Reading results:** `read` a result with `only`, `at` (`VBE=0.9`, `freq=2GHz`) and `range`, or with
   `result=summary` for the shape only. On the CLI, add `--json` to get the values.
 
@@ -440,5 +449,10 @@ Server behaviour to expect:
 | `HBT_Noise` | npn13G2 Nx=4 NFmin, NF from 50 Ω, Sopt and noise circles, 1–40 GHz, against VBE and Jc |
 | `VCO_PhaseNoise` | Colpitts VCO at 10.46 GHz (npn13G2, cap_cmim): Fosc, phase noise, each part's share |
 | `DiffPair_MC` | sg13_lv_nmos differential pair: offset Monte Carlo (PDK mismatch) and MOS-corner × temperature table |
+| `LNA_24GHz` | npn13G2 cascode LNA at 24 GHz: S21 18.3 dB, NF 1.50 dB, µ, P1dB; ngspice check on the PDK models |
+| `LNA_24GHz_IP3` | the same LNA with two tones: IM3, IIP3 and OIP3 |
+| `Mixer_24GHz` | npn13G2 Gilbert cell, RF 24 / LO 22 / IF 2 GHz: Gc, SSB NF, LO leakage, port match against PLO |
+| `PA_24GHz_Loadpull` | the PA core (2 × npn13G2 Nx=10, RC feedback) load-pulled at 24 GHz |
+| `PA_24GHz` | that core matched to 20 Ω with 2f0 traps: Pout, Gt, PAE against drive, S-parameters, µ |
 | `inductor` | a two-turn TopMetal2 coil from IHP's `inductor2` PCell, one EM setup per solver |
 | `inductor_TB` | differential L and Q from every EM run |

@@ -1,0 +1,40 @@
+* LNA_24GHz in ngspice on the PDK's own models: the circuit of LNA_24GHz.csch, with npn13G2, cap_cmim and
+* rppd from the PDK's corner libraries and each Srl as an L plus its series R (Q = 15 at 24 GHz).
+* It prints the supply current and S21, S11 at 24 GHz (port 1 driven by 1 V behind 50 ohm: S21 = 2 V(p2),
+* S11 = 2 V(p1) - 1). From the repository's top folder:
+*   ./kit.sh bash -c 'cd examples/LNA_24GHz && ngspice -b ngspice_check.cir'
+.lib cornerHBT.lib hbt_typ
+.lib cornerCAP.lib cap_typ
+.lib cornerRES.lib res_typ
+.temp 27
+.param f0=24e9 ql=15
+VS s 0 dc 0 ac 1
+RS s p1 50
+XCIN p1 nin cap_cmim w=24u l=24u
+LB nin lb 310p
+RLB lb b1 3.1165
+XRB b1 vb 0 rppd w=1u l=7.4u
+VB vb 0 0.83
+XQ1A x b1 e1 0 npn13G2 Nx=10
+XQ1B x b1 e1 0 npn13G2 Nx=10
+LE e1 le 60p
+RLE le 0 0.6032
+XQ2 oc b2 x 0 npn13G2 Nx=10
+XRCAS vcas b2 0 rppd w=1u l=1.8u
+XCCAS b2 0 cap_cmim w=30u l=30u
+VCAS vcas 0 1.75
+LC vcc lc 680p
+RLC lc oc 6.8361
+XRL vcc oc 0 rppd w=1u l=3.1u
+VCC vcc 0 2.2
+XCOUT oc p2 cap_cmim w=5.5u l=5.5u
+RL2 p2 0 50
+.control
+op
+print -i(VCC)
+ac lin 1 24e9 24e9
+let s21 = 2*v(p2)
+let s11 = 2*v(p1) - 1
+print db(s21) db(s11)
+.endc
+.end

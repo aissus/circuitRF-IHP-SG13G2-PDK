@@ -1,0 +1,331 @@
+{
+ "FormatVersion": 2,
+ "SelectedDataSource": "PA_24GHz_HB.npy",
+ "SourceAliases": {
+  "PA_24GHz_HB.npy": "PA_24GHz_HB",
+  "PA_24GHz.npy": "PA_24GHz"
+ },
+ "ActiveTabIndex": 0,
+ "Tabs": [
+  {
+   "Name": "npn13G2 PA stage, 24 GHz",
+   "Plots": [
+    {
+     "Left": 0,
+     "Top": 0,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "GHz",
+     "CustomTitle": "Pout (dBm), Gt (dB) and PAE (%) against Pin at 24 GHz",
+     "CustomTitleOn": true,
+     "CustomYLabel": "",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "Pin (dBm)",
+     "CustomXLabelOn": true,
+     "Legend": "Below",
+     "Traces": [
+      {
+       "SourcePath": "PA_24GHz_HB.npy",
+       "CubeName": "Pout_dBm",
+       "CubeSlice": [
+        {
+         "AxisName": "Pin",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "Pout (dBm)",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      },
+      {
+       "SourcePath": "PA_24GHz_HB.npy",
+       "CubeName": "Gt_dB",
+       "CubeSlice": [
+        {
+         "AxisName": "Pin",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "Gt (dB)",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 1,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      },
+      {
+       "SourcePath": "PA_24GHz_HB.npy",
+       "CubeName": "PAE_pct",
+       "CubeSlice": [
+        {
+         "AxisName": "Pin",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "PAE (%)",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 4,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      }
+     ],
+     "Axes": null
+    },
+    {
+     "Left": 780,
+     "Top": 0,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "GHz",
+     "CustomTitle": "Small-signal S-parameters (dB)",
+     "CustomTitleOn": true,
+     "CustomYLabel": "dB",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "",
+     "CustomXLabelOn": false,
+     "Legend": "Below",
+     "Traces": [
+      {
+       "SourcePath": "PA_24GHz.npy",
+       "CubeName": "S",
+       "CubeSlice": [
+        {
+         "AxisName": "freq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "i",
+         "Role": "PinToIndex",
+         "Index": 1,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "j",
+         "Role": "PinToIndex",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "dB20",
+       "Label": "S21",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": [
+        {
+         "Name": "m1",
+         "Index": 46,
+         "InfoBoxX": 1200,
+         "InfoBoxY": 60,
+         "PositionStaticX": 24,
+         "SnappedToCurve": true,
+         "Freq": 24,
+         "FreqUnits": "GHz"
+        }
+       ]
+      },
+      {
+       "SourcePath": "PA_24GHz.npy",
+       "CubeName": "S",
+       "CubeSlice": [
+        {
+         "AxisName": "freq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "i",
+         "Role": "PinToIndex",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "j",
+         "Role": "PinToIndex",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "dB20",
+       "Label": "S11",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 1,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      },
+      {
+       "SourcePath": "PA_24GHz.npy",
+       "CubeName": "S",
+       "CubeSlice": [
+        {
+         "AxisName": "freq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "i",
+         "Role": "PinToIndex",
+         "Index": 1,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "j",
+         "Role": "PinToIndex",
+         "Index": 1,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "dB20",
+       "Label": "S22",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 4,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      }
+     ],
+     "Axes": null
+    },
+    {
+     "Left": 0,
+     "Top": 460,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "GHz",
+     "CustomTitle": "Stability factor \u00b5, 1\u201360 GHz (above 1: unconditionally stable)",
+     "CustomTitleOn": true,
+     "CustomYLabel": "",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "",
+     "CustomXLabelOn": false,
+     "Legend": "Below",
+     "Traces": [
+      {
+       "SourcePath": "PA_24GHz.npy",
+       "CubeName": "mu",
+       "CubeSlice": [
+        {
+         "AxisName": "freq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "\u00b5",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      }
+     ],
+     "Axes": null
+    },
+    {
+     "Left": 780,
+     "Top": 460,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "GHz",
+     "CustomTitle": "Supply current against Pin",
+     "CustomTitleOn": true,
+     "CustomYLabel": "mA",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "Pin (dBm)",
+     "CustomXLabelOn": true,
+     "Legend": "Below",
+     "Traces": [
+      {
+       "SourcePath": "PA_24GHz_HB.npy",
+       "CubeName": "Icc_mA",
+       "CubeSlice": [
+        {
+         "AxisName": "Pin",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "Icc",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      }
+     ],
+     "Axes": null
+    }
+   ]
+  }
+ ]
+}

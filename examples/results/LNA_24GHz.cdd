@@ -1,0 +1,366 @@
+{
+ "FormatVersion": 2,
+ "SelectedDataSource": "LNA_24GHz.npy",
+ "SourceAliases": {
+  "LNA_24GHz.npy": "LNA_24GHz",
+  "LNA_24GHz_HB.npy": "LNA_24GHz_HB",
+  "LNA_24GHz_IP3.npy": "LNA_24GHz_IP3"
+ },
+ "ActiveTabIndex": 0,
+ "Tabs": [
+  {
+   "Name": "npn13G2 cascode LNA, 24 GHz",
+   "Plots": [
+    {
+     "Left": 0,
+     "Top": 0,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "GHz",
+     "CustomTitle": "S-parameters (dB)",
+     "CustomTitleOn": true,
+     "CustomYLabel": "dB",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "",
+     "CustomXLabelOn": false,
+     "Legend": "Below",
+     "Traces": [
+      {
+       "SourcePath": "LNA_24GHz.npy",
+       "CubeName": "S",
+       "CubeSlice": [
+        {
+         "AxisName": "freq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "i",
+         "Role": "PinToIndex",
+         "Index": 1,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "j",
+         "Role": "PinToIndex",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "dB20",
+       "Label": "S21",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": [
+        {
+         "Name": "m1",
+         "Index": 46,
+         "InfoBoxX": 420,
+         "InfoBoxY": 60,
+         "PositionStaticX": 24,
+         "SnappedToCurve": true,
+         "Freq": 24,
+         "FreqUnits": "GHz"
+        }
+       ]
+      },
+      {
+       "SourcePath": "LNA_24GHz.npy",
+       "CubeName": "S",
+       "CubeSlice": [
+        {
+         "AxisName": "freq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "i",
+         "Role": "PinToIndex",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "j",
+         "Role": "PinToIndex",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "dB20",
+       "Label": "S11",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 1,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      },
+      {
+       "SourcePath": "LNA_24GHz.npy",
+       "CubeName": "S",
+       "CubeSlice": [
+        {
+         "AxisName": "freq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "i",
+         "Role": "PinToIndex",
+         "Index": 1,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        },
+        {
+         "AxisName": "j",
+         "Role": "PinToIndex",
+         "Index": 1,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "dB20",
+       "Label": "S22",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 4,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      }
+     ],
+     "Axes": null
+    },
+    {
+     "Left": 780,
+     "Top": 0,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "GHz",
+     "CustomTitle": "NF and NFmin from 15 to 35 GHz",
+     "CustomTitleOn": true,
+     "CustomYLabel": "dB",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "",
+     "CustomXLabelOn": false,
+     "Legend": "Below",
+     "Traces": [
+      {
+       "SourcePath": "LNA_24GHz.npy",
+       "CubeName": "NF",
+       "CubeSlice": [
+        {
+         "AxisName": "freq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 28,
+         "RangeEndExclusive": 69,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "NF (50 \u03a9 source)",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": [
+        {
+         "Name": "m1",
+         "Index": 18,
+         "InfoBoxX": 1080,
+         "InfoBoxY": 60,
+         "PositionStaticX": 24,
+         "SnappedToCurve": true,
+         "Freq": 24,
+         "FreqUnits": "GHz"
+        }
+       ]
+      },
+      {
+       "SourcePath": "LNA_24GHz.npy",
+       "CubeName": "NFmin",
+       "CubeSlice": [
+        {
+         "AxisName": "freq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 28,
+         "RangeEndExclusive": 69,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "NFmin",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 1,
+        "LineType": "Dashed"
+       },
+       "Markers": []
+      }
+     ],
+     "Axes": null
+    },
+    {
+     "Left": 0,
+     "Top": 460,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "GHz",
+     "CustomTitle": "Stability factor \u00b5, 1\u201360 GHz (above 1: unconditionally stable)",
+     "CustomTitleOn": true,
+     "CustomYLabel": "",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "",
+     "CustomXLabelOn": false,
+     "Legend": "Below",
+     "Traces": [
+      {
+       "SourcePath": "LNA_24GHz.npy",
+       "CubeName": "mu",
+       "CubeSlice": [
+        {
+         "AxisName": "freq",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "\u00b5",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      }
+     ],
+     "Axes": null
+    },
+    {
+     "Left": 780,
+     "Top": 460,
+     "Width": 760,
+     "Height": 440,
+     "PlotType": "Rect",
+     "FreqUnit": "GHz",
+     "CustomTitle": "Pout against Pin at 24 GHz: one tone, and the two-tone fundamental and IM3",
+     "CustomTitleOn": true,
+     "CustomYLabel": "dBm",
+     "CustomYLabelOn": true,
+     "CustomXLabel": "Pin (dBm)",
+     "CustomXLabelOn": true,
+     "Legend": "Below",
+     "Traces": [
+      {
+       "SourcePath": "LNA_24GHz_HB.npy",
+       "CubeName": "Pout_dBm",
+       "CubeSlice": [
+        {
+         "AxisName": "Pin",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "Pout, one tone",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 12,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      },
+      {
+       "SourcePath": "LNA_24GHz_IP3.npy",
+       "CubeName": "P1_dBm",
+       "CubeSlice": [
+        {
+         "AxisName": "Pin",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "fundamental, per tone",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 1,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      },
+      {
+       "SourcePath": "LNA_24GHz_IP3.npy",
+       "CubeName": "PIM3_dBm",
+       "CubeSlice": [
+        {
+         "AxisName": "Pin",
+         "Role": "KeepAsX",
+         "Index": 0,
+         "RangeStart": 0,
+         "RangeEndExclusive": -1,
+         "Label": ""
+        }
+       ],
+       "CubeTransform": "None",
+       "Label": "IM3 (2f1 \u2212 f2)",
+       "Properties": {
+        "LineEnabled": true,
+        "LineWidth": 1.5,
+        "LineColorIndex": 4,
+        "LineType": "Solid"
+       },
+       "Markers": []
+      }
+     ],
+     "Axes": null
+    }
+   ]
+  }
+ ]
+}

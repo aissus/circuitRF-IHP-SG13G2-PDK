@@ -1,0 +1,1885 @@
+{
+ "FormatVersion": 2,
+ "CellName": "PA_24GHz",
+ "GridSize": 100,
+ "GridSnap": true,
+ "AuthorGridDivisor": 20,
+ "Components": [
+  {
+   "InstanceName": "P1",
+   "Symbol": "P1Tone",
+   "X": -5500,
+   "Y": 500,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "Num",
+     "Expression": "1",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Freq",
+     "Expression": "F0",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Pavl",
+     "Expression": "Pin",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Z",
+     "Expression": "50",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "GND_P1_m",
+   "Symbol": "Ground",
+   "X": -5500,
+   "Y": 900,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "CBI",
+   "Symbol": "Generic",
+   "X": -4500,
+   "Y": 0,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "w",
+     "Expression": "40u",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "l",
+     "Expression": "40u",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ],
+   "CellRef": "ws://IHP_SG13G2/cap_cmim"
+  },
+  {
+   "InstanceName": "CSI",
+   "Symbol": "Generic",
+   "X": -3500,
+   "Y": 800,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "w",
+     "Expression": "WSI",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "l",
+     "Expression": "WSI",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ],
+   "CellRef": "ws://IHP_SG13G2/cap_cmim"
+  },
+  {
+   "InstanceName": "GND_CSI_MINUS",
+   "Symbol": "Ground",
+   "X": -3500,
+   "Y": 1300,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "LSI",
+   "Symbol": "Srl",
+   "X": -2500,
+   "Y": 0,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "L",
+     "Expression": "LSI",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "R",
+     "Expression": "2*pi*F0*LSI/QL",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "LBB",
+   "Symbol": "Srl",
+   "X": -1500,
+   "Y": 1500,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "L",
+     "Expression": "LBB",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "R",
+     "Expression": "2*pi*F0*LBB/QL",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "VB",
+   "Symbol": "Vdc",
+   "X": -1500,
+   "Y": 2800,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "Vdc",
+     "Expression": "VB",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "GND_VB_m",
+   "Symbol": "Ground",
+   "X": -1500,
+   "Y": 3200,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "RST",
+   "Symbol": "Generic",
+   "X": -800,
+   "Y": -300,
+   "Rotation": "R90",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "w",
+     "Expression": "6u",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "l",
+     "Expression": "2u",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ],
+   "CellRef": "ws://IHP_SG13G2/rsil"
+  },
+  {
+   "InstanceName": "GND_RST_bn",
+   "Symbol": "Ground",
+   "X": -800,
+   "Y": -800,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "Q1A",
+   "Symbol": "Generic",
+   "X": 0,
+   "Y": 1200,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "Nx",
+     "Expression": "10",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ],
+   "CellRef": "ws://IHP_SG13G2/npn13G2"
+  },
+  {
+   "InstanceName": "GND_Q1A_e",
+   "Symbol": "Ground",
+   "X": 0,
+   "Y": 1700,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "GND_Q1A_bn",
+   "Symbol": "Ground",
+   "X": 300,
+   "Y": 1200,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "Q1B",
+   "Symbol": "Generic",
+   "X": 1000,
+   "Y": 1200,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "Nx",
+     "Expression": "10",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ],
+   "CellRef": "ws://IHP_SG13G2/npn13G2"
+  },
+  {
+   "InstanceName": "GND_Q1B_e",
+   "Symbol": "Ground",
+   "X": 1000,
+   "Y": 1700,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "GND_Q1B_bn",
+   "Symbol": "Ground",
+   "X": 1300,
+   "Y": 1200,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "RFB",
+   "Symbol": "Generic",
+   "X": 500,
+   "Y": -1300,
+   "Rotation": "R90",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "w",
+     "Expression": "2u",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "l",
+     "Expression": "1u",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ],
+   "CellRef": "ws://IHP_SG13G2/rppd"
+  },
+  {
+   "InstanceName": "GND_RFB_bn",
+   "Symbol": "Ground",
+   "X": 500,
+   "Y": -1800,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "CFB",
+   "Symbol": "Generic",
+   "X": -300,
+   "Y": -2300,
+   "Rotation": "R90",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "w",
+     "Expression": "57u",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "l",
+     "Expression": "57u",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ],
+   "CellRef": "ws://IHP_SG13G2/cap_cmim"
+  },
+  {
+   "InstanceName": "LCH",
+   "Symbol": "Srl",
+   "X": 2000,
+   "Y": -1800,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "L",
+     "Expression": "LCH",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "R",
+     "Expression": "2*pi*F0*LCH/QL",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "IPC",
+   "Symbol": "IProbe",
+   "X": 1800,
+   "Y": -3100,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "VCC",
+   "Symbol": "Vdc",
+   "X": 1800,
+   "Y": -4000,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "Vdc",
+     "Expression": "VCC",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "GND_VCC_m",
+   "Symbol": "Ground",
+   "X": 1800,
+   "Y": -3600,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "LTO",
+   "Symbol": "Srl",
+   "X": 2800,
+   "Y": 1200,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "L",
+     "Expression": "LT",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "R",
+     "Expression": "2*pi*2*F0*LT/QL",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "CTO",
+   "Symbol": "Generic",
+   "X": 2800,
+   "Y": 2200,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "w",
+     "Expression": "WT",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "l",
+     "Expression": "WT",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ],
+   "CellRef": "ws://IHP_SG13G2/cap_cmim"
+  },
+  {
+   "InstanceName": "GND_CTO_MINUS",
+   "Symbol": "Ground",
+   "X": 2800,
+   "Y": 2700,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "LTI",
+   "Symbol": "Srl",
+   "X": -2000,
+   "Y": 1500,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "L",
+     "Expression": "LT",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "R",
+     "Expression": "2*pi*2*F0*LT/QL",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "CTI",
+   "Symbol": "Generic",
+   "X": -2000,
+   "Y": 2500,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "w",
+     "Expression": "WT",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "l",
+     "Expression": "WT",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ],
+   "CellRef": "ws://IHP_SG13G2/cap_cmim"
+  },
+  {
+   "InstanceName": "GND_CTI_MINUS",
+   "Symbol": "Ground",
+   "X": -2000,
+   "Y": 3000,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "LSO",
+   "Symbol": "Srl",
+   "X": 3200,
+   "Y": -300,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "L",
+     "Expression": "LSO",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "R",
+     "Expression": "2*pi*F0*LSO/QL",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "CSH",
+   "Symbol": "Generic",
+   "X": 4200,
+   "Y": 800,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "w",
+     "Expression": "WSH",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "l",
+     "Expression": "WSH",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ],
+   "CellRef": "ws://IHP_SG13G2/cap_cmim"
+  },
+  {
+   "InstanceName": "GND_CSH_MINUS",
+   "Symbol": "Ground",
+   "X": 4200,
+   "Y": 1300,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": []
+  },
+  {
+   "InstanceName": "CBO",
+   "Symbol": "Generic",
+   "X": 5200,
+   "Y": 0,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "w",
+     "Expression": "40u",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "l",
+     "Expression": "40u",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ],
+   "CellRef": "ws://IHP_SG13G2/cap_cmim"
+  },
+  {
+   "InstanceName": "P2",
+   "Symbol": "TermG",
+   "X": 6200,
+   "Y": 500,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "Num",
+     "Expression": "2",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Z",
+     "Expression": "50",
+     "Unit": "",
+     "ShowOnSchematic": true,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "VAR1",
+   "Symbol": "Var",
+   "X": -5500,
+   "Y": -3500,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "F0",
+     "Expression": "24e9",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "QL",
+     "Expression": "15",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "VCC",
+     "Expression": "1.53",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "VB",
+     "Expression": "0.86",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Pin",
+     "Expression": "-20",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "LCH",
+     "Expression": "500p",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "LBB",
+     "Expression": "1n",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "LSO",
+     "Expression": "184p",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "WSH",
+     "Expression": "10.5u",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "LSI",
+     "Expression": "224p",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "WSI",
+     "Expression": "11.7u",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "LT",
+     "Expression": "100p",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "WT",
+     "Expression": "8.5u",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    }
+   ]
+  },
+  {
+   "InstanceName": "M1",
+   "Symbol": "Meas",
+   "X": 5000,
+   "Y": -3500,
+   "Rotation": "R0",
+   "MirrorX": false,
+   "Disable": "None",
+   "Parameters": [
+    {
+     "Name": "S21_dB",
+     "Expression": "value_at(dB(SP1.S(2,1)), 24GHz)",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "S11_dB",
+     "Expression": "value_at(dB(SP1.S(1,1)), 24GHz)",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "S22_dB",
+     "Expression": "value_at(dB(SP1.S(2,2)), 24GHz)",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "K",
+     "Expression": "K(SP1.S)",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "mu",
+     "Expression": "mu(SP1.S)",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Kmin",
+     "Expression": "min_over(K(SP1.S), 1GHz, 60GHz)",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "mumin",
+     "Expression": "min_over(mu(SP1.S), 1GHz, 60GHz)",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Pout_W",
+     "Expression": "0.5*mag(HB1.V(\"p2\",1))^2/50",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Pout_dBm",
+     "Expression": "dBm(Pout_W)",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Gt_dB",
+     "Expression": "Pout_dBm - Pin",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Pdc_W",
+     "Expression": "VCC*real(HB1.I(\"IPC\",0))",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "PAE_pct",
+     "Expression": "100*(Pout_W - 1e-3*10^(Pin/10))/Pdc_W",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    },
+    {
+     "Name": "Icc_mA",
+     "Expression": "1000*real(HB1.I(\"IPC\",0))",
+     "Unit": "",
+     "ShowOnSchematic": false,
+     "Dimension": "None"
+    }
+   ]
+  }
+ ],
+ "Wires": [
+  {
+   "Points": [
+    [
+     -5500,
+     300
+    ],
+    [
+     -5500,
+     100
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -5500,
+     700
+    ],
+    [
+     -5500,
+     900
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -4500,
+     -300
+    ],
+    [
+     -4500,
+     -500
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -4500,
+     300
+    ],
+    [
+     -4500,
+     500
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -3500,
+     500
+    ],
+    [
+     -3500,
+     300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -3500,
+     1100
+    ],
+    [
+     -3500,
+     1300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -2500,
+     -200
+    ],
+    [
+     -2500,
+     -400
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -2500,
+     200
+    ],
+    [
+     -2500,
+     400
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -1500,
+     1300
+    ],
+    [
+     -1500,
+     1100
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -1500,
+     1700
+    ],
+    [
+     -1500,
+     1900
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -1500,
+     2600
+    ],
+    [
+     -1500,
+     2400
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -1500,
+     3000
+    ],
+    [
+     -1500,
+     3200
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -500,
+     -300
+    ],
+    [
+     -300,
+     -300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -1100,
+     -300
+    ],
+    [
+     -1300,
+     -300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -800,
+     -600
+    ],
+    [
+     -800,
+     -800
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     0,
+     900
+    ],
+    [
+     0,
+     700
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -300,
+     1200
+    ],
+    [
+     -500,
+     1200
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     0,
+     1500
+    ],
+    [
+     0,
+     1700
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     100,
+     1200
+    ],
+    [
+     300,
+     1200
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     1000,
+     900
+    ],
+    [
+     1000,
+     700
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     700,
+     1200
+    ],
+    [
+     500,
+     1200
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     1000,
+     1500
+    ],
+    [
+     1000,
+     1700
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     1100,
+     1200
+    ],
+    [
+     1300,
+     1200
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     800,
+     -1300
+    ],
+    [
+     1000,
+     -1300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     200,
+     -1300
+    ],
+    [
+     0,
+     -1300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     500,
+     -1600
+    ],
+    [
+     500,
+     -1800
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     0,
+     -2300
+    ],
+    [
+     200,
+     -2300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -600,
+     -2300
+    ],
+    [
+     -800,
+     -2300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     2000,
+     -2000
+    ],
+    [
+     2000,
+     -2200
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     2000,
+     -1600
+    ],
+    [
+     2000,
+     -1400
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     1800,
+     -3000
+    ],
+    [
+     1800,
+     -2800
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     1900,
+     -3000
+    ],
+    [
+     2100,
+     -3000
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     1800,
+     -4200
+    ],
+    [
+     1800,
+     -4400
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     1800,
+     -3800
+    ],
+    [
+     1800,
+     -3600
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     2800,
+     1000
+    ],
+    [
+     2800,
+     800
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     2800,
+     1400
+    ],
+    [
+     2800,
+     1600
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     2800,
+     1900
+    ],
+    [
+     2800,
+     1700
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     2800,
+     2500
+    ],
+    [
+     2800,
+     2700
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -2000,
+     1300
+    ],
+    [
+     -2000,
+     1100
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -2000,
+     1700
+    ],
+    [
+     -2000,
+     1900
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -2000,
+     2200
+    ],
+    [
+     -2000,
+     2000
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     -2000,
+     2800
+    ],
+    [
+     -2000,
+     3000
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     3200,
+     -500
+    ],
+    [
+     3200,
+     -700
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     3200,
+     -100
+    ],
+    [
+     3200,
+     100
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     4200,
+     500
+    ],
+    [
+     4200,
+     300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     4200,
+     1100
+    ],
+    [
+     4200,
+     1300
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     5200,
+     -300
+    ],
+    [
+     5200,
+     -500
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     5200,
+     300
+    ],
+    [
+     5200,
+     500
+    ]
+   ]
+  },
+  {
+   "Points": [
+    [
+     6200,
+     300
+    ],
+    [
+     6200,
+     100
+    ]
+   ]
+  }
+ ],
+ "NetLabels": [
+  {
+   "X": -5500,
+   "Y": 200,
+   "Name": "p1",
+   "OwnerWireIndex": 0,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -4500,
+   "Y": -400,
+   "Name": "p1",
+   "OwnerWireIndex": 2,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -4500,
+   "Y": 400,
+   "Name": "a",
+   "OwnerWireIndex": 3,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -3500,
+   "Y": 400,
+   "Name": "a",
+   "OwnerWireIndex": 4,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -2500,
+   "Y": -300,
+   "Name": "a",
+   "OwnerWireIndex": 6,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -2500,
+   "Y": 300,
+   "Name": "ni",
+   "OwnerWireIndex": 7,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -1500,
+   "Y": 1200,
+   "Name": "vb",
+   "OwnerWireIndex": 8,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -1500,
+   "Y": 1800,
+   "Name": "ni",
+   "OwnerWireIndex": 9,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -1500,
+   "Y": 2500,
+   "Name": "vb",
+   "OwnerWireIndex": 10,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -400,
+   "Y": -300,
+   "Name": "nb",
+   "OwnerWireIndex": 12,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -1200,
+   "Y": -300,
+   "Name": "ni",
+   "OwnerWireIndex": 13,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 0,
+   "Y": 800,
+   "Name": "nc",
+   "OwnerWireIndex": 15,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -400,
+   "Y": 1200,
+   "Name": "nb",
+   "OwnerWireIndex": 16,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 1000,
+   "Y": 800,
+   "Name": "nc",
+   "OwnerWireIndex": 19,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 600,
+   "Y": 1200,
+   "Name": "nb",
+   "OwnerWireIndex": 20,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 900,
+   "Y": -1300,
+   "Name": "nc",
+   "OwnerWireIndex": 23,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 100,
+   "Y": -1300,
+   "Name": "nf",
+   "OwnerWireIndex": 24,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 100,
+   "Y": -2300,
+   "Name": "nf",
+   "OwnerWireIndex": 26,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -700,
+   "Y": -2300,
+   "Name": "nb",
+   "OwnerWireIndex": 27,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 2000,
+   "Y": -2100,
+   "Name": "vcc",
+   "OwnerWireIndex": 28,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 2000,
+   "Y": -1500,
+   "Name": "nc",
+   "OwnerWireIndex": 29,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 1800,
+   "Y": -2900,
+   "Name": "vs",
+   "OwnerWireIndex": 30,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 2000,
+   "Y": -3000,
+   "Name": "vcc",
+   "OwnerWireIndex": 31,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 1800,
+   "Y": -4300,
+   "Name": "vs",
+   "OwnerWireIndex": 32,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 2800,
+   "Y": 900,
+   "Name": "nc",
+   "OwnerWireIndex": 34,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 2800,
+   "Y": 1500,
+   "Name": "to",
+   "OwnerWireIndex": 35,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 2800,
+   "Y": 1800,
+   "Name": "to",
+   "OwnerWireIndex": 36,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -2000,
+   "Y": 1200,
+   "Name": "ni",
+   "OwnerWireIndex": 38,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -2000,
+   "Y": 1800,
+   "Name": "ti",
+   "OwnerWireIndex": 39,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": -2000,
+   "Y": 2100,
+   "Name": "ti",
+   "OwnerWireIndex": 40,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 3200,
+   "Y": -600,
+   "Name": "nc",
+   "OwnerWireIndex": 42,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 3200,
+   "Y": 0,
+   "Name": "o",
+   "OwnerWireIndex": 43,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 4200,
+   "Y": 400,
+   "Name": "o",
+   "OwnerWireIndex": 44,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 5200,
+   "Y": -400,
+   "Name": "o",
+   "OwnerWireIndex": 46,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 5200,
+   "Y": 400,
+   "Name": "p2",
+   "OwnerWireIndex": 47,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  },
+  {
+   "X": 6200,
+   "Y": 200,
+   "Name": "p2",
+   "OwnerWireIndex": 48,
+   "SegmentIndex": 0,
+   "AlongT": 0.5,
+   "OffsetX": 0,
+   "OffsetY": 0
+  }
+ ],
+ "Dots": [],
+ "CanvasObjects": [],
+ "View": {
+  "PanX": 0,
+  "PanY": 0,
+  "Zoom": 1
+ },
+ "Analyses": [
+  {
+   "Type": "sp",
+   "Name": "SP1",
+   "Enabled": true,
+   "Sweeps": [
+    {
+     "StartExpr": "1",
+     "StopExpr": "60",
+     "NumPoints": 119,
+     "Mode": "PointCount",
+     "Kind": "Linear",
+     "StartUnit": "GHz",
+     "StopUnit": "GHz"
+    }
+   ]
+  },
+  {
+   "Type": "hb",
+   "Name": "HB1",
+   "Enabled": true,
+   "ToneExpr": "F0",
+   "ToneExprs": [
+    "F0"
+   ],
+   "ToneUnits": [
+    "Hz"
+   ],
+   "NumFreqsExpr": "1",
+   "MaxMixOrderExpr": "1",
+   "MaxHarmonicExpr": "7",
+   "FFTOverSampleExpr": "1",
+   "TolExpr": "1e-8",
+   "DriveSteppingExpr": "IfNecessary",
+   "GuardHarmonicExpr": "0",
+   "LambdaExpr": "1",
+   "MaxIterExpr": "100"
+  },
+  {
+   "Type": "sweep",
+   "Name": "SW1",
+   "Enabled": true,
+   "PsaVarName": "Pin",
+   "PsaInnerName": "HB1",
+   "PsaMode": "StepSize",
+   "PsaStart": -20,
+   "PsaStop": 8,
+   "PsaStepOrCount": 1,
+   "PsaKind": "Linear"
+  }
+ ]
+}
