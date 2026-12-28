@@ -13,7 +13,8 @@ taken, on circuitRF 1.9.2 with kit v0.8.1, and the examples run unchanged on 1.9
   - the poly resistors;
   - the MIM capacitor.
 
-  Their models come compiled for Windows, Linux and Intel macOS.
+  Their models come compiled for Windows, Linux and macOS (x86-64, and Arm Linux and Apple silicon; not Windows
+  on Arm).
 - **The technology** (`kit/IHP_SG13G2/tech/IHP_SG13G2.ctech`): the layers and the stackup for layout and EM.
 - **The examples** (`examples/`): benches ready to run: I–V curves, fT, load-pull, noise, a VCO and an inductor
   in EM.

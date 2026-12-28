@@ -21,11 +21,12 @@ description: Design and simulate circuits on IHP SG13G2 (130 nm SiGe BiCMOS) in 
 
 ## The HBTs' VBIC model on a platform without a build
 
-The HBT cells run `vbic_1p3_5t.osdi`. The kit ships it compiled for `linux-x64`, with the MOSFETs' `psp103.osdi`
+The HBT cells run `vbic_1p3_5t.osdi`. The kit ships it compiled for `linux-x64`, `win-x64`, `osx-x64`,
+`linux-arm64` and `osx-arm64` (the Arm builds not yet run on Arm hardware), with the MOSFETs' `psp103.osdi`
 and the resistors' `r3_cmc.osdi`, in `kit/IHP_SG13G2/models/osdi/<platform>/`; circuitRF looks there first, then
 in `models/osdi/`. On a platform with no build, `check` and every HBT run fail with a message like:
 
-    There is no build of 'vbic_1p3_5t.osdi' for osx-arm64: ...
+    There is no build of 'vbic_1p3_5t.osdi' for win-arm64: ...
 
 To fix it, run `generator/build-vbic.sh` once from the top folder:
 - It needs `openvaf` on `PATH`, or `OPENVAF=/path/to/openvaf`.

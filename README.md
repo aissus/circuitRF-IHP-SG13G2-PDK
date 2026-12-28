@@ -229,10 +229,11 @@ The resistors, the MIM capacitor, the MOSFETs and the technology can be used wit
 
 The MOSFETs run PSP 103 and the resistors R3 (CMC), both compiled from the PDK's sources, and the HBTs
 VBIC 1.3, which is public domain (see NOTICE). The kit ships the three, and harmonicaRF's HBTs, for x86-64
-Linux, Windows and Intel macOS, in `kit/IHP_SG13G2/models/osdi/{linux-x64,win-x64,osx-x64}/`, where circuitRF looks for the running
-platform's build first. The Windows builds need Microsoft's Visual C++ runtime (`VCRUNTIME140.dll`), which
-most Windows installs already have. Arm (`linux-arm64`, `osx-arm64`, `win-arm64`) has no build yet: OpenVAF's
-published builds have no AArch64 code generator.
+Linux, Windows and Intel macOS and for Arm Linux and Apple silicon macOS, in
+`kit/IHP_SG13G2/models/osdi/{linux-x64,win-x64,osx-x64,linux-arm64,osx-arm64}/`, where circuitRF looks for the
+running platform's build first. The Windows builds need Microsoft's Visual C++ runtime (`VCRUNTIME140.dll`),
+which most Windows installs already have. The Arm builds are cross-compiled and have not yet been run on Arm
+hardware; Windows on Arm (`win-arm64`) has no build yet.
 
 ### From source
 
