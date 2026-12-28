@@ -218,11 +218,23 @@ def symbol(path, kind, ports):
         zig = [(0, -100), (30, -80), (-30, -40), (30, 0), (-30, 40), (30, 80), (0, 100)]
         prims = [L(0, -200, 0, -100), L(0, 100, 0, 200)] + \
                 [L(a[0], a[1], b[0], b[1]) for a, b in zip(zig, zig[1:])] + [L(200, 0, 60, 0), T('bn', 70, -20)]
+    elif kind == 'npn5':       # npn, and the thermal node t top right
+        pos = {'c': (0, -200), 'b': (-200, 0), 'e': (0, 200), 'bn': (200, 0), 't': (200, -200)}
+        prims = [L(-200, 0, -40, 0), L(-40, -80, -40, 80), L(-40, -40, 0, -100), L(0, -100, 0, -200),
+                 L(-40, 40, 0, 100), L(0, 100, 0, 200), L(0, 100, -26, 92), L(0, 100, -12, 76),
+                 L(200, 0, 60, 0), T('bn', 70, -20), T('c', 10, -170), T('e', 10, 170), T('b', -190, -20),
+                 L(200, -200, 120, -200), T('t', 130, -170)]
     elif kind == 'mos':        # d top, g left, s bottom, b right
         pos = {'d': (0, -200), 'g': (-200, 0), 's': (0, 200), 'b': (200, 0)}
         prims = [L(-200, 0, -60, 0), L(-60, -80, -60, 80), L(-30, -80, -30, 80), L(-30, -60, 0, -60),
                  L(0, -60, 0, -200), L(-30, 60, 0, 60), L(0, 60, 0, 200), L(-30, 0, 200, 0),
                  T('d', 10, -170), T('s', 10, 170), T('g', -190, -20), T('b', 120, -20)]
+    elif kind == 'box':        # a box, pins down its left side (the Qucs-S symbol replaces it where there is one)
+        pos = {p: (-200, 200 * i) for i, p in enumerate(ports)}
+        prims = [{"$type": "Rect", "ColorRole": "SymbolLine", "StrokeTier": "Normal", "Filled": False,
+                  "Cx": 0, "Cy": 100 * (len(ports) - 1), "W": 200, "H": 200 * len(ports)}] + \
+                [L(-200, 200 * i, -100, 200 * i) for i in range(len(ports))] + \
+                [T(p, -80, 200 * i) for i, p in enumerate(ports)]
     else:                      # capacitor: PLUS top, MINUS bottom
         pos = {'PLUS': (0, -200), 'MINUS': (0, 200)}
         prims = [L(0, -200, 0, -20), L(-60, -20, 60, -20), L(-60, 20, 60, 20), L(0, 20, 0, 200), T('+', 20, -70)]
@@ -244,6 +256,17 @@ LAYOUT = {'npn13G2': ('npn13G2', BJT), 'npn13G2l': ('npn13G2L', BJT), 'npn13G2v'
           'cap_cmim': ('cmim', {'PLUS': 'PLUS', 'MINUS': 'MINUS'}),
           'sg13_lv_nmos': ('nmos', MOS), 'sg13_lv_pmos': ('pmos', MOS),
           'sg13_hv_nmos': ('nmosHV', MOS), 'sg13_hv_pmos': ('pmosHV', MOS)}
+# The devices made of SPICE primitives (native_cell). IHP's ESD PCell names no pins, and pnpMPA's emitter, base and
+# collector are its PLUS, MINUS and TIE; the antenna diodes pin only their diffusion (the cathode of dantenna, the
+# anode of dpantenna); the taps pin nothing.
+BJT5 = dict(BJT, t='')
+LAYOUT.update({'npn13G2_5t': ('npn13G2', BJT5), 'npn13G2l_5t': ('npn13G2L', BJT5), 'npn13G2v_5t': ('npn13G2V', BJT5),
+               'pnpMPA': ('pnpMPA', {'c': 'TIE', 'b': 'MINUS', 'e': 'PLUS'}),
+               'schottky_nbl1': ('schottky', {'A': 'PLUS', 'C': 'MINUS', 'S': 'TIE1'}),
+               'dantenna': ('dantenna', {'1': '', '2': 'MINUS'}), 'dpantenna': ('dpantenna', {'1': 'MINUS', '2': ''}),
+               'ntap1': ('ntap1', {'1': '', '2': ''}), 'ptap1': ('ptap1', {'1': '', '2': ''})})
+LAYOUT.update({n: ('esd', {'VDD': '', 'PAD': '', 'VSS': ''})
+               for n in ('diodevdd_2kv', 'diodevdd_4kv', 'diodevss_2kv', 'diodevss_4kv')})
 
 
 def write_cell(lib, name, ports, cell_params, sheet, kind, doc, **ccell):
@@ -411,6 +434,175 @@ def cap_cell(lib, lines, cornerlib, name='cap_cmim'):
                                   "without the 55 mOhm series resistance."}])
 
 
+# ---------------------------------------------------------------- devices made of SPICE primitives
+# The diodes, the ESD clamps, the Schottky, pnpMPA and the taps are ngspice D, Q, R and C elements on .model cards,
+# not compact models. Each element becomes circuitRF's own Diode, PNP, Resistor or Capacitor, its card's parameters
+# under the names circuitRF's own card import gives them (SpiceModelCardTranslation), and a parameter the card does
+# not state at ngspice's default where circuitRF's differs. What circuitRF's Diode and PNP do not read is left out
+# and named in the cell's README (NOT_READ).
+DIODE_KEYS = {'is': 'Is', 'js': 'Is', 'rs': 'Rs', 'n': 'N', 'tt': 'Tt', 'cjo': 'Cj0', 'cj0': 'Cj0', 'cj': 'Cj0',
+              'vj': 'Vj', 'pb': 'Vj', 'm': 'M', 'mj': 'M', 'fc': 'Fc', 'bv': 'Bv', 'ibv': 'Ibv', 'isr': 'Isr',
+              'nr': 'Nr', 'nbv': 'Nbv', 'xti': 'Xti', 'eg': 'Eg', 'tnom': 'Tnom', 'kf': 'Kf', 'af': 'Af'}
+DIODE_DEFAULTS = {'Xti': '3', 'Eg': '1.11', 'Tnom': '27'}
+BJT_DEFAULTS = {'Is': '1e-16', 'Bf': '100', 'Nf': '1', 'Vaf': '0', 'Ikf': '0', 'Ise': '0', 'Ne': '1.5', 'Br': '1',
+                'Nr': '1', 'Var': '0', 'Ikr': '0', 'Isc': '0', 'Nc': '2', 'Rb': '0', 'Irb': '0', 'Rbm': '0', 'Re': '0',
+                'Rc': '0', 'Cje': '0', 'Vje': '0.75', 'Mje': '0.33', 'Cjc': '0', 'Vjc': '0.75', 'Mjc': '0.33',
+                'Xcjc': '1', 'Fc': '0.5', 'Tf': '0', 'Xtf': '0', 'Vtf': '0', 'Itf': '0', 'Tr': '0', 'Xti': '3',
+                'Xtb': '0', 'Eg': '1.11', 'Tnom': '27', 'Kf': '0', 'Af': '1'}     # 0: none (Vaf, Ikf, Vtf...)
+BJT_KEYS = dict({k.lower(): k for k in BJT_DEFAULTS}, va='Vaf', ik='Ikf', vb='Var', pe='Vje', me='Mje', pc='Vjc', mc='Mjc')
+NOT_READ = {'ik': "a diode's high-injection knee (ikf)", 'ikf': "a diode's high-injection knee",
+            'cjsw': 'a sidewall junction (zero on every card here)', 'tcv': "breakdown voltage's temperature coefficient",
+            'trs': "Rs's temperature coefficient", 'trs2': "Rs's temperature coefficient",
+            'tlev': 'the temperature model selector', 'tlevc': 'the temperature model selector',
+            'cta': "the junction capacitance's temperature coefficient",
+            'trm1': "the resistances' temperature coefficients", 'trm2': '', 'trc1': '', 'trc2': '', 'tre1': '',
+            'tre2': '', 'cjs': 'a substrate junction (zero on the card)', 'vjs': '', 'mjs': ''}
+
+
+def lib_params(lines):
+    """name -> value of the .param lines outside any .subckt (pnpMPA's ccb0, isc0, ...)."""
+    out, inside = {}, False
+    for l in lines:
+        low = l.lower()
+        inside = (inside or low.startswith('.subckt')) and not low.startswith('.ends')
+        if not inside and low.startswith('.param'):
+            out.update(assignments(l.split(None, 1)[1]))
+    return out
+
+
+def native_cell(lib, lines, name, user, kind, doc, cvars=(), override=(), hidden=()):
+    """A PDK subckt of D, Q, R and C elements as circuitRF's own components. user: cell parameter -> default (None:
+    the subckt's own), shown; hidden: cell parameters only the layout reads; cvars: corner variables; override: subckt
+    parameters given as expressions of the cell's (pnpMPA's area from w and l)."""
+    ports, body = subckt(lines, name)
+    sub = [(n, v) for l in body if l.lower().startswith('.param') for n, v in assignments(l.split(None, 1)[1])]
+    sub = [(n, dict(override).get(n, v)) for n, v in sub]
+    glob = lib_params(lines)
+    names = {n.lower(): n for n in list(dict(sub)) + list(dict(cvars)) + list(glob) + list(user)}
+    names.update({'corner': 'corner', 't': 'T'})
+    tr = lambda e: translate(e, names)
+    elems = [l for l in body if not l.startswith('.')]
+    used = {w.lower() for l in elems for w in re.findall(r'[A-Za-z_]\w*', l)}
+    cards = {}
+    for l in elems:
+        if l[0].upper() in 'DQ':
+            m = re.sub(r"(\w+)\s*=\s*('[^']*'|[^\s']+)", '', l).split()[-1]
+            cards[m] = model_card(lines, m)
+            used |= {w.lower() for _, v in cards[m][1] for w in re.findall(r'[A-Za-z_]\w*', v)}
+    for _ in range(3):                                  # what the subckt's own parameters refer to
+        used |= {w.lower() for n, v in sub if n.lower() in used for w in re.findall(r'[A-Za-z_]\w*', v)}
+
+    sheet = Sheet(name)
+    terminals(sheet, ports, -1400, -300)
+    var = [(n, tr(v)) for n, v in cvars] + [(n, tr(v)) for n, v in glob.items() if n.lower() in used]
+    var += [(n, tr(v)) for n, v in sub if n.lower() not in {u.lower() for u in user} and n.lower() in used]
+    if var:
+        sheet.comp('VAR1', 'Var', -1400, -1400, [par(n, v) for n, v in var])
+    net = lambda n: n if n in ports or n == '0' else 'n_' + n     # the subckt's own nodes (1, 2) get a prefix
+    left, x = set(), 0
+    for l in elems:
+        t, kv = l.split(), {k.lower(): v for k, v in assignments(l)}
+        nodes = re.sub(r"(\w+)\s*=\s*('[^']*'|[^\s']+)", '', l).split()[1:]
+        if t[0][0].upper() in 'DQ':
+            mname, nodes = nodes[-1], nodes[:-1]
+            mtype, card = cards[mname]
+            keys, p = (DIODE_KEYS, dict(DIODE_DEFAULTS)) if mtype == 'd' else (BJT_KEYS, dict(BJT_DEFAULTS))
+            for k, v in card:
+                if k.lower() in keys:
+                    p[keys[k.lower()]] = tr(v)
+                elif k.lower() != 'level' and translate(v, {}) not in ('0', '0.0'):
+                    left.add(k.lower())
+            p['Area'] = '(%s)*(%s)' % (tr(kv.get('area', '1')), tr(kv.get('m', '1')))
+            p['Temp'] = 'T'
+            params = [par(k, v) for k, v in p.items()]
+            if mtype == 'd':
+                sheet.comp(t[0], 'Diode', x, 0, params)
+                sheet.stub(x, -200, 0, -100, net(nodes[0])); sheet.stub(x, 200, 0, 100, net(nodes[1]))
+            else:                                       # PNP: base left, collector top, emitter bottom
+                sheet.comp(t[0], {'pnp': 'BjtPnp', 'npn': 'BjtNpn'}[mtype], x, 0, params)
+                sheet.stub(x, -200, 0, -100, net(nodes[0])); sheet.stub(x - 200, 0, -100, 0, net(nodes[1]))
+                sheet.stub(x, 200, 0, 100, net(nodes[2]))
+        else:                                           # R or C: R=, C= or the fourth token
+            k = t[0][0].upper()
+            val = tr(kv.get(k.lower()) or t[3])
+            params = [par(k, val, True)]
+            if k == 'R' and 'tc1' in kv:                # ngspice's tc1, tc2 around its tnom, 27 degC
+                params += [par('TC1', tr(kv['tc1'])), par('TC2', tr(kv.get('tc2', '0'))), par('Tnom', '27'),
+                           par('Temp', 'T')]
+            sheet.comp(t[0], 'Resistor' if k == 'R' else 'Capacitor', x, 0, params)
+            sheet.stub(x, -200, 0, -100, net(nodes[0])); sheet.stub(x, 200, 0, 100, net(nodes[1]))
+        x += 600
+    defaults = dict((n.lower(), v) for n, v in sub)
+    cell_params = [(u, tr(d if d is not None else defaults[u.lower()]), True) for u, d in user.items()]
+    cell_params += [('T', '27', False)] + [(u, d, False) for u, d in hidden]
+    notes = sorted(left)
+    note = ('Card parameters circuitRF\'s Diode and PNP do not read, and so left out: %s. They matter only at high '
+            'forward current or away from 27 degC.\n\n' % ', '.join(
+                '`%s`%s' % (k, ' (%s)' % NOT_READ[k] if NOT_READ.get(k) else '') for k in notes)) if notes else ''
+    write_cell(lib, name, ports, cell_params, sheet, kind, doc.replace('{notread}', note))
+    return notes
+
+
+NATIVE_DOC = """# {name}
+
+IHP SG13G2 {name} as in the PDK (`{src}`): {what}. Each element of the PDK
+subcircuit is circuitRF's own {prims}, with its card's parameters as the PDK
+states them.
+
+| Parameter | Meaning |
+|---|---|
+{rows}| T | device temperature, degC (PDK default 27) |
+
+{{notread}}Terminals: {terms}. Generated by ihp2crf.py; do not edit, regenerate.
+"""
+
+
+def native_devices(lib, m):
+    """The ESD diodes, the antenna diodes, the Schottky, pnpMPA and the taps (native_cell); returns cell -> the card
+    parameters left out."""
+    left = {}
+    esd = logical_lines(read(os.path.join(m, 'sg13g2_esd.lib')))
+    for n in ('diodevdd_2kv', 'diodevdd_4kv', 'diodevss_2kv', 'diodevss_4kv'):
+        to = 'VDD' if 'vdd' in n else 'VSS'
+        left[n] = native_cell(lib, esd, n, {'m': None}, 'box', NATIVE_DOC.format(
+            name=n, src='sg13g2_esd.lib', prims='Diode',
+            what='an ESD diode from PAD to %s (%s kV HBM), and the substrate diode from VSS to VDD' % (to, n[-3]),
+            rows='| m | parallel devices |\n', terms='VDD, PAD, VSS'), hidden=[('model', '"%s"' % n)])
+    dio = logical_lines(read(os.path.join(m, 'diodes.lib')))
+    for n, what in (('dantenna', 'n+ diffusion to substrate'), ('dpantenna', 'p+ diffusion to n-well')):
+        left[n] = native_cell(lib, dio, n, {'w': None, 'l': None}, 'box', NATIVE_DOC.format(
+            name=n, src='diodes.lib', prims='Diode', what='an antenna diode, %s: area, perimeter and corner diodes' % what,
+            rows='| w, l | diffusion width and length, m |\n', terms='1 (anode), 2 (cathode)'))
+    cdio = logical_lines(read(os.path.join(m, 'cornerDIO.lib')))
+    sch = logical_lines(read(os.path.join(m, 'sg13g2_dschottky_nbl1_mod.lib')))
+    cv = corner_vars(cdio, 'dio', {'schottky_nbl1_is', 'schottky_nbl1_kf'}, ('tt', 'ff', 'ss'))
+    left['schottky_nbl1'] = native_cell(lib, sch, 'schottky_nbl1', {'w': None, 'l': None, 'Nx': None, 'Ny': None,
+                                                                     'corner': '0'}, 'box', NATIVE_DOC.format(
+        name='schottky_nbl1', src='sg13g2_dschottky_nbl1_mod.lib', prims='Diode, PNP, Resistor and Capacitor',
+        what='a Schottky diode on NBL with its reverse leakage, its substrate diode and PNP, and its series and '
+             'substrate network',
+        rows='| w, l | anode width and length, m |\n| Nx, Ny | anode columns and rows |\n'
+             '| corner | 0 tt, 1 ff, 2 ss (cornerDIO.lib) |\n', terms='A (anode), C (cathode), S (substrate)'),
+        cvars=list(cv.items()))
+    hbt = logical_lines(read(os.path.join(m, 'sg13g2_hbt_mod.lib')))
+    cv = corner_vars(logical_lines(read(os.path.join(m, 'cornerHBT.lib'))), 'hbt',
+                     {'sgp_mpa_' + k for k in ('is', 'bf', 're', 'rb', 'rc', 'cje', 'cjc')})
+    left['pnpMPA'] = native_cell(lib, hbt, 'pnpMPA', {'w': '1e-06', 'l': '2e-06', 'ac': None, 'corner': '0'}, 'box',
+                                 NATIVE_DOC.format(
+        name='pnpMPA', src='sg13g2_hbt_mod.lib', prims='PNP (Gummel-Poon)',
+        what='a vertical PNP: p+ emitter, n-well base, substrate collector',
+        rows='| w, l | emitter width and length, m (area a = w*l; 1 um x 2 um is the PDK\'s a = 2p) |\n'
+             '| ac | collector area, m2 |\n| corner | 0 typ, 1 bcs, 2 wcs (cornerHBT.lib) |\n',
+        terms='c (collector, substrate), b (base, n-well), e (emitter)'),
+        cvars=list(cv.items()), override=[('a', 'w*l'), ('p', '2*(w+l)')])
+    res = logical_lines(read(os.path.join(m, 'resistors_mod.lib')))
+    for n, what in (('ntap1', 'n-well'), ('ptap1', 'p-substrate')):
+        left[n] = native_cell(lib, res, n, {'R': None, 'w': None, 'l': None}, 'box', NATIVE_DOC.format(
+            name=n, src='resistors_mod.lib', prims='Resistor', what='a %s tie, a fixed resistance' % what,
+            rows='| R | resistance, Ohm |\n| w, l | tap width and length, m (layout only) |\n', terms='1, 2'))
+    return left
+
+
 # A cell's T is its device's temperature. It reaches the model as part of the model's own offset from the
 # ambient (VBIC's and R3's trise, PSP's DTA), the ambient being circuitRF's temp, and not as an instance
 # temperature (Temp), which VACASK's dialect cannot state for a Verilog-A device: the device runs at T whatever
@@ -497,9 +689,13 @@ as circuitRF imports a card's ratings. circuitRF checks every instance against
 them on each run, warns when one is exceeded, and writes LimitPeak and
 LimitMargin.
 
-Terminals: c, b, e, bn (substrate). Generated by ihp2crf.py; do not edit,
+Terminals: c, b, e, bn (substrate){t}. Generated by ihp2crf.py; do not edit,
 regenerate.
 """
+T5_DOC = """, t (thermal node). The voltage at t is the device's temperature
+rise in K: left open, the PDK's 1 GOhm to ground holds it at the self-heated
+value, as in the four-terminal cell; tied to ground, the device stays at T;
+wired to another device's t, the two share one temperature"""
 RES_DOC = """# {name}
 
 IHP SG13G2 {name} as in the PDK (`resistors_mod.lib`): CMC R3 (OSDI), every
@@ -701,13 +897,24 @@ built-in VBIC. `VALIDATION` checks those parts too (the rows marked pdk://).
 | cap_cmim | MIM capacitor | w, l, corner, T |
 | sg13_lv_nmos, sg13_lv_pmos | 1.2 V MOSFETs | w, l, ng, m, corner, T, trise, pre_layout |
 | sg13_hv_nmos, sg13_hv_pmos | 3.3 V MOSFETs | w, l, ng, m, corner, T, trise, pre_layout |
+| npn13G2_5t, npn13G2l_5t, npn13G2v_5t | the HBTs with their thermal node t as a terminal | as the HBT |
+| diodevdd_2kv, diodevdd_4kv, diodevss_2kv, diodevss_4kv | ESD diodes, PAD to VDD or VSS | m, T |
+| dantenna, dpantenna | antenna diodes | w, l, T |
+| schottky_nbl1 | Schottky diode | w, l, Nx, Ny, corner, T |
+| pnpMPA | vertical PNP | w, l, ac, corner, T |
+| ntap1, ptap1 | well and substrate ties | R, w, l |
 
 The HBT and MOSFET cells carry the PDK cards' voltage ratings (vbe_max, vce_max, vgs_max, vds_max, ...) as
 device limits, each bounding both signs: circuitRF warns when a run takes an instance past one and writes
 LimitPeak and LimitMargin. The resistors and the MIM capacitor state their R and C as estimates, which
 Component Parameters shows at the placed values without a simulation.
 
-corner: 0 typ, 1 bcs, 2 wcs (MOSFETs: 0 tt, 1 ff, 2 ss). T in degC (27 is the PDK's nominal; circuitRF's
+The diodes, the Schottky, pnpMPA and the taps are the PDK's ngspice diode, Gummel-Poon and R/C elements as
+circuitRF's own Diode, PNP, Resistor and Capacitor; each cell's README names the card parameters circuitRF does
+not read (a diode's high-injection knee, temperature coefficients), which matter only at high forward current
+or away from 27 degC.
+
+corner: 0 typ, 1 bcs, 2 wcs (MOSFETs and the Schottky: 0 tt, 1 ff, 2 ss). T in degC (27 is the PDK's nominal; circuitRF's
 own default would be 26.85). Lengths in metres, as in the PDK.
 
 Symbols are IHP's Qucs-S ones (qucs2csym.py, from the PDK's qucs-s/user_lib).
@@ -767,14 +974,17 @@ def main():
 
     hbt = logical_lines(read(os.path.join(m, 'sg13g2_hbt_mod.lib')))
     chbt = logical_lines(read(os.path.join(m, 'cornerHBT.lib')))
-    for name in ('npn13G2', 'npn13G2l', 'npn13G2v'):
+    # each HBT, and its five-terminal version, whose thermal node t is a terminal (the PDK's *_5t)
+    for name in [d + t for d in ('npn13G2', 'npn13G2l', 'npn13G2v') for t in ('', '_5t')]:
         _, body = subckt(hbt, name)
         sp = dict((k.lower(), v) for l in body if l.lower().startswith('.param') for k, v in assignments(l[6:]))
         user = {'Nx': sp['nx'], 'corner': '0', 'T': '27', 'dtemp': sp.get('dtemp', '0'), 'selft': sp.get('selft', '1')}
-        if name != 'npn13G2':
+        if not name.startswith('npn13G2_') and name != 'npn13G2':
             user['le'] = sp['le']
-        device_cell(a.out, a.osdi, hbt, chbt, 'hbt', name, user, 'npn',
-                    HBT_DOC.format(name=name, le='\n| le | emitter length, m |' if 'le' in user else ''),
+        five = name.endswith('_5t')
+        device_cell(a.out, a.osdi, hbt, chbt, 'hbt', name, user, 'npn5' if five else 'npn',
+                    HBT_DOC.format(name=name, le='\n| le | emitter length, m |' if 'le' in user else '',
+                                   t=T5_DOC if five else ''),
                     drop={'level', 'vbe_max', 'vbc_max', 'vce_max', 'dtemp', 'm'},
                     instance_extra=[('trise', 'dtemp+' + DEVICE_TEMP)])
 
@@ -793,6 +1003,7 @@ def main():
                                    bdoc='\n| b | number of bends |' if 'b' in user else ''),
                     drop={'level', 'trise'}, instance_extra=[('trise', 'trise+' + DEVICE_TEMP)])
 
+    native_devices(a.out, m)
     cap = logical_lines(read(os.path.join(m, 'capacitors_mod.lib')))
     cap_cell(a.out, cap, logical_lines(read(os.path.join(m, 'cornerCAP.lib'))))
     for v in ('lv', 'hv'):

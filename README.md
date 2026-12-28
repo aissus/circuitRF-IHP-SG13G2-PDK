@@ -19,11 +19,12 @@ draw unmodified. The PDK's bipolar transistors are the exception, because they a
 built-in VBIC model, which circuitRF does not have. This kit compiles VBIC 1.3 and declares it to stand in,
 so that the imported HBTs simulate too. It also provides each device as a parameterised circuitRF cell
 that evaluates the PDK's own model expressions with compiled Verilog-A models (VBIC 1.3 for the HBTs,
-PSP 103 for the MOSFETs, R3 (CMC) for the resistors), with IHP's Qucs-S symbols, corner and temperature
+PSP 103 for the MOSFETs, R3 (CMC) for the resistors) or circuitRF's own diode and bipolar models (the ESD and
+antenna diodes, the Schottky, pnpMPA), with IHP's Qucs-S symbols, corner and temperature
 parameters, and harmonicaRF devices. Every build validates the kit's cells and the PDK's imported parts
 against the PDK's models in ngspice and Xyce (DC, capacitance, harmonic balance), and circuitRF's noise and
 oscillator analyses against ngspice on the same netlist (for the HBT, the compiled VBIC 1.3 with the kit
-cell's parameters; for the MOSFET, the PDK's PSP 103): 277 comparisons in all.
+cell's parameters; for the MOSFET, the PDK's PSP 103): 316 comparisons in all.
 
 | Cell | Device | Parameters |
 |---|---|---|
@@ -34,8 +35,20 @@ cell's parameters; for the MOSFET, the PDK's PSP 103): 277 comparisons in all.
 | `cap_cmim` | MIM capacitor | w, l, corner, T |
 | `sg13_lv_nmos`, `sg13_lv_pmos` | 1.2 V MOSFETs | w, l, ng, m, corner, T, trise, pre_layout |
 | `sg13_hv_nmos`, `sg13_hv_pmos` | 3.3 V MOSFETs | w, l, ng, m, corner, T, trise, pre_layout |
+| `npn13G2_5t`, `npn13G2l_5t`, `npn13G2v_5t` | the HBTs with their thermal node as a fifth terminal | as the HBT |
+| `diodevdd_2kv`, `diodevdd_4kv`, `diodevss_2kv`, `diodevss_4kv` | ESD diodes, PAD to VDD or VSS | m, T |
+| `dantenna`, `dpantenna` | antenna diodes | w, l, T |
+| `schottky_nbl1` | Schottky diode | w, l, Nx, Ny, corner, T |
+| `pnpMPA` | vertical PNP | w, l, ac, corner, T |
+| `ntap1`, `ptap1` | well and substrate ties | R, w, l |
 
-The corner parameter is 0 for typical, 1 for best case and 2 for worst case (MOSFETs: tt, ff, ss). The HBT and
+The corner parameter is 0 for typical, 1 for best case and 2 for worst case (MOSFETs and the Schottky: tt, ff,
+ss). The diodes, the Schottky, pnpMPA and the taps are the PDK's ngspice diode, Gummel-Poon and R/C elements
+as circuitRF's own Diode, PNP, Resistor and Capacitor. Their capacitance matches the PDK exactly; circuitRF's
+diode has no high-injection knee (ikf) and no voltage factor on its recombination current, so a diode's
+forward current is within 5 % at moderate bias and higher than the PDK's at high current. Each cell's README
+names the card parameters it leaves out. A `_5t` HBT's fifth terminal is its thermal node: its voltage is the
+temperature rise in K, and wiring two of them together gives the two devices one temperature. The HBT and
 MOSFET cells carry the PDK cards' voltage ratings (vbe_max, vce_max, vgs_max, vds_max, ...) as device limits:
 circuitRF warns when a run takes an instance past one and records how far (LimitPeak, LimitMargin). The
 resistors and the MIM capacitor state their R and C, which Component Parameters shows at the placed values
@@ -66,23 +79,27 @@ counted here.
 | Qucs-S component | Works | Note | Validation |
 |---|---|---|---|
 | `cap_cmim` | yes | MIM capacitor: area and fringe C, series R | 3/3 |
-| `npn13G2` | yes | SiGe HBT: VBIC 1.3 with the PDK's scaling; DC, HB, noise and oscillation | 68/68 |
-| `npn13G2l` | yes | SiGe HBT, long emitter: VBIC 1.3 | 16/16 |
-| `npn13G2v` | yes | SiGe HBT, high voltage: VBIC 1.3 | 24/24 |
+| `dantenna` | yes | antenna diode, n+ to substrate: circuitRF Diodes (area, perimeter, corner); C exact | 2/2 |
+| `diodevdd_2kv` | yes | ESD diode, PAD to VDD: circuitRF Diodes, with the substrate diode; C exact, forward current within 5 % (no high-injection knee) | 2/2 |
+| `diodevdd_4kv` | yes | ESD diode, PAD to VDD: circuitRF Diodes, with the substrate diode; C exact, forward current within 5 % (no high-injection knee) | 2/2 |
+| `diodevss_2kv` | yes | ESD diode, PAD to VSS: circuitRF Diodes, with the substrate diode; C exact, forward current within 5 % (no high-injection knee) | 2/2 |
+| `diodevss_4kv` | yes | ESD diode, PAD to VSS: circuitRF Diodes, with the substrate diode; C exact, forward current within 5 % (no high-injection knee) | 2/2 |
+| `dpantenna` | yes | antenna diode, p+ to n-well: circuitRF Diodes (area, perimeter, corner); C exact | 2/2 |
+| `npn13G2` | yes | SiGe HBT: VBIC 1.3 with the PDK's scaling; DC, HB, noise and oscillation; npn13G2_5t brings out the thermal node | 68/68 |
+| `npn13G2l` | yes | SiGe HBT, long emitter: VBIC 1.3; npn13G2l_5t brings out the thermal node | 16/16 |
+| `npn13G2v` | yes | SiGe HBT, high voltage: VBIC 1.3; npn13G2v_5t brings out the thermal node | 24/24 |
+| `ntap1` | yes | n-well tap: the PDK's fixed resistor | 1/1 |
+| `pnpMPA` | yes | vertical PNP: circuitRF's Gummel-Poon PNP; w and l give the PDK's emitter area | 8/8 |
+| `ptap1` | yes | p-substrate tap: the PDK's fixed resistor | 1/1 |
 | `rhigh` | yes | high-ohmic poly resistor: CMC R3 | 3/3 |
 | `rppd` | yes | poly resistor: CMC R3 | 3/3 |
 | `rsil` | yes | silicided poly resistor: CMC R3 (the PDK's r3_cmc.osdi) | 3/3 |
+| `schottky_nbl1` | yes | Schottky diode with its parasitic PNP and substrate network: circuitRF Diode, PNP, R and C | 6/6 |
 | `sg13_hv_nmos` | yes | 3.3 V NMOS: PSP 103.6 | 4/4 |
 | `sg13_hv_pmos` | yes | 3.3 V PMOS: PSP 103.6 | 5/5 |
 | `sg13_lv_nmos` | yes | 1.2 V NMOS: PSP 103.6 (the PDK's psp103.osdi) | 10/10 |
 | `sg13_lv_pmos` | yes | 1.2 V PMOS: PSP 103.6 | 4/4 |
 | `cap_rfcmim` | no | RF MIM (skin L/R, oxide, substrate network): not a kit cell; the PDK's part works (`pdk://ihp-sg13g2/cap_rfcmim`) | - |
-| `dantenna` | no | antenna diode (ngspice diode cards): not ported yet | - |
-| `diodevdd_2kv` | no | ESD diode to VDD (ngspice diode cards): not ported yet | - |
-| `diodevdd_4kv` | no | ESD diode to VDD (ngspice diode cards): not ported yet | - |
-| `diodevss_2kv` | no | ESD diode to VSS (ngspice diode cards): not ported yet | - |
-| `diodevss_4kv` | no | ESD diode to VSS (ngspice diode cards): not ported yet | - |
-| `dpantenna` | no | p+ antenna diode (ngspice diode cards): not ported yet | - |
 | `idiodevdd_2kv` | no | ESD diode to VDD, inverted: not ported yet | - |
 | `idiodevdd_4kv` | no | ESD diode to VDD, inverted: not ported yet | - |
 | `idiodevss_2kv` | no | ESD diode to VSS, inverted: not ported yet | - |
@@ -90,10 +107,6 @@ counted here.
 | `isolbox` | no | isolation box, two ngspice diodes: not ported yet | - |
 | `nmoscl_2` | no | ESD clamp NMOS (PSP 103): not ported yet | - |
 | `nmoscl_4` | no | ESD clamp NMOS (PSP 103): not ported yet | - |
-| `ntap1` | no | n-well tap, a plain resistor in the PDK: not ported yet | - |
-| `pnpMPA` | no | vertical PNP (ngspice Gummel-Poon): not ported yet | - |
-| `ptap1` | no | p-substrate tap, a plain resistor in the PDK: not ported yet | - |
-| `schottky_nbl1` | no | Schottky diode with parasitic PNP: not ported yet | - |
 | `svaricap` | no | MOS varicap (mosvar.osdi, bias-dependent well R): not ported yet | - |
 
 ### Layout: IHP's PCells
@@ -239,7 +252,8 @@ On circuitRF 1.11.8 three of the PDK's RF parts do not simulate as the PDK means
 - **RF MOS:** the MOSFETs ignore `rfmode=1`. circuitRF's import settles the PDK's `.if` on it once, as on
   `ng`, so the part gets the plain card, without the RF card's gate, bulk and well resistances and NQS.
 - **Varicap:** `sg13_svaricap` is refused: its subcircuit sets `m` on a device whose cell does not declare it.
-- **ESD diodes:** `diodevss_2kv` is refused: circuitRF finds no cell `diodevss_mod`.
+- **ESD diodes:** `diodevss_2kv` is refused: circuitRF finds no cell `diodevss_mod`. Use the kit cells
+  (`diodevdd_*`, `diodevss_*`) instead.
 
 `cap_rfcmim`, the RF MIM, is not a kit cell but works as imported: 10 × 10 µm reads 0.563 − j1049.7 Ω at
 1 GHz and 0.766 − j12.44 Ω at 60 GHz, as ngspice does with the PDK's model.

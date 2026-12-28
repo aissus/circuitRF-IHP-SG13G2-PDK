@@ -51,15 +51,24 @@ nominal). `dtemp` and `trise` are offsets in K. `corner` is 0 typ, 1 bcs, 2 wcs.
 | `cap_cmim` | PLUS MINUS | w=7e-6 l=7e-6 corner=0 T=27 | 1.5 fF/µm² + 40 aF/µm of perimeter, 55 mΩ in series. w, l ≥ 1.14 µm. 7×7 µm gives 74.6 fF. |
 | `sg13_lv_nmos`, `sg13_lv_pmos` | d g s b | w=3.5e-7 l=3.4e-7 (pmos 2.8e-7) ng=1 m=1 corner=0 T=27 trise=0 pre_layout=1 | PSP 103.6. w is the total width over ng fingers. 1.2 V devices; corner 0 tt, 1 ff, 2 ss. A PMOS takes negative VGS, VDS. |
 | `sg13_hv_nmos`, `sg13_hv_pmos` | d g s b | same | PSP 103.6, 3.3 V devices (thick oxide). |
+| `npn13G2_5t`, `npn13G2l_5t`, `npn13G2v_5t` | c b e bn t | as the HBT | The HBT with its thermal node t as a terminal: V(t) is the temperature rise in K. Open, it self-heats as the four-terminal cell; tied to ground, it stays at T; tie two together to couple them thermally. |
+| `diodevdd_2kv`, `diodevdd_4kv` | VDD PAD VSS | m=1 T=27 | ESD diode PAD→VDD (anode PAD) plus the VSS→VDD substrate diode. 21.7 fF (2 kV) at 1.2 V reverse. |
+| `diodevss_2kv`, `diodevss_4kv` | VDD PAD VSS | m=1 T=27 | ESD diode VSS→PAD (anode VSS) plus the substrate diode. 24.2 fF (2 kV) at 1.2 V reverse. |
+| `dantenna`, `dpantenna` | 1 2 | w=0.78e-6 l=0.78e-6 T=27 | Antenna diodes, anode 1. |
+| `schottky_nbl1` | A C S | w=0.3e-6 l=1e-6 Nx=1 Ny=1 corner=0 T=27 | Schottky with its reverse leakage, substrate diode and PNP, 1.36 kΩ series. corner 0 tt, 1 ff, 2 ss. |
+| `pnpMPA` | c b e | w=1e-6 l=2e-6 ac=13.33e-12 corner=0 T=27 | Vertical PNP (collector = substrate). Emitter area w·l (the PDK's `a`). |
+| `ntap1`, `ptap1` | 1 2 | R=262.8 w=0.78e-6 l=0.78e-6 | Ties: the PDK's fixed resistor; w and l only size the PCell. |
 
-The PDK's other Qucs-S components (diodes, ESD devices, varicap, cap_rfcmim, taps, pnpMPA, schottky_nbl1, isolbox, nmoscl) are not kit cells: `generator/qucs_cells.json` says what each one is and why. Do not reference them with `ws://IHP_SG13G2/...`.
+The diodes, Schottky, pnpMPA and taps are circuitRF's own Diode, PNP, Resistor and Capacitor with the PDK's cards. Their C matches the PDK exactly. circuitRF's diode has no high-injection knee (ikf), so forward current is within 5 % at moderate bias and too high at high current (an antenna diode's knee is about 14 µA per 100 µm²); the ESD diodes' forward conduction is for checking a pad's loading, not for simulating an ESD event.
+
+The PDK's other Qucs-S components (varicap, cap_rfcmim, isolbox, nmoscl, the `idiodev*` variants) are not kit cells: `generator/qucs_cells.json` says what each one is and why. Do not reference them with `ws://IHP_SG13G2/...`.
 
 The PDK's own parts: a workspace from `generator/circuitrf-ihp-workspace` (and `examples/`) also has the IHP PDK as circuitRF imports it. Its 216 parts are placed as `"CellRef": "pdk://ihp-sg13g2/<part>"`, with the PDK's pin and parameter names and its corner libraries, and simulate as imported: the MOSFETs, resistors and MIM capacitor match ngspice (the `pdk://` rows of `kit/IHP_SG13G2/VALIDATION`). The HBTs among them run only where the `.cws` declares the kit's VBIC 1.3 as `standIns` (the workspace script does; `examples/` does not, because the declaration names an absolute path). Without it a run is refused with the declaration to write. The kit's cells stay the validated reference, and the only ones with the `corner`/`T` parameters, harmonicaRF devices and Qucs-S symbols. An imported MOS with an even `ng` gets the odd-`ng` drain and source areas (circuitRF's import settles the PDK's `.if` on `ng` once, at `ng = 1`), so its junction capacitance is a few % off; use the kit cell for that.
 
 Three of the PDK's RF parts do not simulate as the PDK means them (circuitRF 1.11.8):
 - **RF MOS:** `rfmode=1` on a `pdk://` MOSFET is ignored (the import settles the PDK's `.if` on it once): the part gets the plain card, without the RF card's gate, bulk and well resistances and NQS, so it reads optimistic at mm-wave (w = 10 µm, l = 0.13 µm, ng = 4 at 100 GHz: |S11| 0.907 against 0.726 in ngspice).
 - **Varicap:** `pdk://ihp-sg13g2/sg13_svaricap` is refused (its subcircuit sets `m` on a device whose cell does not declare it).
-- **ESD diodes:** `diodevss_2kv` is refused (circuitRF finds no cell `diodevss_mod`).
+- **ESD diodes:** `diodevss_2kv` is refused (circuitRF finds no cell `diodevss_mod`); use the kit cells `diodevdd_*`/`diodevss_*`.
 
 The RF MIM, `pdk://ihp-sg13g2/cap_rfcmim`, works as imported and matches ngspice (10 × 10 µm: 0.563 − j1049.7 Ω at 1 GHz, 0.766 − j12.44 Ω at 60 GHz): place it for an RF MIM with its skin-effect and substrate network.
 

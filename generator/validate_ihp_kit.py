@@ -316,10 +316,94 @@ def run(kit, ws, pws):
                       'analysis SP1 type=sparam start=1 stop=1 npts=1 Unit=GHz', 'sparam', '-o', out)
             for (_, _, _, _, label, cref), got in zip(cs, caps_from_snp(out)):
                 check('pdk:// ' + label, got, cref, 0.01, rows)
+    extras(kit, ws, rows)
     hb(kit, ws, rows)
     noise(kit, ws, pws, rows)
     osc(kit, ws, rows)
     return rows
+
+
+def extras(kit, ws, rows):
+    """The cells made of SPICE primitives (ESD and antenna diodes, Schottky, pnpMPA, taps) and the five-terminal HBTs,
+    against the PDK's subcircuits in ngspice: DC currents at a forward bias, a diode's C at 1 GHz under reverse bias,
+    and each _5t HBT's Ic, Ib and temperature rise V(t) with t open (as the four-terminal cell), and its Ic with t
+    grounded (no self-heating)."""
+    terms = lambda cell: [t['Name'] for t in json.load(open(f'{kit}/{cell}/.ccell'))['Terminals']]
+    inst = lambda p: ' '.join(f'{k}={v}' for k, v in p.items() if k != 'corner')
+    DIO = ('.lib cornerDIO.lib dio_' + c for c in ('tt', 'ff', 'ss'))
+    DIO = dict(enumerate(DIO))
+
+    def ng(cell, p):          # the PDK's pnpMPA takes its emitter area and perimeter, the kit cell w and l
+        if cell != 'pnpMPA' or 'w' not in p:
+            return inst(p)
+        return f"a={p['w'] * p['l']:g} p={2 * (p['w'] + p['l']):g}"
+
+    def dc_case(cell, p, libline, nets, src, checks, tol=0.01, floor=1e-12, vt=None):
+        """src: net -> volts, each through a probe I<net>; checks: nets whose current into the cell is compared."""
+        def ex(s):
+            for k, (n, v) in enumerate(src.items()):
+                vsource(s, 1000 * (k + 1), n, v, 'I' + n)
+        out = crf('dc', bench(ws, kit, cell, p, nets, [{"Type": "dc", "Name": "DC1", "Enabled": True}], ex))
+        got = currents(out)
+        ref = ngspice([f'* {cell}', libline] + [f'V{n} {n} 0 {v}' for n, v in src.items()] +
+                      [f'X1 {" ".join(nets[t] for t in terms(cell))} {cell} {ng(cell, p)}', '.control', 'op'] +
+                      [f'print -i(V{n})' for n in checks] + ([f'print v({vt})'] if vt else []) + ['.endc'])
+        tag = f'{cell} {inst(p)} {libline.split()[-1]} ' + ' '.join(f'{n}={v:g}' for n, v in src.items() if v)
+        for n in checks:
+            check(f'{tag}  I({n})', got['I' + n], ref[f'-i(v{n})'].real, tol, rows, floor)
+        if vt:
+            sec = out.split('Node voltages:')[1].split('Probe currents')[0]
+            v = float(re.search(rf'^\s*{vt}\s+(\S+)\s*$', sec, re.M)[1])
+            check(f'{tag}  dT K', v, ref[f'v({vt})'].real, tol, rows)
+
+    def c_case(cell, p, libline, nets, src):
+        """C at 1 GHz at the net n1 (a 50-ohm port, 0 V DC) with the other nets held at src."""
+        def ex(s):
+            s.comp('P1', 'TermG', 500, 2000, [par('Num', '1', True), par('Z', '50', True)])
+            s.stub(500, 1800, 0, -100, 'n1'); s.stub(500, 2200, 0, 100, '0')
+            for k, (n, v) in enumerate(src.items()):
+                vsource(s, 1000 * (k + 1), n, v, 'I' + n)
+        b = bench(ws, kit, cell, p, nets, [{"Type": "sp", "Name": "SP1", "Enabled": True, "Sweeps": [
+            {"StartExpr": "1", "StopExpr": "1", "NumPoints": 1, "Mode": "PointCount", "Kind": "Linear",
+             "StartUnit": "GHz", "StopUnit": "GHz"}]}], ex)
+        with tempfile.TemporaryDirectory() as t:
+            crf('sparam', b, '-o', f'{t}/c.s1p')
+            got, = caps_from_snp(f'{t}/c.s1p')
+        ref = ngspice([f'* {cell}', libline, 'V1 n1 0 dc 0 ac 1'] + [f'V{n} {n} 0 {v}' for n, v in src.items()] +
+                      [f'X1 {" ".join(nets[t] for t in terms(cell))} {cell} {inst(p)}',
+                       '.control', 'ac lin 1 1e9 1e9', 'print i(V1)', '.endc'])
+        check(f'{cell} {inst(p)} {libline.split()[-1]} ' + ' '.join(f'{n}={v:g}' for n, v in src.items()) + '  C 1 GHz',
+              got, -ref['i(v1)'].imag / (2 * math.pi * 1e9), 0.01, rows)
+
+    # Forward current, 5 %: circuitRF's Diode has neither ngspice's high-injection knee (ikf, which divides the
+    # current by 1 + sqrt(I/(ikf*area))) nor the factor ((1 - V/vj)^2 + 0.005)^(m/2) ngspice puts on the
+    # recombination current (isr). The ESD diodes have both, and come out 2.5 % (to VDD) and 4.3 % (to VSS) high at
+    # 0.7 V; the antenna diodes' knee is so low (14 uA for 100 um2) that they are compared at 0.5 V, in the nA.
+    # The Schottky's knee is 22 mA for its default anode: 0.3 % at 0.2 V, 1.5 % at 0.35 V (20 uA).
+    for cell in ('diodevdd_2kv', 'diodevdd_4kv', 'diodevss_2kv', 'diodevss_4kv'):
+        s = 1 if 'vdd' in cell else -1          # PAD forward: above VDD, or below VSS
+        dc_case(cell, {}, DIO[0], {'VDD': '0', 'PAD': 'np', 'VSS': '0'}, {'np': s * 0.7}, ['np'], 0.05)
+        rail = {'VDD': 'nr', 'PAD': 'n1', 'VSS': '0'} if s > 0 else {'VDD': '0', 'PAD': 'n1', 'VSS': 'nr'}
+        c_case(cell, {}, DIO[0], rail, {'nr': s * 1.2})
+    for cell in ('dantenna', 'dpantenna'):
+        p = {'w': 10e-6, 'l': 10e-6}
+        dc_case(cell, p, DIO[0], {'1': 'na', '2': '0'}, {'na': 0.5}, ['na'], 0.05)
+        c_case(cell, p, DIO[0], {'1': 'nr', '2': 'n1'}, {'nr': -1.0})
+    for p, v, c in (({}, 0.2, 0), ({}, 0.35, 0), ({'Nx': 2, 'Ny': 2}, 0.3, 0), ({}, 0.3, 1), ({}, 0.3, 2)):
+        dc_case('schottky_nbl1', dict(p, corner=c), DIO[c], {'A': 'na', 'C': '0', 'S': '0'}, {'na': v}, ['na'], 0.05)
+    c_case('schottky_nbl1', {'Nx': 2}, DIO[0], {'A': 'n1', 'C': 'nr', 'S': '0'}, {'nr': 1.0})
+    for p in ({}, {'w': 2e-6, 'l': 4e-6}, {'corner': 1}, {'corner': 2}):
+        dc_case('pnpMPA', p, lib('hbt', p.get('corner', 0)), {'c': 'nc', 'b': 'nb', 'e': 'ne'},
+                {'nc': -1.0, 'nb': 0, 'ne': 0.75}, ['nc', 'nb'])
+    for cell in ('ntap1', 'ptap1'):
+        dc_case(cell, {}, lib('res', 0), {'1': 'n1', '2': '0'}, {'n1': 0.1}, ['n1'])
+    # the five-terminal HBTs: t open (the PDK's 1 GOhm to ground) as the four-terminal cell, with its temperature
+    # rise; and t grounded. 2 %: the VBIC 1.3 source's temperature-dependent rth (see the HBT rows).
+    for cell, p in (('npn13G2_5t', {'Nx': 1}), ('npn13G2l_5t', {'Nx': 2}), ('npn13G2v_5t', {'Nx': 2})):
+        nets = {'c': 'nc', 'b': 'nb', 'e': '0', 'bn': '0', 't': 'nt'}
+        dc_case(cell, p, lib('hbt', 0), nets, {'nb': 0.88, 'nc': 1.5}, ['nc', 'nb'], 0.02, 10e-9, vt='nt')
+    dc_case('npn13G2_5t', {'Nx': 1}, lib('hbt', 0), {'c': 'nc', 'b': 'nb', 'e': '0', 'bn': '0', 't': '0'},
+            {'nb': 0.88, 'nc': 1.5}, ['nc', 'nb'], 0.02, 10e-9)
 
 
 def osc(kit, ws, rows):

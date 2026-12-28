@@ -33,7 +33,7 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.8.
 
 ## Checks
 
-- `./kit.sh generator/build.sh` (about 6 min) must end with `kit built`, with `275/277 within tolerance` and
+- `./kit.sh generator/build.sh` (about 6 min) must end with `kit built`, with `314/316 within tolerance` and
   two known gaps in circuitRF in `kit/IHP_SG13G2/VALIDATION`: its import's even-`ng` MOS drain area, and its
   ngspice route on a kit HBT (`Solver=ngspice`: wrong nets and a temperature in °C, so Ic reads 6 pA),
   `all identical to KLayout where it has the cell; known gap in circuitRF: bondpad` at the end of `PCELLS`,
