@@ -12,7 +12,7 @@ To design or simulate with the kit, use the skill in `.claude/skills/ihp-sg13g2-
 | `osdi/` | PSP 103, R3 and VBIC 1.3 compiled for each platform (`osdi/<platform>/`), made by `generator/build-osdi.sh`, which says what each platform needs; `osdi/SOURCES` holds the checksums of the PDK sources, which `build.sh` checks. Rerun it when the PDK commit changes. |
 | `kit/IHP_SG13G2/` | Build output, git-ignored: the cells, `tech/IHP_SG13G2.ctech`, `models/`, `VALIDATION`, `BUILD`. Never edit it; change the generator and rebuild. |
 | `examples/` | One circuitRF workspace on the kit (`examples/.cws` references `../kit/IHP_SG13G2`) and on the IHP PDK as circuitRF imports it (`PdkRefs`, and the PCell declaration in `ihp-sg13g2-pcells/`, both written by `circuitrf import pdk`). `tech/`, `harmonica/` and `results/*` (except `*.cdd`) are written by the build and the runs. The EM black-boxing examples `inductor_coupling/` and `hbt_core_matching/` are workspaces of their own (shared code in `blackbox_common/`); their `.cws`, `tech/` and `ihp-sg13g2-pcells/` carry machine paths, so the build makes them and git ignores them. |
-| `generator/` (PCells, overview) | `check_ihp_pcells.py` (each of the PDK's PCells, drawn by circuitRF from its import, against KLayout), `qucs2csch.py` (the Qucs-S gallery as `examples/Kit_cells`), `qucs_cells.json` (what works, with notes). |
+| `generator/` (PCells, overview) | `check_ihp_pcells.py` (each of the PDK's PCells, drawn by circuitRF from its import, against KLayout), `drc_ihp.py` (the PDK's KLayout DRC on circuitRF layouts), `qucs2csch.py` (the Qucs-S gallery as `examples/Kit_cells`), `qucs_cells.json` (what works, with notes). |
 | `docs/` | `make-figures.sh`, `white.ccolor`, `images/` (the pages use `images/white/`). |
 | `ci/build-release.sh`, `.github/workflows/release.yml` | The release zip, built and validated in the base image. |
 | `release/` | The `README.md`, `CLAUDE.md` and `.mcp.json` placed at the top of the release zip. |
@@ -50,6 +50,11 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.8.
   holds match only a clone at the depth where it was saved, and elsewhere the check must draw the cells itself.
   On a fresh clone, before a build, the check also reports the black-boxing examples' cells, until their
   workspaces exist.
+- After changing a layout, `./kit.sh python3 generator/drc_ihp.py examples --trust-kit examples/ihp-sg13g2-pcells
+  --trust-kit examples/inductor_coupling/ihp-sg13g2-pcells --trust-kit examples/hbt_core_matching/ihp-sg13g2-pcells`
+  runs the PDK's KLayout DRC on the 9 example layouts (about 5 min): 6 are clean; `inductor`, `PAIR` and `CORE`
+  report `Slt.c` (and `CORE` its 1 µm via squares), as the README says. `ci/build-release.sh` runs it too, as a
+  report that never fails the build.
 - After changing a bench, run it with the commands in `examples/README.md`. If a picture changes, regenerate
   the figures with `./kit.sh docs/make-figures.sh`.
 - Before committing, search the diff for absolute paths, user names and host names.

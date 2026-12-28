@@ -267,7 +267,12 @@ Notes on these analyses:
 
 **The technology:** the workspace's copy of `IHP_SG13G2.ctech`.
 - It has all 378 KLayout layers with their GDS numbers.
-- It has no DRC rules, so `check` notes that on every layout. Use KLayout's IHP decks for DRC.
+- It has no DRC rules, so `check` notes that on every layout. For DRC, run the PDK's KLayout deck on circuitRF
+  layouts: `python3 generator/drc_ihp.py <layout.clay or workspace folder>... --trust-kit
+  <workspace>/ihp-sg13g2-pcells` (needs KLayout's Python module and `$PDKPATH`, as in the image). It lists the
+  violations by rule and cell and exits 1 on any. Density rules are off (a whole chip meets them); `-- <option>`
+  passes options to the deck's `run_drc.py`. A lone minimum MOS PCell reports `LU.a`/`LU.b` (no well tie) and
+  `M1.d`/`Gat.e`: these clear once the device has its tie and its wiring.
 - Layouts (`.clay`) name layers by GDS number. A port is a `Label` with `"IsPort": true`.
 - IHP's PCells are drawn through KLayout. See `examples/inductor/inductor_from_pcell.py`
   (`klayout -b -r <script>`).

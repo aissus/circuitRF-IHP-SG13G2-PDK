@@ -136,6 +136,20 @@ Each kit cell names the PCell that draws it (`LayoutGenerator`) and its pin map 
 **Update Layout from Schematic** places a kit cell as its PCell at the instance's values, and LVS pairs the
 two ([guide, section 4](docs/guide.md#4-from-schematic-to-layout)).
 
+**DRC.** The kit's technology states no design rules (circuitRF's own DRC checks the rules a `.ctech` states, and
+reads a KLayout deck's width and spacing rules only through the GUI's technology import), so the kit runs the PDK's
+own KLayout rule deck instead: `generator/drc_ihp.py <layout.clay | folder>... --trust-kit
+<workspace>/ihp-sg13g2-pcells` writes each layout to GDSII with `circuitrf convert`, checks it with
+`libs.tech/klayout/tech/drc/run_drc.py` (main and extra rules; density off, as a whole chip meets it) and lists the
+violations by rule and cell; KLayout's Marker Browser opens the `.lyrdb` it keeps. On the example layouts,
+`HBT_layout`, `inductor_mom` and the coupling and core-matching coils are clean; three EM layouts are not:
+`inductor`, `PAIR` and `CORE` have a metal wider than 30 µm without slits (`Slt.c`), and `CORE` draws some vias as
+single 1 µm and 3 µm squares where the rules fix a via's size (`V1.a`–`TV1.a`). Of the 50 PCell cases of the PCell
+check, 38 are clean; the other 12 are IHP's PCells as KLayout draws them too: a lone minimum MOS has no well tie
+(`LU.a`, `LU.b`) and too little Metal1 and poly (`M1.d`, `Gat.e`), `dantenna` and `dpantenna` miss `M1.c1` at their
+defaults, and the inductors' backside-etch window (`subE` = true, which only the check sets) is below `LBE.a` and
+`LBE.b2`.
+
 <p align="center">
   <img src="docs/images/gui/hbt_layout_window.png" alt="npn13G2 PCells in circuitRF's layout editor" width="85%"><br>
   <em>IHP's npn13G2 PCell at Nx = 1, 4 and 8 in circuitRF's layout editor (<code>examples/HBT_layout</code>).</em>
