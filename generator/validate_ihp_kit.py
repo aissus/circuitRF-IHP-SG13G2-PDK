@@ -19,6 +19,8 @@ imports them (pdk://ihp-sg13g2/<part>, rows marked pdk://; the NMOS noise runs
 only there), with the kit's VBIC 1.3 declared to stand in for the built-in VBIC
 the PDK's HBT cards name. One more row runs an HBT cell through circuitRF's
 ngspice route (Solver=ngspice); it is a known gap while that route is wrong.
+The MOSFETs' Id below threshold, where a one-device bench draws under 1 uA, are
+gaps while circuitRF's native DC stops on a 1e-6 A residual.
 """
 import argparse, cmath, json, math, os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -39,6 +41,17 @@ GAPS = {'pdk:// sg13_lv_nmos w=1e-05 l=1.3e-07 ng=4 mos_tt  C':
         "the PDK picks a MOS's RF card with .if on rfmode, which circuitRF's import settles once, at rfmode=0",
         'sg13_lv_rf_nmos w=1e-05 l=1.3e-07 ng=4 nqs=1 SP 100 GHz  S21':
         "circuitRF's small-signal solution of PSP 103's NQS equations differs from ngspice's (RF MOS cells: nqs=0)"}
+# Below threshold every current in a one-device bench is under 1 uA, and circuitRF's native DC stops once the
+# residual is under 1e-6 A in all: the drain's probe can keep the current of the first Newton step (about the
+# VGS=0 leakage). Each such row is a gap, the same in the GAPS sense, until circuitRF converges on more than that.
+SUBVT = [('sg13_lv_nmos', {'w': 1e-6, 'l': 0.13e-6, 'ng': 1}, (0.2, 0.3), 1.2),
+         ('sg13_lv_pmos', {'w': 1e-6, 'l': 0.13e-6, 'ng': 1}, (0.2, 0.3), 1.2),
+         ('sg13_hv_nmos', {'w': 1e-6, 'l': 0.45e-6, 'ng': 1}, (0.4, 0.55), 3.3),
+         ('sg13_hv_pmos', {'w': 1e-6, 'l': 0.4e-6, 'ng': 1}, (0.4, 0.55), 3.3)]
+SUBVT_LABEL = '{} {} tt VGS={:g} VDS={:g}  Id below threshold'
+GAPS.update({SUBVT_LABEL.format(c, ' '.join(f'{k}={v}' for k, v in p.items()), vgs, vds):
+             "circuitRF's native DC stops on a 1e-6 A residual, so a bench whose currents are all under 1 uA can read "
+             "an unsolved current" for c, p, vg, vds in SUBVT for vgs in vg})
 
 
 def cell_pins(kit, cell):
@@ -297,6 +310,17 @@ def run(kit, ws, pws):
               {k: v for k, v in p.items() if k != 'corner'}, ['nd', 'ng', '0', '0'], {'ng': sg * vgs, 'nd': sg * vds},
               [(f'{cell} {inst} {MOSC[corner]} VGS={vgs:g} VDS={vds:g}  Id', 'nd',
                 ref['-i(vd)'].real, 0.01, 1e-9, same)])
+    # ---- MOSFETs below threshold: Id against ngspice, 1 % with no floor (rows in GAPS while circuitRF's DC is loose)
+    for cell, p, vgs_list, vds in SUBVT:
+        sg, fam, inst = (-1 if 'pmos' in cell else 1), cell[5:7], ' '.join(f'{k}={v}' for k, v in p.items())
+        for vgs in vgs_list:
+            def ex(s, vgs=vgs):
+                vsource(s, 1000, 'ng', sg * vgs, 'IG'); vsource(s, 2000, 'nd', sg * vds, 'ID')
+            b = bench(ws, kit, cell, p, {'d': 'nd', 'g': 'ng', 's': '0', 'b': '0'},
+                      [{"Type": "dc", "Name": "DC1", "Enabled": True}], ex)
+            ref = ngspice([f'* {cell}', f'.lib cornerMOS{fam}.lib mos_tt', f'VG g 0 {sg * vgs}', f'VD d 0 {sg * vds}',
+                           f'X1 d g 0 0 {cell} {inst}', '.control', 'op', 'print -i(VD)', '.endc'])
+            check(SUBVT_LABEL.format(cell, inst, vgs, vds), currents(crf('dc', b))['ID'], ref['-i(vd)'].real, 0.01, rows)
     # ---- C at 1 GHz from S11: the MIM capacitor, and the MOS drain (its junction and overlap
     # capacitance, from the subckt's geometry formulas, for odd and even ng)
     caps = [('cap_cmim', p, {'PLUS': 'n1', 'MINUS': '0'}, lib('cap', p.get('corner', 0)))

@@ -502,7 +502,7 @@ ngspice transient.
 > and 4 % (S21) of the full model at 100 GHz, where the plain MOSFET is 25 % and 34 % off. The `nqs = 1` row
 > is a gap until circuitRF's NQS matches.
 >
-> Two more gaps are in circuitRF itself (1.11.3 to 1.11.8). The first is its ngspice and VACASK routes
+> Three more gaps are in circuitRF itself (1.11.3 to 1.11.8). The first is its ngspice and VACASK routes
 > (`Solver=ngspice` or `vacask` on an analysis); simulate kit cells with circuitRF's own engine, as the
 > validation does, until they are fixed upstream:
 >
@@ -522,7 +522,17 @@ ngspice transient.
 > A deck circuitRF wrote (`results/ngspice/<run>/deck.cir`) reruns by hand only with a raw file:
 > `ngspice -b -r out.raw deck.cir`; without `-r` ngspice simulates nothing.
 >
-> The other gap is `bondpad`, which draws circuitRF's own BONDPAD ([Layout](#layout-ihps-pcells)).
+> The second is its native DC below 1 µA. circuitRF declares a DC solve converged once the total current
+> error is under 1e-6 A, so in a bench where ideal sources fix every node and every current is under 1 µA, a
+> probe can keep a current that was never solved: an LV NMOS (1/0.13 µm, VDS = 1.2 V) reads 2.46e-10 A at
+> VGS = 0.2, 0.3 and 0.35 V, its VGS = 0 leakage, where the PDK gives 6.15e-9, 9.80e-8 and 3.79e-7 A; the PMOS
+> and the 3.3 V cells do the same below threshold. A bench with any current above 1 µA (a bias network, a
+> second device, a resistor to a supply) keeps the solver iterating and reads correctly. The DC line circuitRF
+> prints gives the residual: when it is not far below the smallest current you read, that current is not
+> solved. `VALIDATION` has eight subthreshold rows (LV and HV, NMOS and PMOS) as gaps, which turn into `ok`
+> once circuitRF converges on more than the 1 µA total.
+>
+> The third is `bondpad`, which draws circuitRF's own BONDPAD ([Layout](#layout-ihps-pcells)).
 >
 > The HBT noise rows are compared with ngspice running the same compiled VBIC 1.3, not ngspice's built-in
 > VBIC. ngspice 47's built-in VBIC places the thermal noise of the parasitic base resistance RBP across the
