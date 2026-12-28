@@ -45,6 +45,7 @@ cell's parameters; for the MOSFET, the PDK's PSP 103): 370 comparisons in all.
 | `pnpMPA` | vertical PNP | w, l, ac, corner, T |
 | `ntap1`, `ptap1` | well and substrate ties | R, w, l |
 | `sg13_hv_svaricap` | MOS varactor (3.3 V) | w, l, Nx, corner, T, trise |
+| `bondpad_em` | bond pad (IHP's `bondpad` PCell at its defaults): oxide capacitance and substrate loss fitted to planar EM, 1–25 GHz | Cox, Rsub, Csub |
 
 The corner parameter is 0 for typical, 1 for best case and 2 for worst case (MOSFETs: tt, ff, ss, then 3 sf and
 4 fs; the varactor and the Schottky: tt, ff, ss), and -1 follows the workspace's corner
@@ -125,7 +126,7 @@ The cells carry the PDK's process and mismatch statistics, for circuitRF's Monte
 
 - **corner=-1** makes a cell follow the workspace's kit corner. The cell reads the PDK's own corner globals, which
   circuitRF binds from the section chosen for that device's corner file (`cornerMOSlv.lib`, `cornerMOShv.lib`,
-  `cornerHBT.lib`, `cornerRES.lib`, `cornerCAP.lib`): in the corner panel, in a schematic's `CornerSelections`, or
+  `cornerHBT.lib`, `cornerRES.lib`, `cornerCAP.lib`, `cornerDIO.lib`): in the corner panel, in a schematic's `CornerSelections`, or
   in a corner's kit selections, which `circuitrf yield corners --generate "cornerMOSlv=mos_tt,mos_ss;temp=-40,125"`
   writes. With nothing chosen, circuitRF binds the file's first section, the typical one. This needs a workspace
   that imports the PDK, as `examples/` and `generator/circuitrf-ihp-workspace` do.
@@ -134,8 +135,12 @@ The cells carry the PDK's process and mismatch statistics, for circuitRF's Monte
   by every instance. The resistors are the exception: the PDK draws their sheet resistance and geometry in each
   instance's model card, and the kit does too.
 - **Mismatch:** `mm_ok=1`, the kit's default, adds the PDK's per-instance mismatch draws. These are the MOSFETs'
-  W, L, Vth and mobility scaled by gate area, the HBTs' emitter area, the resistors' sheet resistance and
-  geometry, and the MIM capacitance scaled by area. `mm_ok=0` turns them off. The PDK's own default is 0.
+  W, L, Vth and mobility scaled by gate area, the varactor's gate W and L, the HBTs' emitter area, the resistors'
+  sheet resistance and geometry, and the MIM capacitance scaled by area. `mm_ok=0` turns them off. The PDK's own
+  default is 0.
+- **No statistics** where the PDK has none: the ESD and antenna diodes, the taps and `bondpad_em` (the PDK's
+  `bondpad` subcircuit is empty). pnpMPA and the Schottky have process statistics but no mismatch draw, as in the
+  PDK.
 - Outside a Monte Carlo trial every draw takes its nominal value, so ordinary runs give the same numbers as
   before.
 
@@ -369,6 +374,39 @@ version and the validation result.
 
 A workspace holds its own copy of the technology, so a thinned die is modelled by editing that copy's
 Substrate layer.
+
+### Metal1 as the ground plane
+
+`tech/IHP_SG13G2_Metal1_ground.ctech` is the same technology with Metal1 marked as the ground reference.
+circuitRF returns a line, and every planar port, through the nearest ground reference below it, and the planar
+MoM puts its infinite plane there. On `IHP_SG13G2.ctech` that is the backside, 760 µm down through the
+silicon, so the Line Calculator (`circuitrf line --tech …`) puts a 50 Ω TopMetal2 microstrip at 610 µm wide.
+For a line over a Metal1 plane, the usual return on chip, name this technology instead: in the Line
+Calculator's Import .ctech, with `--tech`, or as a layout's own technology (its `TechRef`), as
+`examples/lines` does. A placed MLIN or CPWG can instead name its ground on the main technology
+(GroundReference = Metal1).
+
+The Line Calculator and a placed line take the dielectric between the line and its ground as the sum of the
+dielectric rows. They leave out the metal levels in between, which on a chip are oxide wherever nothing is drawn.
+From TopMetal2 down to Metal1 they read 5.66 µm instead of 9.77 µm, and a 16 µm line reads 36 Ω where the
+planar MoM reads 48–50 Ω. With `--set H=9.77um` the Line Calculator's Z0 is 2–4 % above the MoM's and its εeff
+4–6 % below (`examples/lines`). On the main technology they also ignore the silicon's conductivity: they show
+tanδ 0 and only the metal's loss.
+
+### Compared with IHP's own EM stackup
+
+IHP's EM workflow for Palace (`libs.tech/palace` in the PDK, GPL-3.0, so not used here) describes the same
+process with its own stackup. The metals, their conductivities and heights, the via conductivities (except the
+contact), the oxide and passivation, and the silicon (3.75 µm EPI at 5 S/m over 2 S/m) are the same as here.
+It differs in these places:
+
+| | This kit | IHP's Palace stackup | Effect |
+|---|---|---|---|
+| Activ | 2.51e6 S/m, from the ITF's RPSQ = 1 Ω/□ | 0.357e6 S/m (7 Ω/□ over 0.4 µm) | only on drawn Activ (substrate contacts) in an EM run |
+| Contact to Activ | 1.47e6 S/m, from the ITF's 17 Ω per 0.16 µm contact | 2.39e6 S/m | the same |
+| Silicon under the EPI | 750 µm, the wafer | 180 µm, a 200 µm thinned chip | substrate loss and coupling through it; edit the Substrate row of a workspace's copy for a thinned die |
+| Localised backside etch (LBE, layer 157) | not in the stack | air through the silicon where drawn | an LBE under a coil is not modelled |
+| Resistor layers | not in the stack | sheet layers for the poly resistors, in one example | poly resistors are not in an EM model; place the kit's resistor cells beside it |
 
 <p align="center">
   <img src="docs/images/gui/stackup.png" alt="The SG13G2 EM stackup" width="70%"><br>

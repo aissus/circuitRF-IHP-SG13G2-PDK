@@ -1,0 +1,21 @@
+{
+ "FormatVersion": 1,
+ "Name": "pad_mom",
+ "LayoutRef": "pad/layout/pad_mom.clay",
+ "Frequency": {
+  "StartExpr": "1",
+  "StopExpr": "100",
+  "NumPoints": 11,
+  "Mode": "PointCount",
+  "Kind": "Log",
+  "StartUnit": "GHz",
+  "StopUnit": "GHz"
+ },
+ "DispersionCorrection": true,
+ "AnalysisKind": "Planar",
+ "PlanarMesh": {
+  "Auto": true,
+  "BoundaryCells": "Staircase",
+  "MinCellsAcrossConductor": 2
+ }
+}

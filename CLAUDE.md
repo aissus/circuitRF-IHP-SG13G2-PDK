@@ -45,8 +45,8 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.8.
   the PCell check's gap (`GAPS` in `check_ihp_pcells.py`): circuitRF 1.11.1 and newer draw their built-in
   BONDPAD in its place.
 - `./kit.sh circuitrf check examples --summary --trust-kit examples/ihp-sg13g2-pcells` must report 0 errors.
-  The 5 warnings are expected: `Kit_cells` and `inductor/schematic` declare no analysis, and the technology
-  states no DRC rules (three layouts). `--trust-kit` is needed in every clone: circuitRF names a generated PCell
+  The 9 warnings are expected: `Kit_cells` and `inductor/schematic` declare no analysis, and the technology
+  states no DRC rules (seven layouts). `--trust-kit` is needed in every clone: circuitRF names a generated PCell
   cell by a hash that includes the path from the workspace to the PDK's scripts, so the names `HBT_layout.clay`
   holds match only a clone at the depth where it was saved, and elsewhere the check must draw the cells itself.
   On a fresh clone, before a build, the check also reports the black-boxing examples' cells, until their

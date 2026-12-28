@@ -42,6 +42,8 @@ Open `examples/.cws` with File ▸ Open Workspace in circuitRF 1.11.8 or newer, 
 | `harmonica/` | harmonicaRF documents: npn13G2 and npn13G2v at Nx = 1, 2, 4, 8, at 50 GHz (written by the build) | |
 | [`inductor_coupling/`](inductor_coupling/README.md) | EM black-boxing: two `inductor2` coils 75 µm apart in a TopMetal1 plane, solved with both coils in the EM and with both cut out as component ports | |
 | [`hbt_core_matching/`](hbt_core_matching/README.md) | EM black-boxing: a single-finger npn13G2 stage matched by those coils, with Q1 and the MIMs cut, then the coils cut too | |
+| `lines/` | a TopMetal2 microstrip over Metal1 and a TopMetal2 coplanar line: Z0, εeff and loss from 10 to 100 GHz by planar EM, beside the Line Calculator | |
+| `pad/` | the bond pad by planar EM, and the `bondpad_em` cell's C and substrate loss fitted to it | IHP's `bondpad` PCell |
 
 ## Running them
 
@@ -562,3 +564,88 @@ How to read it:
 `inductor_openems.cem` is the same model for openEMS. On this coil its grid has 1.8 million cells, and the
 0.2 µm cell its finest feature needs sets 1.8 million time steps per port, which circuitRF estimates at about
 9 hours. FDTD on micrometre features at GHz is the expensive case. It is not in the comparison.
+
+## Transmission lines
+
+`lines/` solves two lines on TopMetal2 with circuitRF's planar MoM from 10 to 100 GHz, and `lines/lines.py` reads
+their Z0, effective permittivity and loss:
+
+- `msline`: a 16 µm microstrip over a Metal1 plane, 1 mm long, with de-embedded edge ports. Its layout names
+  `tech/IHP_SG13G2_Metal1_ground.ctech` (see the kit README's EM Stackup), so the MoM's ground plane is Metal1,
+  9.8 µm below TopMetal2.
+- `cpw_300`, `cpw_600`: a coplanar line over the silicon on the main technology: a 10 µm signal, 10.6 µm gaps and
+  20 µm grounds. A TopMetal2 bar shorts each end of the signal to both grounds, and an internal delta gap cuts the
+  signal 10 µm inside it. The two lengths share the same ends, so their difference is the line: `lines.py` takes
+  γ from the 300 µm difference, and Z0 from it with each port taken as a series element.
+
+```bash
+./kit.sh python3 examples/lines/make_lines.py      # rewrites the layouts and setups
+./kit.sh bash -c 'cd examples && circuitrf em lines/em/msline.cem && circuitrf em lines/em/cpw_300.cem &&
+  circuitrf em lines/em/cpw_600.cem && python3 lines/lines.py'
+```
+
+On circuitRF 1.11.8 with 6 cores the runs take 99 s (`msline`, 412 unknowns), 234 s (`cpw_300`, 1,956) and
+231 s (`cpw_600`, 3,317), all with thick metal and all 19 points solved. The Line Calculator rows are
+`circuitrf line … --sweep` on the same widths: the microstrip on `IHP_SG13G2_Metal1_ground.ctech` with
+`--set H=9.77um`, the coplanar line on `IHP_SG13G2.ctech`.
+
+| f (GHz) | 10 | 25 | 40 | 55 | 70 | 85 | 100 |
+|---|---|---|---|---|---|---|---|
+| Microstrip Z0 (Ω), MoM | 49.6 | 49.0 | 48.8 | 48.7 | 48.8 | 47.9 | 48.2 |
+| Microstrip Z0 (Ω), Line Calculator | 50.7 | 50.6 | 50.3 | 50.1 | 50.0 | 49.9 | 49.9 |
+| Microstrip εeff, MoM | 3.77 | 3.68 | 3.65 | 3.63 | 3.62 | 3.61 | 3.61 |
+| Microstrip εeff, Line Calculator | 3.55 | 3.53 | 3.49 | 3.47 | 3.45 | 3.44 | 3.43 |
+| Microstrip loss (dB/mm), MoM | 0.22 | 0.29 | 0.34 | 0.38 | 0.42 | 0.45 | 0.48 |
+| Microstrip loss (dB/mm), Line Calculator | 0.16 | 0.26 | 0.33 | 0.38 | 0.43 | 0.47 | 0.51 |
+| Coplanar Z0 (Ω), MoM | 69.5 | 68.2 | 67.8 | 67.3 | 67.0 | 66.6 | 66.7 |
+| Coplanar Z0 (Ω), Line Calculator | 50.2 | 50.1 | 49.8 | 49.6 | 49.4 | 49.3 | 49.3 |
+| Coplanar εeff, MoM | 3.73 | 3.62 | 3.57 | 3.55 | 3.54 | 3.54 | 3.51 |
+| Coplanar εeff, Line Calculator | 6.41 | 6.40 | 6.31 | 6.26 | 6.23 | 6.20 | 6.19 |
+| Coplanar loss (dB/mm), MoM | 0.20 | 0.30 | 0.36 | 0.42 | 0.47 | 0.57 | 0.57 |
+| Coplanar loss (dB/mm), Line Calculator | 0.22 | 0.39 | 0.50 | 0.58 | 0.65 | 0.72 | 0.78 |
+
+How to read it:
+- **The microstrip** agrees once the Line Calculator has the right height: Z0 2–4 % above the MoM's, εeff 4–6 %
+  below, and the loss within 6 % from 40 GHz up. Below 40 GHz its loss is lower (0.16 against 0.22 dB/mm at
+  10 GHz). Without `--set H=9.77um` it reads H 5.66 µm and Z0 36.9 Ω at 10 GHz.
+- **The coplanar line** does not agree. The Line Calculator takes the dielectric as the thickness-weighted
+  average of the whole stack, εr 11.84, as if the line lay on the silicon, and puts this geometry at 50 Ω.
+  The MoM carries the 11 µm of oxide under TopMetal2 and reads εeff 3.5–3.7 and Z0 67–69 Ω. Its loss includes
+  the silicon's conductivity, which the Line Calculator leaves out (tanδ 0). Size a coplanar line on this
+  stack by EM.
+- **Z0 of the coplanar line** assumes that each port, the delta gap and its 10 µm of signal, is a series element.
+  The stub's shunt capacitance, about 1 fF, is left in; at 100 GHz it is a few percent of the line's admittance.
+
+## The bond pad
+
+`pad/pad_from_pcell.py` draws IHP's `bondpad` PCell at its defaults in KLayout and writes `pad/layout/pad_mom.clay`
+from it: the 80 µm TopMetal2 octagon (5,303 µm²), the rings on TopMetal1, Metal5, Metal4 and Metal3 (1,025 µm²
+each) with the via rings between them, and a 10 µm TopMetal2 lead with an edge port, de-embedded up to the pad.
+`pad/em/pad_mom.cem` solves it on the main technology, with the silicon's conductivity and the ground at the
+backside, from 1 to 100 GHz. `pad/fit_pad.py` fits Cox, then Rsub in parallel with Csub, to its admittance.
+
+```bash
+./kit.sh klayout -b -r examples/pad/pad_from_pcell.py
+./kit.sh bash -c 'cd examples && circuitrf em pad/em/pad_mom.cem && python3 pad/fit_pad.py'
+```
+
+On circuitRF 1.11.8 with 6 cores the run takes 55 min (8,923 unknowns, staircase cells, 11 points).
+
+| f (GHz) | 1 | 2.5 | 6.3 | 10 | 15.8 | 25.1 |
+|---|---|---|---|---|---|---|
+| C = Im(Y)/ω (fF) | 27.2 | 17.1 | 15.2 | 14.8 | 14.6 | 12.9 |
+| G = Re(Y) (mS) | 0.10 | 0.14 | 0.16 | 0.17 | 0.22 | 0.53 |
+| Model error in Y | 15 % | 15 % | 10 % | 9 % | 8 % | 15 % |
+
+How to read it:
+- **The fit** is Cox = 40.55 fF, Rsub = 1986 Ω and Csub = 19.74 fF, within 15.4 % in Y from 1 to 25 GHz. These
+  are the defaults of the kit's `bondpad_em` cell. At a few GHz the pad's C falls from Cox towards Cox in series
+  with Csub, as the silicon under it stops behaving as a conductor; Rsub sets the loss in between.
+- **Above 25 GHz the run is not passive** (σmax(S) 1.20 at 39.8 GHz, and G turns negative). Its de-embedding
+  peels a 612 µm lead on the lossy silicon: circuitRF lengthens the drawn 60 µm lead to the calibration's length.
+  Those points are printed and not fitted, and the cell is not checked there.
+- **The rings** are polygons with holes. With banded boundary cells, circuitRF 1.11.8 fails on them while meshing
+  ("Sequence contains no matching element"), so the setup uses staircase cells.
+- **With ESD protection**, place the ESD diodes at PAD in parallel with `bondpad_em`, with SUB on the substrate
+  node. Their junction capacitance adds to Cox.
+

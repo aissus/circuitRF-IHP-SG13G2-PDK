@@ -62,6 +62,7 @@ kit corner ([Monte Carlo and corners](#monte-carlo-and-corners)). Every cell als
 | `pnpMPA` | c b e | w=1e-6 l=2e-6 ac=13.33e-12 corner=0 T=27 | Vertical PNP (collector = substrate). Emitter area w·l (the PDK's `a`). |
 | `ntap1`, `ptap1` | 1 2 | R=262.8 w=0.78e-6 l=0.78e-6 | Ties: the PDK's fixed resistor; w and l only size the PCell. |
 | `sg13_hv_svaricap` | G1 W G2 bn | w=3.74e-6 l=0.3e-6 Nx=1 corner=0 T=27 trise=0 | mosvar 1.3 (the PDK's mosvar.osdi): two gates, G1 and G2, over one n-well W; bn is the substrate. Defaults are the PCell's (the PDK subckt's 3×0.6 µm is below the card's minimum width). Nx 1–10. G1 and G2 tied, W at 1.5 V: C = 5.9, 10.5, 12.7 fF at V(G,W) = −1.5, 0, +1.5 V; Q at 1 GHz 403, 224, 185. corner 0 tt, 1 ff, 2 ss, -1 the workspace corner; mm_ok as the MOSFETs. |
+| `bondpad_em` | PAD SUB | Cox=40.55e-15 Rsub=1986 Csub=19.74e-15 | Bond pad: PAD–Cox–(Rsub ∥ Csub)–SUB, fitted to a planar MoM run of IHP's default `bondpad` PCell (80 µm octagon) on the kit stack, 1–25 GHz (within 15.4 % in Y). SUB is the wafer backside; a substrate tie near the pad lowers Rsub. No corner or Monte Carlo (the PDK has no pad statistics). ESD: place the diodevdd/diodevss cells with their PAD on this PAD, in parallel. Layout pin 1 (circuitRF draws its own BONDPAD). |
 
 The diodes, Schottky, pnpMPA and taps are circuitRF's own Diode, PNP, Resistor and Capacitor with the PDK's cards. Their C matches the PDK exactly. circuitRF's diode has no high-injection knee (ikf), so forward current is within 5 % at moderate bias and too high at high current (an antenna diode's knee is about 14 µA per 100 µm²); the ESD diodes' forward conduction is for checking a pad's loading, not for simulating an ESD event.
 
@@ -414,10 +415,10 @@ Server behaviour to expect:
 - **The thermal note on HBT runs:** every HBT run notes that "the thermal node ... reaches its reference only
   through 1.14E+04 °C/W, which is not a thermal resistance". This is expected: the value is the PDK's own rth for
   a small SiGe HBT. Ignore it.
-- **Expected warnings:** `check examples --trust-kit examples/ihp-sg13g2-pcells` gives 0 errors and 5 warnings
+- **Expected warnings:** `check examples --trust-kit examples/ihp-sg13g2-pcells` gives 0 errors and 9 warnings
   (without `--trust-kit`, HBT_layout's PCell cells may be reported missing: their names depend on where the
   workspace sits on disk). Two schematics declare no analysis, and
-  three layouts have no DRC rules in the technology.
+  seven layouts have no DRC rules in the technology.
 - **The missing VBIC model:** this is the error shown above, on a platform the kit has no build for. Run
   `generator/build-vbic.sh`.
 - **Kit cells on the ngspice or VACASK route (`Solver=ngspice`/`vacask`, circuitRF 1.11.3 to 1.11.8):** simulate kit
@@ -464,3 +465,5 @@ Server behaviour to expect:
 | `VCO_Tuning` | cross-coupled npn13G2 VCO tuned by sg13_hv_svaricap, Vtune 0–2.25 V: 11.25–14.17 GHz, Kvco, L(1 MHz) |
 | `inductor` | a two-turn TopMetal2 coil from IHP's `inductor2` PCell, one EM setup per solver |
 | `inductor_TB` | differential L and Q from every EM run |
+| `lines` | TopMetal2 microstrip over Metal1 and a coplanar line, 10–100 GHz: Z0, εeff and loss by planar MoM beside the Line Calculator (`tech/IHP_SG13G2_Metal1_ground.ctech`) |
+| `pad` | IHP's default bond pad by planar MoM, and `bondpad_em` fitted to it |

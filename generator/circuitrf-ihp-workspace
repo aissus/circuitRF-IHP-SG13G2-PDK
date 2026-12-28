@@ -17,7 +17,7 @@ PDK=${IHP_PDK:-${PDKPATH:-/foss/pdks/ihp-sg13g2}}
 [ -n "$1" ] || { echo "usage: circuitrf-ihp-workspace <dir>" >&2; exit 1; }
 [ -e "$1/.cws" ] && { echo "$1 is already a workspace" >&2; exit 1; }
 mkdir -p "$1/tech"
-cp "$KIT/tech/IHP_SG13G2.ctech" "$1/tech/"
+cp "$KIT"/tech/*.ctech "$1/tech/"
 # The kit is named relative to the workspace, so the two can move or be shared together.
 # (python3, not realpath --relative-to, which macOS does not have)
 REL=$(python3 -c 'import os, sys; print(os.path.relpath(*map(os.path.realpath, sys.argv[1:])))' "$KIT" "$1")

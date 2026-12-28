@@ -1,0 +1,18 @@
+{
+ "FormatVersion": 1,
+ "Name": "msline",
+ "LayoutRef": "lines/layout/msline.clay",
+ "Frequency": {
+  "StartExpr": "10",
+  "StopExpr": "100",
+  "NumPoints": 19,
+  "Mode": "PointCount",
+  "Kind": "Linear",
+  "StartUnit": "GHz",
+  "StopUnit": "GHz"
+ },
+ "DispersionCorrection": true,
+ "AdaptiveSampling": false,
+ "AnalysisKind": "Planar",
+ "AutoThickMetal": true
+}
