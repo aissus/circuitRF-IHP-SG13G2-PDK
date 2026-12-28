@@ -13,8 +13,7 @@ taken, on circuitRF 1.9.2 with kit v0.8.1, and the examples run unchanged on 1.9
   - the poly resistors;
   - the MIM capacitor.
 
-  Their models come compiled for Windows, Linux and macOS (x86-64, and Arm Linux and Apple silicon; not Windows
-  on Arm).
+  Their models come compiled for Windows, Linux and macOS, on x86-64 and on Arm.
 - **The technology** (`kit/IHP_SG13G2/tech/IHP_SG13G2.ctech`): the layers and the stackup for layout and EM.
 - **The examples** (`examples/`): benches ready to run: I–V curves, fT, load-pull, noise, a VCO and an inductor
   in EM.
@@ -35,9 +34,8 @@ taken, on circuitRF 1.9.2 with kit v0.8.1, and the examples run unchanged on 1.9
    - Python 3.10 or newer.
 
    [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) has both, with the PDK at `/foss/pdks/ihp-sg13g2`.
-4. **Only on an Arm computer** (Apple Silicon, Arm Linux, Windows on Arm): run `generator/build-vbic.sh` once.
-   It needs [OpenVAF](https://fides.fe.uni-lj.si/openvaf/). On every other computer the models are already
-   compiled.
+4. **Only on a platform the kit has no build for** (it has builds for Windows, Linux and macOS on x86-64 and
+   Arm): run `generator/build-vbic.sh` once. It needs [OpenVAF](https://fides.fe.uni-lj.si/openvaf/).
 
 ## 2. Try the Examples
 

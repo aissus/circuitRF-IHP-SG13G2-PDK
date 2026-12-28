@@ -5,7 +5,7 @@
 # operating system and processor (ci/osdi-load.py). Run by hand; the artifacts' folders go into osdi/ and are
 # committed. build.sh checks osdi/SOURCES against the PDK. OpenVAF-reloaded's 20261222 builds are the first
 # published with LLVM's AArch64 target (and write OSDI 0.5, which circuitRF reads; the x64 builds in osdi/ are
-# OSDI 0.4, from 20260616, no longer published).
+# OSDI 0.4, from 20260616, no longer published, but for win-x64's and osx-x64's psp103_nqs and mosvar, from this).
 
 on:
   workflow_dispatch:

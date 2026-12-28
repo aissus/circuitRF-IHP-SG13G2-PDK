@@ -70,8 +70,8 @@ PDK's own options, and VBIC 1.3 from `generator/vbic/`, for a generic processor 
 |---|---|---|
 | `linux-x64` | `x86_64-unknown-linux` | shipped; byte-identical to the PDK's own builds |
 | `win-x64` | `x86_64-pc-windows` | shipped; built on Windows with MSVC's `link.exe` by `osdi.yml` and loaded there (needs `VCRUNTIME140.dll`). MinGW-w64 links it here, but puts GCC's runtime library (GPL-3.0) into the DLL, which the kit does not ship |
-| `linux-arm64`, `osx-arm64` | `aarch64-unknown-linux`, `aarch64-apple-darwin` | shipped; cross-built with OpenVAF-reloaded osdi_0.5_20261222, the first published build with LLVM's AArch64 target (OSDI 0.5, which circuitRF 1.11.8 reads: the x64 builds from it validate identically), and lld (`ld.lld`, `ld64.lld`, which signs the macOS build ad hoc; macOS 11 or newer). Not yet loaded on an arm64 machine: `osdi.yml`'s load job does that |
-| `win-arm64` | `aarch64-pc-windows` | not built: it links with MSVC on Windows; `osdi.yml` builds it and loads it on `windows-11-arm`, not yet run |
+| `linux-arm64`, `osx-arm64` | `aarch64-unknown-linux`, `aarch64-apple-darwin` | shipped; cross-built with OpenVAF-reloaded osdi_0.5_20261222, the first published build with LLVM's AArch64 target (OSDI 0.5, which circuitRF 1.11.8 reads: the x64 builds from it validate identically), and lld (`ld.lld`, `ld64.lld`, which signs the macOS build ad hoc; macOS 11 or newer). Loaded on `ubuntu-24.04-arm` and `macos-15` by `osdi.yml` (2026-12-28) |
+| `win-arm64` | `aarch64-pc-windows` | shipped (v0.13.0); built on Windows with MSVC's `link.exe` by `osdi.yml` and loaded on `windows-11-arm` (OSDI 0.5). circuitRF 1.11.8 resolves `models/osdi/win-arm64/` from the process architecture |
 | `osx-x64` | `x86_64-apple-darwin` | shipped; cross-linked with `ld64.lld` by `osdi.yml` and loaded on an Intel Mac |
 | `win-x86` | none | OpenVAF has no 32-bit Windows target |
 
@@ -81,8 +81,8 @@ and loads each on its own system and processor (`ci/osdi-load.py`). VBIC ships t
 `generator/vbic/` is a verbatim copy of Dietmar Warning's VA-Models at a pinned commit (NOTICE). `build-vbic.sh`
 stays for a platform with no build in its folder.
 
-Next: run `osdi.yml` to load the arm64 builds on arm64 machines and to build `win-arm64`; a job per OS that
-runs `circuitrf check` on the release.
+Next: a job per OS that runs `circuitrf check` on the release (the arm64 builds and `win-arm64` were loaded
+on their own hardware by `osdi.yml` on 2026-12-28).
 
 ## Status (2026-11-14): circuitRF 1.8.4, kit v0.6.0
 
