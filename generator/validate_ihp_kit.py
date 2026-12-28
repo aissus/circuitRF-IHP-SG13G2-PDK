@@ -562,8 +562,9 @@ def statistics(kit, ws, pws, rows):
         vsource(s, 1000, 'nc', -1.0, 'IC'); vsource(s, 2000, 'ne', 0.75, 'IE')
     sch = lambda s: vsource(s, 1000, 'na', 0.3, 'IA')
     vpnp, vsch = ['VC c 0 -1.0', 'VE e 0 0.75'], ['VA a 0 0.3']
-    # the varactor: both gates on the port (0 V), the well at 1.5 V; its corner globals (sg13g2_hv_svaricap_*) are
-    # in the MOS HV corner file, its mismatch (each gate's w and l) in the PDK's *_mismatch sections
+    # the varactor: both gates on the port (0 V), the well at 1.5 V, at the cell's default size (the PDK subckt's own
+    # default, 3 x 0.6 um, differs); its corner globals (sg13g2_hv_svaricap_*) are in the MOS HV corner file, its
+    # mismatch (each gate's w and l) in the PDK's *_mismatch sections
     varn, vvar = {'G1': 'n1', 'W': 'nw', 'G2': 'n1', 'bn': '0'}, vcap + ['VW w 0 1.5']
     def varx(s):
         port(s); vsource(s, 2000, 'nw', 1.5, 'IW')
@@ -577,7 +578,9 @@ def statistics(kit, ws, pws, rows):
               ('sg13_lv_rf_nmos', nmos, mosn, mos, 'cornerMOSlv.lib', 'mos_sf', vmos(),
                mosx('sg13_lv_nmos', nmos) + ' rfmode=1', '-i(VD)', 'ID'),
               ('pnpMPA', {}, pnpn, pnp, 'cornerHBT.lib', 'hbt_wcs', vpnp, 'X1 c 0 e pnpMPA', '-i(VC)', 'IC'),
-              ('schottky_nbl1', {}, schn, sch, 'cornerDIO.lib', 'dio_ss', vsch, 'X1 a 0 0 schottky_nbl1', '-i(VA)', 'IA')]
+              # at 0.2 V, below the high-injection knee circuitRF's Diode does not have (0.3 % at tt, 1.2 % at 0.3 V)
+              ('schottky_nbl1', {}, schn, lambda s: vsource(s, 1000, 'na', 0.2, 'IA'), 'cornerDIO.lib', 'dio_ss',
+               ['VA a 0 0.2'], 'X1 a 0 0 schottky_nbl1', '-i(VA)', 'IA')]
     for cell, p, nets, ex, axis, sec, src, x, probe, ip in follow:
         b = select(bench(pws, kit, cell, dict(p, corner=-1), nets, DC1, ex), axis, sec)
         got = currents(crf('dc', b))[ip]
@@ -595,7 +598,7 @@ def statistics(kit, ws, pws, rows):
         crf('sparam', b, '-o', f'{t}/v.s1p')
         got, = caps_from_snp(f'{t}/v.s1p')
     ref = ngspice(['* svaricap', '.lib cornerMOShv.lib mos_ss'] + vvar +
-                  ['X1 n1 w n1 0 sg13_hv_svaricap', '.control', 'ac lin 1 1e9 1e9', 'print i(V1)', '.endc'])
+                  ['X1 n1 w n1 0 sg13_hv_svaricap w=3.74e-6 l=3e-7 Nx=1', '.control', 'ac lin 1 1e9 1e9', 'print i(V1)', '.endc'])
     check('sg13_hv_svaricap corner=-1, workspace mos_ss  C', got, -ref['i(v1)'].imag / (2 * math.pi * 1e9), 0.01, rows)
 
     # Monte Carlo: process (the PDK's *_stat section chosen in the workspace, corner=-1, mm_ok=0) and mismatch
@@ -630,9 +633,9 @@ def statistics(kit, ws, pws, rows):
         ('I', 'schottky_nbl1', {'corner': -1}, schn, sch, ('cornerDIO.lib', 'dio_tt_stat'),
          vsch, 'X1 a 0 0 schottky_nbl1', '-i(VA)', 'op', 'DC1.I("IA")', None, None),
         ('C', 'sg13_hv_svaricap', {'corner': -1, 'mm_ok': 0}, varn, varx, ('cornerMOShv.lib', 'mos_tt_stat'),
-         vvar, 'X1 n1 w n1 0 sg13_hv_svaricap', 'i(V1)', 'ac lin 1 1e9 1e9', None, lambda i: -cap_c(i), s2c),
+         vvar, 'X1 n1 w n1 0 sg13_hv_svaricap w=3.74e-6 l=3e-7 Nx=1', 'i(V1)', 'ac lin 1 1e9 1e9', None, lambda i: -cap_c(i), s2c),
         ('C', 'sg13_hv_svaricap', {'mm_ok': 1}, varn, varx, ('cornerMOShv.lib', 'mos_tt_mismatch'),
-         vvar, 'X1 n1 w n1 0 sg13_hv_svaricap mm_ok=1', 'i(V1)', 'ac lin 1 1e9 1e9', None, lambda i: -cap_c(i), s2c)]
+         vvar, 'X1 n1 w n1 0 sg13_hv_svaricap w=3.74e-6 l=3e-7 Nx=1 mm_ok=1', 'i(V1)', 'ac lin 1 1e9 1e9', None, lambda i: -cap_c(i), s2c)]
     for q, cell, p, nets, ex, (axis, sec), src, x, probe, an, goal, fng, fkit in cases:
         process = p.get('corner') == -1
         b = bench(pws if process else ws, kit, cell, p, nets, SP1 if goal is None else DC1, ex)
