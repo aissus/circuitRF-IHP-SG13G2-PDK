@@ -61,7 +61,7 @@ jobs:
           f=openvaf.${{ matrix.openvaf }}
           curl -fsSL -o "$f" "$OPENVAF-${{ matrix.openvaf }}"
           echo "${{ matrix.sha256 }}  $f" | sha256sum -c
-          mkdir ov && case $f in *.zip) unzip -q "$f" -d ov ;; *) tar -xzf "$f" -C ov ;; esac
+          mkdir ov && case $f in *.zip) 7z x -y -bd -oov "$f" >/dev/null ;;  # Git Bash on the Windows runners has no unzip *) tar -xzf "$f" -C ov ;; esac
           if [ "$RUNNER_OS" = Linux ]; then
             sudo apt-get update -q && sudo apt-get install -y -q lld
             echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
