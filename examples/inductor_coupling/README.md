@@ -33,7 +33,7 @@ the same two coils, plane and spacing as the matching of an HBT core.
 
 ## Prerequisites
 
-- **circuitRF 1.11.8**: the kit is built and checked on it. It has everything this folder uses: cutting out cell
+- **circuitRF 1.11.9**: the kit is built and checked on it. It has everything this folder uses: cutting out cell
   instances (`ComponentPorts` naming a PCell instance), drawn ports marked `"PortUncalibrated": true`, and the plot
   `compare.py display` draws with `circuitrf plot --trace …,file=<result>`, each trace reading its own result.
 - **The kit**, built in this repository with its image: `./kit.sh generator/build.sh`. `./kit.sh <command>` runs a
@@ -165,7 +165,7 @@ the 1.8.4 results stored here, `portmap.py` adds it. From `pair_A`:
 
 The stored results are circuitRF 1.8.4's. On a shared machine, 8 threads per run, three runs at a time: `ind_big`
 4 min (1,778 unknowns), `ind_small` 4 min (1,990), `pair_A` 2.5 min (2,260), `pair_B` 102 min (16,425 unknowns,
-14 points). circuitRF 1.11.3 to 1.11.8 merge each via array into one region and mesh them to 1,364, 1,532, 2,260
+14 points). circuitRF 1.11.3 to 1.11.9 merge each via array into one region and mesh them to 1,364, 1,532, 2,260
 and 14,743 unknowns; each coil runs in about 35 s on 12 threads. The co-simulation and the bench take a second each.
 
 ## Known limits
@@ -177,9 +177,9 @@ and 14,743 unknowns; each coil runs in about 35 s on 12 threads. The co-simulati
   That partition also gave each coil's own run a wrong row at 19 GHz and a 10 % step in L between 1 and 4 GHz; on
   the tensor grid both are gone. The tensor grid costs 1.1 to 1.5 times the unknowns (`pair_B`: 16,425 against
   11,464). Staircase is 1.8.4's default, so it changes nothing there.
-  On circuitRF 1.11.8 the stored results hold. Solved again on the tensor grid, staircased, the coils read within
+  On circuitRF 1.11.8 and 1.11.9 the stored results hold. Solved again on the tensor grid, staircased, the coils read within
   2.7 pH (`ind_big`) and 2.0 pH (`ind_small`) of 1.8.4's runs at every row below 31 GHz, with Q within 6 %;
-  1.11.8 moves them by up to 1.1 and 0.3 pH from 1.11.3, which read within 2 pH, on the same meshes. 1.11.3
+  1.11.8 (and 1.11.9, identically) moves them by up to 1.1 and 0.3 pH from 1.11.3, which read within 2 pH, on the same meshes. 1.11.3
   meshes every setup here as circuitRF main did after 1.11.2, and on the tensor grid it also gets right the small
   coil's 19 GHz row, which main read at 569 pH and Q −7.7: 1.11.3 reads 419.6 pH and Q 9.1, against 418.1 pH on
   1.8.4. With these settings (edge mesh off, 2 cells across, staircased) 1.11.3's local grid reads both coils

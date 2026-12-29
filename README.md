@@ -2,7 +2,7 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Kit build](https://github.com/aissus/circuitRF-IHP-SG13G2-PDK/actions/workflows/release.yml/badge.svg)](https://github.com/aissus/circuitRF-IHP-SG13G2-PDK/actions/workflows/release.yml)
-![circuitRF 1.11.8+](https://img.shields.io/badge/circuitRF-1.11.8%2B-informational.svg)
+![circuitRF 1.11.9+](https://img.shields.io/badge/circuitRF-1.11.9%2B-informational.svg)
 ![PDK: IHP SG13G2](https://img.shields.io/badge/PDK-IHP_SG13G2-lightgrey.svg)
 
 ## Description
@@ -252,7 +252,7 @@ defaults, and the inductors' backside-etch window (`subE` = true, which only the
 
 ## How to Use
 
-The kit needs **circuitRF 1.11.8 or newer**. It is built, validated and its benches run on circuitRF 1.11.8,
+The kit needs **circuitRF 1.11.9 or newer**. It is built, validated and its benches run on circuitRF 1.11.9,
 which `kit.def` names, and it follows circuitRF's newest release: a weekly build on the newest release
 (`.github/workflows/canary.yml`) shows when the kit can move to it.
 
@@ -305,7 +305,7 @@ parts, placed as `pdk://ihp-sg13g2/<part>`, with their corners and IHP's PCells.
 For the HBTs among them, which name ngspice's built-in VBIC, the script declares the kit's compiled VBIC 1.3
 as a stand-in (`standIns` in the `.cws`). The build validates those parts against ngspice as well.
 
-On circuitRF 1.11.8 three of the PDK's RF parts do not simulate as the PDK means them:
+On circuitRF 1.11.9 three of the PDK's RF parts do not simulate as the PDK means them:
 
 - **RF MOS:** the MOSFETs ignore `rfmode=1`. circuitRF's import settles the PDK's `.if` on it once, as on
   `ng`, so the part gets the plain card, without the RF card's gate, bulk and well resistances and NQS. Use the kit's
@@ -332,7 +332,7 @@ local circuitRF installation.
 
 ```mermaid
 flowchart LR
-    subgraph image["kit.sif: IIC-OSIC-TOOLS 2026.09 + circuitRF 1.11.8"]
+    subgraph image["kit.sif: IIC-OSIC-TOOLS 2026.09 + circuitRF 1.11.9"]
         PDK["IHP SG13G2 PDK<br/>ngspice models, corner libraries,<br/>Qucs-S symbols, KLayout .lyp, ITF"]
         TOOLS["OpenVAF · ngspice · Xyce"]
     end
@@ -508,7 +508,7 @@ ngspice transient.
 > and 4 % (S21) of the full model at 100 GHz, where the plain MOSFET is 25 % and 34 % off. The `nqs = 1` row
 > is a gap until circuitRF's NQS matches.
 >
-> Three more gaps are in circuitRF itself (1.11.3 to 1.11.8). The first is its ngspice and VACASK routes
+> Three more gaps are in circuitRF itself (1.11.3 to 1.11.9). The first is its ngspice and VACASK routes
 > (`Solver=ngspice` or `vacask` on an analysis); simulate kit cells with circuitRF's own engine, as the
 > validation does, until they are fixed upstream:
 >

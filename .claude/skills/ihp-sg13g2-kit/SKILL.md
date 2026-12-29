@@ -12,7 +12,7 @@ description: Design and simulate circuits on IHP SG13G2 (130 nm SiGe BiCMOS) in 
 - **Examples:** `examples/` is a workspace with a working bench for each task (see the table at the end).
   Copy from these benches.
 - **Commands:**
-  - Release (the unzipped folder): `circuitrf <verb> ...`, from your own circuitRF 1.11.8 or newer (the kit is built and validated on 1.11.8).
+  - Release (the unzipped folder): `circuitrf <verb> ...`, from your own circuitRF 1.11.9 or newer (the kit is built and validated on 1.11.9).
   - Repository: `./kit.sh circuitrf <verb> ...`. It runs in the image and starts in the top folder, so give
     paths relative to the top folder.
   - The verb always comes first.
@@ -70,7 +70,7 @@ The PDK's other Qucs-S components (cap_rfcmim, isolbox, nmoscl, the `idiodev*` v
 
 The PDK's own parts: a workspace from `generator/circuitrf-ihp-workspace` (and `examples/`) also has the IHP PDK as circuitRF imports it. Its 216 parts are placed as `"CellRef": "pdk://ihp-sg13g2/<part>"`, with the PDK's pin and parameter names and its corner libraries, and simulate as imported: the MOSFETs, resistors and MIM capacitor match ngspice (the `pdk://` rows of `kit/IHP_SG13G2/VALIDATION`). The HBTs among them run only where the `.cws` declares the kit's VBIC 1.3 as `standIns` (the workspace script does; `examples/` does not, because the declaration names an absolute path). Without it a run is refused with the declaration to write. The kit's cells stay the validated reference, and the only ones with the `corner`/`T` parameters, harmonicaRF devices and Qucs-S symbols. An imported MOS with an even `ng` gets the odd-`ng` drain and source areas (circuitRF's import settles the PDK's `.if` on `ng` once, at `ng = 1`), so its junction capacitance is a few % off; use the kit cell for that. An imported MOS with `rfmode = 1` runs the plain model (the same `.if`, settled at `rfmode = 0`); use the kit's RF cells (`sg13_lv_rf_nmos` etc.).
 
-Three of the PDK's RF parts do not simulate as the PDK means them (circuitRF 1.11.8):
+Three of the PDK's RF parts do not simulate as the PDK means them (circuitRF 1.11.9):
 - **RF MOS:** `rfmode=1` on a `pdk://` MOSFET is ignored (the import settles the PDK's `.if` on it once): the part gets the plain card, without the RF card's gate, bulk and well resistances and NQS, so it reads optimistic at mm-wave (w = 10 µm, l = 0.13 µm, ng = 4 at 100 GHz: |S11| 0.907 against 0.726 in ngspice). Use the kit's RF cells (`sg13_lv_rf_nmos` …) instead.
 - **Varicap:** `pdk://ihp-sg13g2/sg13_svaricap` is refused (its subcircuit sets `m` on a device whose cell does not declare it). Use the kit cell `sg13_hv_svaricap` instead.
 - **ESD diodes:** `diodevss_2kv` is refused (circuitRF finds no cell `diodevss_mod`); use the kit cells `diodevdd_*`/`diodevss_*`.
@@ -239,7 +239,7 @@ The cells carry the PDK's statistics. Use circuitRF's own tools (`yield mc`, `yi
   `--mc` runs a Monte Carlo at each.
 - `yield mc` prints `Kit statistics: <n> process, <m> mismatch`, and the `.npy` holds one `z:<kind>:<instance>.<param>`
   stream per draw. Outside a trial every draw is its nominal value.
-- The PDK's imported parts (`pdk://`) do not draw: circuitRF 1.11.8 reports "Nothing varies" for them. Use the
+- The PDK's imported parts (`pdk://`) do not draw: circuitRF 1.11.9 reports "Nothing varies" for them. Use the
   kit cells for statistics.
 
 `examples/DiffPair_MC` is a worked case: σ(Vos) = 6.93 mV at the output (ngspice on the PDK: 6.67 mV), 97.5 %
@@ -376,7 +376,7 @@ Running EM:
 
 ## circuitRF's MCP tools
 
-circuitRF 1.11.8's server offers 25 tools: `find`, `reference`, `create`, `check`, `explain`, `netlist`, `run`,
+circuitRF 1.11.9's server offers 25 tools: `find`, `reference`, `create`, `check`, `explain`, `netlist`, `run`,
 `read`, `render`, `plot`, `job`, `batch`, `history`, `solver`, `remote`, `plugin`, `convert`, `import`, `lvs`,
 `recognize`, `impedance`, `line`, `review`, `model` and `pcell`. A newer version may offer more: `solver list` and the
 server's own tool list say what a given install has. No tool writes your text: write documents with your own file tools.
@@ -421,7 +421,7 @@ Server behaviour to expect:
   seven layouts have no DRC rules in the technology.
 - **The missing VBIC model:** this is the error shown above, on a platform the kit has no build for. Run
   `generator/build-vbic.sh`.
-- **Kit cells on the ngspice or VACASK route (`Solver=ngspice`/`vacask`, circuitRF 1.11.3 to 1.11.8):** simulate kit
+- **Kit cells on the ngspice or VACASK route (`Solver=ngspice`/`vacask`, circuitRF 1.11.3 to 1.11.9):** simulate kit
   cells with circuitRF's own engine (no `Solver`) until circuitRF fixes these:
   - HBT and resistor cells give **wrong results while the run reports success**: the deck writers connect the
     Verilog-A devices to the wrong nodes, and the ngspice deck gives their temperature in °C where ngspice reads
@@ -434,7 +434,7 @@ Server behaviour to expect:
     the PDK's are OSDI 0.4, which ngspice 47, as in the image, loads.
   - To check a device in ngspice itself, run the PDK's own models (`$PDKPATH/libs.tech/ngspice`). A deck
     circuitRF wrote reruns by hand only as `ngspice -b -r out.raw deck.cir`.
-- **Subthreshold currents in a device bench (circuitRF 1.11.3 to 1.11.8):** native DC stops once the total current
+- **Subthreshold currents in a device bench (circuitRF 1.11.3 to 1.11.9):** native DC stops once the total current
   error is under 1e-6 A, so a bench where ideal sources fix every node and all currents are under 1 µA can read
   an unsolved current (a MOSFET below threshold reads its VGS = 0 leakage, 2.46e-10 A for the LV NMOS 1/0.13 µm
   at any VGS up to 0.35 V). Check the residual on the `DC: converged ... residual` line against the current you

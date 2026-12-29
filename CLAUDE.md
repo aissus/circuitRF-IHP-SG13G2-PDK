@@ -16,13 +16,13 @@ To design or simulate with the kit, use the skill in `.claude/skills/ihp-sg13g2-
 | `docs/` | `make-figures.sh`, `white.ccolor`, `images/` (the pages use `images/white/`). |
 | `ci/build-release.sh`, `.github/workflows/release.yml` | The release zip, built and validated in the base image. |
 | `release/` | The `README.md`, `CLAUDE.md` and `.mcp.json` placed at the top of the release zip. |
-| `kit.def`, `kit.sh` | The image (`hpretl/iic-osic-tools` plus circuitRF 1.11.8) and its launcher. |
+| `kit.def`, `kit.sh` | The image (`hpretl/iic-osic-tools` plus circuitRF 1.11.9) and its launcher. |
 | `.github/workflows/canary.yml` | A weekly build and validation on circuitRF's newest release; publishes nothing. |
 
 ## Running tools
 
 Run everything in the image, through `./kit.sh <command...>` from the top folder. The image has ngspice, Xyce,
-OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.8.
+OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.9.
 
 - Build the image once: `apptainer build --fakeroot kit.sif kit.def`.
 - `kit.sh` always starts in the top folder and uses `.home/` as HOME. Both `.home/` and `kit.sif` are git-ignored,
@@ -64,7 +64,7 @@ OpenVAF, the IHP PDK (`$PDKPATH`) and circuitRF 1.11.8.
 
 ## circuitRF version
 
-- `kit.def` pins the circuitRF release the kit is built, validated and its benches run on: 1.11.8. It is the
+- `kit.def` pins the circuitRF release the kit is built, validated and its benches run on: 1.11.9. It is the
   one place the version is set; `ci/build-release.sh` and the release notes read it from there. The documents
   give it as the kit's minimum (README badge and requirements, the skill, `release/`, `docs/guide.md`).
 - The kit follows circuitRF's newest release. `canary.yml` builds on it every Monday. When it passes on a new

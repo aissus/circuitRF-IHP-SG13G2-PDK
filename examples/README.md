@@ -13,7 +13,7 @@ The black-boxing examples, `inductor_coupling/` and `hbt_core_matching/`, are wo
 with its own README. `blackbox_common/` holds their shared code. From a release, make their workspaces with
 `generator/circuitrf-ihp-workspace examples/<name>` before you open or check them.
 
-Open `examples/.cws` with File ▸ Open Workspace in circuitRF 1.11.8 or newer, or with
+Open `examples/.cws` with File ▸ Open Workspace in circuitRF 1.11.9 or newer, or with
 `./kit.sh circuitrf examples/.cws` in the repository.
 
 | Bench | What it shows | Ported from |
@@ -518,7 +518,7 @@ Run the EM setups first, then the bench:
 ./kit.sh bash -c 'cd examples && circuitrf sparam inductor_TB/schematic/inductor_TB.csch -o results/inductor_TB.npy'
 ```
 
-Differential L and Q on circuitRF 1.11.8, each solver at the setup's own settings (12 cores, on a shared machine).
+Differential L and Q on circuitRF 1.11.8 (1.11.9 meshes and solves the MoM and EMerge setups identically), each solver at the setup's own settings (12 cores, on a shared machine).
 Palace's row is its circuitRF 1.7.3 run on 16 cores: 1.11.8 builds the same model for Palace, its mesh and
 configuration byte for byte those of 1.7.3, so the run is not repeated.
 
@@ -551,7 +551,7 @@ How to read it:
   30 GHz) on the same layout; the two meshes differ in element order and size.
 - **The MoM's mesh** is 4 cells across the 5.4 µm turns, edge cells and a band along the oblique sides. Its
   mesh note reads "meshed 1 cell(s) across (target 4)" at 4 and at 6 across, on the local grid and the tensor
-  grid alike: the count does not include the band. On 1.11.3 to 1.11.8 one band region of the TopMetal2 turns
+  grid alike: the count does not include the band. On 1.11.3 to 1.11.9 one band region of the TopMetal2 turns
   fails the band's own area check and is staircased, with a warning (BST-11). The mesh has 5,428 unknowns, against 6,811 on
   circuitRF main after 1.11.2, and L reads 2.6 % above main's at 2 and 10 GHz and 1.2 % above at 40 GHz. Raising Cells
   across conductor to 6 (8,834 unknowns, the same warning) lowers L by 2.4 % at 10 GHz, 1.9 % at 30 GHz and 1.4 %
@@ -584,7 +584,7 @@ their Z0, effective permittivity and loss:
   circuitrf em lines/em/cpw_600.cem && python3 lines/lines.py'
 ```
 
-On circuitRF 1.11.8 with 6 cores the runs take 99 s (`msline`, 412 unknowns), 234 s (`cpw_300`, 1,956) and
+On circuitRF 1.11.8 with 6 cores (1.11.9 gives the same results) the runs take 99 s (`msline`, 412 unknowns), 234 s (`cpw_300`, 1,956) and
 231 s (`cpw_600`, 3,317), all with thick metal and all 19 points solved. The Line Calculator rows are
 `circuitrf line … --sweep` on the same widths: the microstrip on `IHP_SG13G2_Metal1_ground.ctech` with
 `--set H=9.77um`, the coplanar line on `IHP_SG13G2.ctech`.
@@ -629,7 +629,7 @@ backside, from 1 to 100 GHz. `pad/fit_pad.py` fits Cox, then Rsub in parallel wi
 ./kit.sh bash -c 'cd examples && circuitrf em pad/em/pad_mom.cem && python3 pad/fit_pad.py'
 ```
 
-On circuitRF 1.11.8 with 6 cores the run takes 55 min (8,923 unknowns, staircase cells, 11 points).
+On circuitRF 1.11.8 with 6 cores (1.11.9 gives the same fit) the run takes 55 min (8,923 unknowns, staircase cells, 11 points).
 
 | f (GHz) | 1 | 2.5 | 6.3 | 10 | 15.8 | 25.1 |
 |---|---|---|---|---|---|---|
@@ -644,7 +644,7 @@ How to read it:
 - **Above 25 GHz the run is not passive** (σmax(S) 1.20 at 39.8 GHz, and G turns negative). Its de-embedding
   peels a 612 µm lead on the lossy silicon: circuitRF lengthens the drawn 60 µm lead to the calibration's length.
   Those points are printed and not fitted, and the cell is not checked there.
-- **The rings** are polygons with holes. With banded boundary cells, circuitRF 1.11.8 fails on them while meshing
+- **The rings** are polygons with holes. With banded boundary cells, circuitRF 1.11.8 and 1.11.9 fail on them while meshing
   ("Sequence contains no matching element"), so the setup uses staircase cells.
 - **With ESD protection**, place the kit's ESD cells (`diodevdd_*`, `diodevss_*`) with their PAD on `bondpad_em`'s
   PAD, in parallel with it, and SUB on the substrate node. Their bias-dependent junction capacitance adds to the

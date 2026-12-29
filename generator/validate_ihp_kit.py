@@ -53,7 +53,7 @@ SUBVT_LABEL = '{} {} tt VGS={:g} VDS={:g}  Id below threshold'
 GAPS.update({SUBVT_LABEL.format(c, ' '.join(f'{k}={v}' for k, v in p.items()), vgs, vds):
              "circuitRF's native DC stops on a 1e-6 A residual, so a bench whose currents are all under 1 uA can read "
              "an unsolved current" for c, p, vg, vds in SUBVT for vgs in vg})
-# The 3.3 V NMOS at VGS = 0.55 V draws 0.37 uA, and its DC solves (circuitRF 1.11.8): a row that reads right
+# The 3.3 V NMOS at VGS = 0.55 V draws 0.37 uA, and its DC solves (circuitRF 1.11.8 and 1.11.9): a row that reads right
 del GAPS[SUBVT_LABEL.format('sg13_hv_nmos', 'w=1e-06 l=4.5e-07 ng=1', 0.55, 3.3)]
 
 

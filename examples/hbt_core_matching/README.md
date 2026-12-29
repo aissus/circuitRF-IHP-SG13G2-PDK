@@ -40,7 +40,7 @@ each coil's own 2-port (`IND_BIG`, `IND_SMALL`) on its lead faces.
 
 ## Prerequisites
 
-- **circuitRF 1.11.8**: the kit is built and checked on it. It has everything this folder uses: cutting out cell
+- **circuitRF 1.11.9**: the kit is built and checked on it. It has everything this folder uses: cutting out cell
   instances (`ComponentPorts` naming a kit transistor, a PCell), drawn ports marked `"PortUncalibrated": true`, and
   the plot `compare.py display` draws with `circuitrf plot --trace …,file=<result>`, each trace reading its own
   result.
@@ -168,7 +168,7 @@ via stack, the plane and port 3, so that path is in the answer.
 
 The stored results are circuitRF 1.8.4's. On a shared machine, 8 threads per run, three runs at a time: `core_i`
 139 min (22,460 unknowns, 7 points), `core_ii` 56 min (14,390 unknowns). The coil runs are `../inductor_coupling`'s
-(4 min each). circuitRF 1.11.3 to 1.11.8 merge each via array into one region and mesh `core_i` to 20,468 unknowns
+(4 min each). circuitRF 1.11.3 to 1.11.9 merge each via array into one region and mesh `core_i` to 20,468 unknowns
 and `core_ii` to the same 14,390. Each bench takes a second.
 
 ## Known limits
@@ -181,8 +181,8 @@ and `core_ii` to the same 14,390. Each bench takes a second.
   0.17 dB less. The tensor grid costs 1.4 to 1.5 times the unknowns. circuitRF 1.11.3 meshes every
   setup here as circuitRF main did after 1.11.2 and, staircased on the tensor grid, reproduces 1.8.4's coil models
   to within 2 pH at every row; its local grid reads the coils within 2 pH of that too (`../inductor_coupling`, Known
-  limits). 1.11.8 meshes both setups as 1.11.3 does and reads the coils within 2.7 pH of 1.8.4; the setups here were
-  not solved again on it. The setups keep the tensor grid and staircased edges, which the stored results were solved
+  limits). 1.11.8 and 1.11.9 mesh both setups as 1.11.3 does and read the coils within 2.7 pH of 1.8.4; the setups here were
+  not solved again on 1.11.8, and 1.11.9 solves `core_i` to the same S-parameters at the one point 1.11.8 reached. The setups keep the tensor grid and staircased edges, which the stored results were solved
   on.
 - C1 and C2 are cut in both setups because of mesh size: as copper, their Vmim arrays mesh to about 51,000 unknowns
   on 1.8.4. circuitRF 1.11.3 merges each Vmim array into one region, which takes `core_i` with both caps

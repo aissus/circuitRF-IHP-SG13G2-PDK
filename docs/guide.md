@@ -1,7 +1,7 @@
 # Getting Started: the IHP SG13G2 Kit in circuitRF
 
 This guide takes you from an empty computer to a simulated SiGe HBT in a workspace of your own. The kit is
-built and checked on circuitRF 1.11.8, the oldest version it supports. Each step was checked, and its pictures
+built and checked on circuitRF 1.11.9, the oldest version it supports. Each step was checked, and its pictures
 taken, on circuitRF 1.9.2 with kit v0.8.1, and the examples run unchanged on 1.9.3 with v0.8.2.
 
 ## What You Get
@@ -22,7 +22,7 @@ taken, on circuitRF 1.9.2 with kit v0.8.1, and the examples run unchanged on 1.9
 
 ## 1. Install
 
-1. **circuitRF** 1.11.8 or newer, from its [releases](https://github.com/potatobeanradio/circuitRF/releases):
+1. **circuitRF** 1.11.9 or newer, from its [releases](https://github.com/potatobeanradio/circuitRF/releases):
    `.msi` for Windows, `.dmg` for macOS, AppImage, `.deb` or `.tar.gz` for Linux.
 2. **The kit:** `circuitRF-IHP-SG13G2-<version>.zip` from the kit's
    [releases](https://github.com/aissus/circuitRF-IHP-SG13G2-PDK/releases). Unpack it anywhere, and keep its

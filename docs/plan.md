@@ -6,6 +6,18 @@ Drafted 2026-11-05 (set aside). Revised 2026-11-07:
 - the inductor is also checked with circuitRF's planar MoM;
 - the README documents the flow.
 
+## Status (2026-12-29): circuitRF 1.11.9, kit v0.14.0
+
+v0.14.0 names circuitRF 1.11.9 in `kit.def` and as its minimum; the kit itself is v0.13.0's. On 1.11.9 the built
+kit and technology are byte-identical to 1.11.8's (only `BUILD` differs), `VALIDATION` (475/486) and `PCELLS` are
+identical line for line, `check` gives the same 0 errors (59 warnings on the kit, 9 on `examples`), DRC the same
+report, and every bench is identical to v0.13.0's in every `.npy` field: the nine original benches and the twelve
+new runs (LNA, mixer, PA, load-pull, `MOS_RF_fT_fmax`, `DiffPair_MC` corners and yield, `VCO_Tuning`). The EM runs
+reproduce too: the inductor's EMerge setup (same 184,558-tetrahedron mesh, S within 1e-11), the planar mesh of every
+setup, the black-boxing coils and `core_i` (no difference), the lines' tables and the pad's fit. 1.11.9 changes
+nothing the kit's gaps depend on: the ngspice and VACASK routes, the native DC residual, `pdk://` and the band
+mesher behave as on 1.11.8, so every gap stays.
+
 ## Status (2026-12-28): kit v0.13.0, devices, statistics, RF and EM
 
 v0.13.0, still on circuitRF 1.11.8, adds in one integration:
